@@ -1,8 +1,9 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import HeroCarousel from "@/components/HeroCarousel";
 import { createClient } from "@/lib/supabase/server";
 import { formatRating } from "@/lib/feedback/stats";
+import { CtaBanner, DotLink, Eyebrow, FaqSection, SectionHead, ServiceGrid } from "@/components/site/blocks";
+import { FEATURES, SCOPE, SCREENINGS, SERVICES, STATS, TESTIMONIALS } from "@/lib/site/content";
 
 export default async function IndexPage() {
   const supabase = await createClient();
@@ -10,565 +11,201 @@ export default async function IndexPage() {
   // Real, aggregate-only ratings from the public RPC. Doctors with no reviews show no rating block.
   const { data: ratingRows } = await supabase.rpc('public_doctor_ratings');
   const ratingByDoctor = new Map((ratingRows ?? []).map((r: any) => [r.doctor_user_id, r]));
+  const marquee = [...SERVICES, ...SERVICES];
+  const quotes = [...TESTIMONIALS, ...TESTIMONIALS];
+
   return (
-    <div className="index-page">
+    <div className="index-page md-page">
       <Header />
       <main className="main">
-        <HeroCarousel />
-        {/* Home About Section */}
-        <section id="home-about" className="home-about section">
-
-          <div className="container" data-aos="fade-up" data-aos-delay="100">
-
-            <div className="row align-items-center">
-              <div className="col-lg-6 mb-5 mb-lg-0" data-aos="fade-right" data-aos-delay="200">
-                <div className="about-content">
-                  <h2 className="section-heading">Compassionate Care, Advanced Medicine</h2>
-                  <p className="lead-text">For over two decades, we've been dedicated to providing exceptional healthcare that
-                    combines cutting-edge medical technology with the personal touch our patients deserve.</p>
-
-                  <p>Our multidisciplinary team of specialists works collaboratively to ensure every patient receives
-                    comprehensive care tailored to their unique needs. From preventive services to complex procedures, we
-                    maintain the highest standards of medical excellence while fostering an environment of trust and
-                    healing.</p>
-
-                  <div className="stats-grid">
-                    <div className="stat-item">
-                      <div className="stat-number purecounter" data-purecounter-start="0" data-purecounter-end="15000"
-                        data-purecounter-duration="1"></div>
-                      <div className="stat-label">Patients Served</div>
-                    </div>
-                    <div className="stat-item">
-                      <div className="stat-number purecounter" data-purecounter-start="0" data-purecounter-end="25"
-                        data-purecounter-duration="1"></div>
-                      <div className="stat-label">Years of Excellence</div>
-                    </div>
-                    <div className="stat-item">
-                      <div className="stat-number purecounter" data-purecounter-start="0" data-purecounter-end="50"
-                        data-purecounter-duration="1"></div>
-                      <div className="stat-label">Medical Specialists</div>
-                    </div>
-                  </div>
-
-                  <div className="cta-section">
-                    <a href="/about" className="btn-primary">Learn More About Us</a>
-                  </div>
-                </div>
-              </div>
-
-              <div className="col-lg-6" data-aos="fade-left" data-aos-delay="300">
-                <div className="about-visual">
-                  <div className="main-image">
-                    <img src="assets/img/health/facilities-9.webp" alt="Modern medical facility" className="img-fluid" />
-                  </div>
-                  <div className="floating-card">
-                    <div className="card-content">
-                      <div className="icon">
-                        <i className="bi bi-heart-pulse"></i>
-                      </div>
-                      <div className="card-text">
-                        <h4>24/7 Emergency Care</h4>
-                        <p>Always here when you need us most</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="experience-badge">
-                    <div className="badge-content">
-                      <span className="years">25+</span>
-                      <span className="text">Years of Trusted Care</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+        {/* Hero */}
+        <section className="md-hero">
+          <img className="md-hero-photo" src="/assets/img/health/hero-doctor.jpg" alt="" />
+          <div className="md-wrap md-hero-grid">
+            <div className="md-hero-copy">
+              <Eyebrow>Trusted hospital care</Eyebrow>
+              <h1>Complete care for you and your family.</h1>
+              <p>Specialist doctors, modern diagnostics, and 24/7 emergency care, all under one roof.</p>
+              <DotLink href="/appointment">Book appointment</DotLink>
             </div>
-
+            <aside className="md-hero-card">
+              <div className="md-hero-card-top">
+                <span className="md-stars" aria-hidden="true">{'★★★★★'}</span>
+                <b>4.9</b>
+              </div>
+              <p>Clear answers, no waiting, and a team that truly listened to me.</p>
+              <div className="md-hero-card-who">
+                <img src="/assets/img/person/person-f-11.webp" alt="" />
+                <div><strong>Jessica Miller</strong><span>Patient</span></div>
+              </div>
+            </aside>
           </div>
+        </section>
 
-        </section>{/* /Home About Section */}
-
-        {/* Featured Departments Section */}
-        <section id="featured-departments" className="featured-departments section">
-
-          {/* Section Title */}
-          <div className="container section-title" data-aos="fade-up">
-            <h2>Featured Departments</h2>
-            <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
-          </div>{/* End Section Title */}
-
-          <div className="container" data-aos="fade-up" data-aos-delay="100">
-
-            <div className="row g-5">
-
-              <div className="col-lg-6" data-aos="zoom-in" data-aos-delay="100">
-                <div className="specialty-card">
-                  <div className="specialty-content">
-                    <div className="specialty-meta">
-                      <span className="specialty-label">Specialized Care</span>
-                    </div>
-                    <h3>Cardiovascular Medicine</h3>
-                    <p>Advanced diagnostic imaging and interventional procedures for comprehensive heart health management
-                      with personalized treatment protocols.</p>
-                    <div className="specialty-features">
-                      <span><i className="bi bi-check-circle-fill"></i>24/7 Emergency Cardiac Care</span>
-                      <span><i className="bi bi-check-circle-fill"></i>Minimally Invasive Procedures</span>
-                    </div>
-                    <a href="/department-details" className="specialty-link">
-                      Explore Cardiology <i className="bi bi-arrow-right"></i>
-                    </a>
-                  </div>
-                  <div className="specialty-visual">
-                    <img src="assets/img/health/cardiology-1.webp" alt="Cardiovascular Medicine" className="img-fluid" />
-                    <div className="visual-overlay">
-                      <i className="bi bi-heart-pulse"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>{/* End Specialty Card */}
-
-              <div className="col-lg-6" data-aos="zoom-in" data-aos-delay="200">
-                <div className="specialty-card">
-                  <div className="specialty-content">
-                    <div className="specialty-meta">
-                      <span className="specialty-label">Expert Care</span>
-                    </div>
-                    <h3>Neurological Sciences</h3>
-                    <p>Cutting-edge neuroimaging and neurosurgical expertise for complex brain and spinal cord conditions
-                      with innovative treatment approaches.</p>
-                    <div className="specialty-features">
-                      <span><i className="bi bi-check-circle-fill"></i>Advanced Brain Imaging</span>
-                      <span><i className="bi bi-check-circle-fill"></i>Robotic Surgery</span>
-                    </div>
-                    <a href="/department-details" className="specialty-link">
-                      Explore Neurology <i className="bi bi-arrow-right"></i>
-                    </a>
-                  </div>
-                  <div className="specialty-visual">
-                    <img src="assets/img/health/neurology-4.webp" alt="Neurological Sciences" className="img-fluid" />
-                    <div className="visual-overlay">
-                      <i className="bi bi-cpu"></i>
-                    </div>
-                  </div>
-                </div>
-              </div>{/* End Specialty Card */}
-
-              <div className="col-lg-4" data-aos="fade-up" data-aos-delay="100">
-                <div className="department-highlight">
-                  <div className="highlight-icon">
-                    <i className="bi bi-shield-plus"></i>
-                  </div>
-                  <h4>Orthopedic Surgery</h4>
-                  <p>Comprehensive musculoskeletal care utilizing advanced arthroscopic techniques and joint replacement
-                    procedures.</p>
-                  <ul className="highlight-list">
-                    <li>Sports Medicine</li>
-                    <li>Joint Replacement</li>
-                    <li>Spine Surgery</li>
-                  </ul>
-                  <a href="/department-details" className="highlight-cta">Learn More</a>
-                </div>
-              </div>{/* End Department Highlight */}
-
-              <div className="col-lg-4" data-aos="fade-up" data-aos-delay="200">
-                <div className="department-highlight">
-                  <div className="highlight-icon">
-                    <i className="bi bi-people"></i>
-                  </div>
-                  <h4>Pediatric Care</h4>
-                  <p>Child-centered healthcare services from newborn to adolescence with family-focused treatment
-                    approaches.</p>
-                  <ul className="highlight-list">
-                    <li>Neonatal Intensive Care</li>
-                    <li>Developmental Pediatrics</li>
-                    <li>Pediatric Surgery</li>
-                  </ul>
-                  <a href="/department-details" className="highlight-cta">Learn More</a>
-                </div>
-              </div>{/* End Department Highlight */}
-
-              <div className="col-lg-4" data-aos="fade-up" data-aos-delay="300">
-                <div className="department-highlight">
-                  <div className="highlight-icon">
-                    <i className="bi bi-activity"></i>
-                  </div>
-                  <h4>Cancer Treatment</h4>
-                  <p>Multidisciplinary oncology program offering personalized cancer care with latest therapeutic
-                    innovations.</p>
-                  <ul className="highlight-list">
-                    <li>Precision Medicine</li>
-                    <li>Immunotherapy</li>
-                    <li>Radiation Oncology</li>
-                  </ul>
-                  <a href="/department-details" className="highlight-cta">Learn More</a>
-                </div>
-              </div>{/* End Department Highlight */}
-
+        {/* About / philosophy */}
+        <section className="md-sec">
+          <div className="md-wrap">
+            <SectionHead eyebrow="Our philosophy" title={<>Trusted care for every<br />stage of life.</>} text="At the heart of our hospital is a commitment to precision and comfort. We treat the whole person, with a focus on long term health." />
+            <div className="md-about">
+              <figure className="md-about-big">
+                <img src="/assets/img/health/laboratory-3.webp" alt="Diagnostic suite" loading="lazy" />
+                <figcaption>
+                  <h4>Precise imaging, clear answers</h4>
+                  <p>Our diagnostic suites pair high resolution MRI and CT with specialists who review every scan in person, so you leave with answers you can act on.</p>
+                </figcaption>
+              </figure>
+              <figure className="md-about-side">
+                <img src="/assets/img/health/consultation-4.webp" alt="Doctor consultation" loading="lazy" />
+              </figure>
             </div>
-
-            <div className="emergency-banner" data-aos="fade-up" data-aos-delay="400">
-              <div className="row align-items-center">
-                <div className="col-lg-8">
-                  <div className="emergency-content">
-                    <h3>Emergency Services Available 24/7</h3>
-                    <p>Our emergency department is equipped with state-of-the-art technology and staffed by board-certified
-                      emergency physicians ready to provide immediate care.</p>
-                  </div>
-                </div>
-                <div className="col-lg-4 text-lg-end">
-                  <a href="tel:+15551234567" className="emergency-btn">
-                    <i className="bi bi-telephone-fill"></i>
-                    Call Emergency: (555) 123-4567
-                  </a>
-                </div>
-              </div>
-            </div>
-
           </div>
+        </section>
 
-        </section>{/* /Featured Departments Section */}
-
-        {/* Featured Services Section */}
-        <section id="featured-services" className="featured-services section">
-
-          {/* Section Title */}
-          <div className="container section-title" data-aos="fade-up">
-            <h2>Featured Services</h2>
-            <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
-          </div>{/* End Section Title */}
-
-          <div className="container" data-aos="fade-up" data-aos-delay="100">
-
-            <div className="row g-0">
-
-              <div className="col-lg-8" data-aos="fade-right" data-aos-delay="200">
-                <div className="featured-service-main">
-                  <div className="service-image-wrapper">
-                    <img src="assets/img/health/consultation-4.webp" alt="Premier Healthcare Services" className="img-fluid"
-                      loading="lazy" />
-                    <div className="service-overlay">
-                      <div className="service-badge">
-                        <i className="bi bi-heart-pulse"></i>
-                        <span>Emergency Care</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="service-details">
-                    <h2>Comprehensive Healthcare Excellence</h2>
-                    <p>Mauris blandit aliquet elit, eget tincidunt nibh pulvinar a. Vestibulum ante ipsum primis in faucibus
-                      orci luctus et ultrices posuere cubilia curae donec velit neque.</p>
-                    <a href="#!" className="main-cta">Explore Our Services</a>
-                  </div>
-                </div>
-              </div>
-
-              <div className="col-lg-4" data-aos="fade-left" data-aos-delay="300">
-                <div className="services-sidebar">
-
-                  <div className="service-item" data-aos="fade-up" data-aos-delay="400">
-                    <div className="service-icon-wrapper">
-                      <i className="bi bi-capsule"></i>
-                    </div>
-                    <div className="service-info">
-                      <h4>Dermatology Clinic</h4>
-                      <p>Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.</p>
-                      <a href="#!" className="service-link">Learn More</a>
-                    </div>
-                  </div>
-
-                  <div className="service-item" data-aos="fade-up" data-aos-delay="500">
-                    <div className="service-icon-wrapper">
-                      <i className="bi bi-bandaid"></i>
-                    </div>
-                    <div className="service-info">
-                      <h4>Surgery Center</h4>
-                      <p>Donec rutrum congue leo eget malesuada curabitur arcu erat accumsan id imperdiet et porttitor at
-                        sem.</p>
-                      <a href="#!" className="service-link">Learn More</a>
-                    </div>
-                  </div>
-
-                  <div className="service-item" data-aos="fade-up" data-aos-delay="600">
-                    <div className="service-icon-wrapper">
-                      <i className="bi bi-activity"></i>
-                    </div>
-                    <div className="service-info">
-                      <h4>Diagnostics Lab</h4>
-                      <p>Vestibulum ac diam sit amet quam vehicula elementum sed sit amet dui cras ultricies ligula sed
-                        magna.</p>
-                      <a href="#!" className="service-link">Learn More</a>
-                    </div>
-                  </div>
-
-                </div>
-              </div>
-
+        {/* Numbers */}
+        <section className="md-sec md-numbers">
+          <div className="md-wrap md-numbers-grid">
+            <div>
+              <Eyebrow>Our impact in numbers</Eyebrow>
+              <h2>Care you<br />can measure.</h2>
             </div>
-
-            <div className="specialties-grid" data-aos="fade-up" data-aos-delay="300">
-              <div className="row align-items-center">
-
-                <div className="col-lg-3 col-md-6">
-                  <div className="specialty-card">
-                    <div className="specialty-image">
-                      <img src="assets/img/health/maternal-2.webp" alt="Maternal Care" className="img-fluid" loading="lazy" />
-                    </div>
-                    <div className="specialty-content">
-                      <h5>Maternal Care</h5>
-                      <span>Expert pregnancy &amp; delivery support</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="col-lg-3 col-md-6">
-                  <div className="specialty-card">
-                    <div className="specialty-image">
-                      <img src="assets/img/health/vaccination-3.webp" alt="Vaccination" className="img-fluid" loading="lazy" />
-                    </div>
-                    <div className="specialty-content">
-                      <h5>Vaccination</h5>
-                      <span>Complete immunization programs</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="col-lg-3 col-md-6">
-                  <div className="specialty-card">
-                    <div className="specialty-image">
-                      <img src="assets/img/health/emergency-1.webp" alt="Emergency Care" className="img-fluid" loading="lazy" />
-                    </div>
-                    <div className="specialty-content">
-                      <h5>Emergency Care</h5>
-                      <span>24/7 critical care services</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="col-lg-3 col-md-6">
-                  <div className="specialty-card">
-                    <div className="specialty-image">
-                      <img src="assets/img/health/facilities-6.webp" alt="Advanced Tech" className="img-fluid" loading="lazy" />
-                    </div>
-                    <div className="specialty-content">
-                      <h5>Advanced Technology</h5>
-                      <span>State-of-the-art medical equipment</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
+            <div className="md-stats">
+              {STATS.map((s) => (
+                <div key={s.label}><strong>{s.value}</strong><span>{s.label}</span></div>
+              ))}
             </div>
-
           </div>
+        </section>
 
-        </section>{/* /Featured Services Section */}
+        {/* Full bleed statement */}
+        <section className="md-banner" style={{ backgroundImage: "url('/assets/img/health/surgery-2.webp')" }}>
+          <div className="md-banner-shade" />
+          <div className="md-wrap md-banner-in">
+            <Eyebrow>Clinical and compassionate care</Eyebrow>
+            <p>Every treatment we provide balances clinical precision with genuine compassion. By finding the root cause early, we protect your long term health and peace of mind.</p>
+          </div>
+        </section>
 
-        {/* Find A Doctor Section */}
-        <section id="find-a-doctor" className="find-a-doctor section">
-
-          {/* Section Title */}
-          <div className="container section-title" data-aos="fade-up">
-            <h2>Find A Doctor</h2>
-            <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
-          </div>{/* End Section Title */}
-
-          <div className="container" data-aos="fade-up" data-aos-delay="100">
-
-            <div className="row justify-content-center mb-5" data-aos="fade-up" data-aos-delay="200">
-              <div className="col-lg-8 text-center">
-                <div className="search-section">
-                  <h3 className="search-title">Find Your Perfect Healthcare Provider</h3>
-                  <p className="search-subtitle">Search through our comprehensive directory of experienced medical professionals
-                  </p>
-                  <form className="search-form" action="#!" method="#">
-                    <div className="search-input-group">
-                      <div className="input-wrapper">
-                        <i className="bi bi-person"></i>
-                        <input type="text" className="form-control" name="doctor_name" placeholder="Enter doctor name" />
-                      </div>
-                      <div className="select-wrapper">
-                        <i className="bi bi-heart-pulse"></i>
-                        <select className="form-select" name="specialty">
-                          <option value="">All Specialties</option>
-                          <option value="cardiology">Cardiology</option>
-                          <option value="neurology">Neurology</option>
-                          <option value="orthopedics">Orthopedics</option>
-                          <option value="pediatrics">Pediatrics</option>
-                          <option value="dermatology">Dermatology</option>
-                          <option value="oncology">Oncology</option>
-                        </select>
-                      </div>
-                      <button type="submit" className="search-btn">
-                        <i className="bi bi-search"></i>
-                        Find Doctors
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-
-            <div className="doctors-grid" data-aos="fade-up" data-aos-delay="300">
-              {doctors?.map((doc: any, index: number) => (
-                <div className="doctor-profile" data-aos="zoom-in" data-aos-delay={(index + 1) * 100} key={doc.id}>
-                  <div className="profile-header">
-                    <div className="doctor-avatar">
-                      <img 
-                        src={doc.image_url || "assets/img/health/default-doctor.webp"} 
-                        alt={doc.name} 
-                        className="img-fluid" 
-                      />
-                      <div className="status-indicator available"></div>
-                    </div>
-                    <div className="doctor-details">
-                      <h4>{doc.name}</h4>
-                      <span className="specialty-tag">{doc.designation}</span>
-                      <div className="experience-info">
-                        <i className="bi bi-building"></i>
-                        <span>{doc.hospital}</span>
-                      </div>
-                    </div>
-                  </div>
-                  {(() => {
-                    const rr: any = ratingByDoctor.get(doc.user_id);
-                    const label = rr ? formatRating(Number(rr.avg_rating), Number(rr.review_count)) : null;
-                    if (!rr || !label) return null;
-                    const avg = Number(rr.avg_rating);
-                    const full = Math.round(avg);
-                    return (
-                      <div className="rating-section" aria-label={label}>
-                        <div className="stars">
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <i key={n} className={n <= full ? "bi bi-star-fill" : "bi bi-star"}></i>
-                          ))}
-                        </div>
-                        <span className="rating-score">{avg.toFixed(1)}</span>
-                        <span className="review-count">({rr.review_count} {Number(rr.review_count) === 1 ? "review" : "reviews"})</span>
-                      </div>
-                    );
-                  })()}
-                  <div className="action-buttons">
-                    <a href={`/doctors/${doc.id}`} className="btn-secondary">View Details</a>
-                    <a href={`/doctors/${doc.id}`} className="btn-primary">Book Now</a>
-                  </div>
+        {/* Features */}
+        <section className="md-sec">
+          <div className="md-wrap">
+            <p className="md-lead">From your first consultation to follow up care at home, we keep every visit smooth, transparent, and free of stress.</p>
+            <div className="md-features">
+              {FEATURES.map((f) => (
+                <div key={f.title} className="md-feature">
+                  <span className="md-ico"><i className={`bi ${f.icon}`} /></span>
+                  <h4>{f.title}</h4>
+                  <p>{f.text}</p>
                 </div>
               ))}
             </div>
+          </div>
+        </section>
 
-            <div className="text-center mt-5" data-aos="fade-up" data-aos-delay="700">
-              <a href="/doctors" className="btn-view-all">
-                View All Doctors
-                <i className="bi bi-arrow-right"></i>
+        {/* Department photo strip */}
+        <section className="md-strip" aria-label="Departments">
+          <div className="md-strip-track">
+            {marquee.map((s, i) => (
+              <a key={i} href={`/services/${s.slug}`} className="md-strip-item">
+                <img src={s.img} alt={s.name} loading="lazy" />
+                <span>{s.name}</span>
               </a>
-            </div>
-
+            ))}
           </div>
+        </section>
 
-        </section>{/* /Find A Doctor Section */}
-
-        {/* Call To Action Section */}
-        <section id="call-to-action" className="call-to-action section light-background">
-
-          <div className="container" data-aos="fade-up" data-aos-delay="100">
-
-            <div className="hero-content">
-              <div className="row align-items-center">
-
-                <div className="col-lg-6">
-                  <div className="content-wrapper" data-aos="fade-up" data-aos-delay="200">
-                    <h1>Excellence in Medical Care, Every Day</h1>
-                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore
-                      et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</p>
-
-                    <div className="cta-wrapper">
-                      <a href="/appointment" className="primary-cta">
-                        <span>Schedule Consultation</span>
-                        <i className="bi bi-arrow-right"></i>
-                      </a>
-                      <a href="/services" className="secondary-cta">
-                        <span>Explore Services</span>
-                        <i className="bi bi-arrow-right"></i>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="col-lg-6">
-                  <div className="image-container" data-aos="fade-left" data-aos-delay="300">
-                    <img src="assets/img/health/facilities-9.webp" alt="Medical Excellence" className="img-fluid" />
-                  </div>
-                </div>
-
+        {/* Scope */}
+        <section className="md-sec">
+          <div className="md-wrap">
+            <div className="md-head"><div><Eyebrow>Our scope</Eyebrow><h2>The scope of our care</h2></div></div>
+            <div className="md-scope">
+              <div className="md-scope-list">
+                {SCOPE.map((s, i) => (
+                  <details key={s.title} name="scope" open={i === 0}>
+                    <summary><i className={`bi ${s.icon}`} />{s.title}</summary>
+                    <p>{s.text}</p>
+                  </details>
+                ))}
               </div>
+              <img className="md-scope-img" src="/assets/img/health/facilities-9.webp" alt="Our facilities" loading="lazy" />
             </div>
+          </div>
+        </section>
 
-            <div className="features-section">
+        {/* Services */}
+        <section className="md-sec md-sec-dark">
+          <div className="md-wrap">
+            <SectionHead light eyebrow="Services" title={<>Exceptional care<br />for every need</>} text="A full range of specialist departments where medical expertise and modern technology come together for your health." />
+            <ServiceGrid />
+          </div>
+        </section>
 
-              <div className="row g-0">
-
-                <div className="col-lg-4">
-                  <div className="feature-block" data-aos="fade-up" data-aos-delay="200">
-                    <div className="feature-icon">
-                      <i className="bi bi-shield-check"></i>
-                    </div>
-                    <h3>Advanced Technology</h3>
-                    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est
-                      laborum.</p>
-                  </div>
+        {/* Screening */}
+        <section className="md-sec">
+          <div className="md-wrap">
+            <SectionHead eyebrow="What we screen" title={<>Precise screening<br />for early answers</>} text="Four core screening programs, each run on site and reviewed by a specialist, so you get clear answers fast." />
+            <div className="md-screens">
+              {SCREENINGS.map((s) => (
+                <div key={s.n} className="md-screen">
+                  <div className="md-screen-top"><span>{s.n}</span><i className={`bi ${s.icon}`} /></div>
+                  <h4>{s.title}</h4>
+                  <p>{s.text}</p>
+                  <div className="md-screen-foot"><span>{s.tag}</span><i className="bi bi-arrow-up-right" /></div>
                 </div>
-
-                <div className="col-lg-4">
-                  <div className="feature-block" data-aos="fade-up" data-aos-delay="300">
-                    <div className="feature-icon">
-                      <i className="bi bi-clock"></i>
-                    </div>
-                    <h3>24/7 Availability</h3>
-                    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur
-                      excepteur.</p>
-                  </div>
-                </div>
-
-                <div className="col-lg-4">
-                  <div className="feature-block" data-aos="fade-up" data-aos-delay="400">
-                    <div className="feature-icon">
-                      <i className="bi bi-people"></i>
-                    </div>
-                    <h3>Expert Team</h3>
-                    <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium
-                      totam rem.</p>
-                  </div>
-                </div>
-
-              </div>
-
+              ))}
             </div>
+          </div>
+        </section>
 
-            <div className="contact-block">
-              <div className="row">
-
-                <div className="col-lg-8">
-                  <div className="contact-content" data-aos="fade-up" data-aos-delay="200">
-                    <h2>Need Immediate Medical Assistance?</h2>
-                    <p>Our emergency response team is available around the clock to provide immediate medical support when
-                      you need it most.</p>
-                  </div>
-                </div>
-
-                <div className="col-lg-4">
-                  <div className="contact-actions" data-aos="fade-up" data-aos-delay="300">
-                    <a href="tel:5551234567" className="emergency-call">
-                      <i className="bi bi-telephone"></i>
-                      <span>(555) 123-4567</span>
+        {/* Doctors (real data) */}
+        <section className="md-sec md-sec-mist">
+          <div className="md-wrap">
+            <SectionHead eyebrow="Our doctors" title="Expert hands. Caring minds." text="Senior specialists who combine advanced training with genuine attention to every patient, from the first visit to full recovery." />
+            <div className="md-docs">
+              {(doctors ?? []).map((doc: any) => {
+                const rr: any = ratingByDoctor.get(doc.user_id);
+                const label = rr ? formatRating(Number(rr.avg_rating), Number(rr.review_count)) : null;
+                return (
+                  <article key={doc.id} className="md-doc">
+                    <a href={`/doctors/${doc.id}`} className="md-doc-img">
+                      <img src={doc.image_url || '/assets/img/person/person-m-3.webp'} alt={doc.name} loading="lazy" />
                     </a>
-                    <a href="/contact" className="contact-link">Find Location</a>
-                  </div>
-                </div>
-
-              </div>
+                    <div className="md-doc-body">
+                      {doc.designation && <span className="md-tag">{doc.designation}</span>}
+                      <h4>{doc.name}</h4>
+                      <p>{doc.hospital || label || ''}</p>
+                      <a href={`/doctors/${doc.id}`} className="md-doc-foot"><span>Book a visit</span><i className="bi bi-arrow-right" /></a>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-
+            <div className="md-center">
+              <DotLink href="/doctors" solid={false}>Meet the full team</DotLink>
+              <DotLink href="/appointment">Book appointment</DotLink>
+            </div>
           </div>
+        </section>
 
-        </section>{/* /Call To Action Section */}
+        {/* Testimonials */}
+        <section className="md-sec md-sec-ink">
+          <div className="md-wrap">
+            <SectionHead light eyebrow="Testimonials" title={<>Trusted care.<br />Shared experiences.</>} text="Real stories from patients and families treated at our hospital." />
+          </div>
+          <div className="md-quotes">
+            <div className="md-quotes-track">
+              {quotes.map((t, i) => (
+                <figure key={i} className="md-quote">
+                  <i className="bi bi-quote" />
+                  <blockquote>{t.quote}</blockquote>
+                  <figcaption><img src={t.img} alt="" /><div><strong>{t.name}</strong><span>{t.role}</span></div></figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
 
+        <FaqSection />
+        <CtaBanner />
       </main>
       <Footer />
     </div>

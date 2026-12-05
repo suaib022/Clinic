@@ -1,173 +1,76 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { createClient } from "@/lib/supabase/server";
+import { CtaBanner, DoctorCard, DotLink, Eyebrow, SectionHead } from "@/components/site/blocks";
+import { STATS, VALUES } from "@/lib/site/content";
 
-export default function AboutPage() {
+export const metadata = { title: 'About Us' };
+
+export default async function AboutPage() {
+  const supabase = await createClient();
+  const { data: doctors } = await supabase.from('legacy_doctors').select('*').limit(6);
+
   return (
-    <div className="about-page">
+    <div className="about-page md-page">
       <Header />
       <main className="main">
-      
-          {/* Page Title */}
-          <div className="page-title">
-            <div className="heading">
-              <div className="container">
-                <div className="row d-flex justify-content-center text-center">
-                  <div className="col-lg-8">
-                    <h1 className="heading-title">About</h1>
-                    <p className="mb-0">
-                      Odio et unde deleniti. Deserunt numquam exercitationem. Officiis quo
-                      odio sint voluptas consequatur ut a odio voluptatem. Sit dolorum
-                      debitis veritatis natus dolores. Quasi ratione sint. Sit quaerat
-                      ipsum dolorem.
-                    </p>
-                  </div>
-                </div>
+        <section className="md-pagehead is-dark">
+          <div className="md-wrap">
+            <Eyebrow light>About us</Eyebrow>
+            <h1>Care built on trust.</h1>
+          </div>
+        </section>
+
+        <section className="md-sec">
+          <div className="md-wrap">
+            <SectionHead eyebrow="Our story" title={<>A hospital shaped by<br />the people it serves.</>} text="What began as a small clinic is now a full service hospital, still run with the same personal attention." />
+            <div className="md-story">
+              <img src="/assets/img/health/facilities-9.webp" alt="Our hospital" loading="lazy" />
+              <div>
+                <h3>Medicine practiced with time, clarity, and respect.</h3>
+                <p>We opened with a simple promise: every patient should understand their diagnosis and feel heard. That promise still shapes how we schedule visits, train our staff, and design our wards.</p>
+                <p>Today dozens of specialists work under one roof, supported by on site imaging, a modern laboratory, and an emergency unit that never closes.</p>
+                <DotLink href="/services">Explore services</DotLink>
               </div>
             </div>
-          </div>{/* End Page Title */}
-      
-          {/* About Section */}
-          <section id="about" className="about section">
-      
-            <div className="container" data-aos="fade-up" data-aos-delay="100">
-      
-              <div className="row align-items-center">
-                <div className="col-lg-6" data-aos="fade-right" data-aos-delay="100">
-                  <div className="about-content">
-                    <h2>Compassionate Care for Every Family</h2>
-                    <p className="lead">For over two decades, we have been dedicated to providing exceptional healthcare services
-                      to our community. Our commitment goes beyond medical treatment—we believe in building lasting
-                      relationships with our patients and their families.</p>
-      
-                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
-                      dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                      ex ea commodo consequat.</p>
-      
-                    <div className="stats-grid">
-                      <div className="stat-item">
-                        <span className="stat-number" data-purecounter-start="0" data-purecounter-end="15000"
-                          data-purecounter-duration="2">15000</span>
-                        <span className="stat-label">Patients Treated</span>
-                      </div>
-                      <div className="stat-item">
-                        <span className="stat-number" data-purecounter-start="0" data-purecounter-end="25"
-                          data-purecounter-duration="2">25</span>
-                        <span className="stat-label">Years Experience</span>
-                      </div>
-                      <div className="stat-item">
-                        <span className="stat-number" data-purecounter-start="0" data-purecounter-end="50"
-                          data-purecounter-duration="2">50</span>
-                        <span className="stat-label">Medical Specialists</span>
-                      </div>
-                    </div>{/* End Stats Grid */}
-                  </div>{/* End About Content */}
+          </div>
+        </section>
+
+        <section className="md-numbers md-numbers-row">
+          <div className="md-wrap md-stats-row">
+            {STATS.map((s) => (
+              <div key={s.label}><strong>{s.value}</strong><span>{s.label}</span></div>
+            ))}
+          </div>
+        </section>
+
+        <section className="md-sec md-sec-dark">
+          <div className="md-wrap">
+            <SectionHead light eyebrow="Our values" title="What guides every decision" text="Four commitments that every doctor, nurse, and staff member here shares." />
+            <div className="md-values">
+              {VALUES.map((v) => (
+                <div key={v.title} className="md-feature">
+                  <span className="md-ico"><i className={`bi ${v.icon}`} /></span>
+                  <h4>{v.title}</h4>
+                  <p>{v.text}</p>
                 </div>
-      
-                <div className="col-lg-6" data-aos="fade-left" data-aos-delay="200">
-                  <div className="image-wrapper">
-                    <img src="assets/img/health/facilities-6.webp" className="img-fluid main-image" alt="Healthcare facility" />
-                    <div className="floating-image" data-aos="zoom-in" data-aos-delay="400">
-                      <img src="assets/img/health/staff-8.webp" className="img-fluid" alt="Medical team" />
-                    </div>
-                  </div>{/* End Image Wrapper */}
-                </div>
-              </div>
-      
-              <div className="values-section" data-aos="fade-up" data-aos-delay="300">
-                <div className="row">
-                  <div className="col-lg-12 text-center">
-                    <h3>Our Core Values</h3>
-                    <p className="section-description">These principles guide everything we do in our commitment to exceptional
-                      healthcare</p>
-                  </div>
-                </div>
-      
-                <div className="row">
-                  <div className="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                    <div className="value-item">
-                      <div className="value-icon">
-                        <i className="bi bi-heart-pulse"></i>
-                      </div>
-                      <h4>Compassion</h4>
-                      <p>Providing care with empathy and understanding for every patient's unique needs and circumstances.</p>
-                    </div>
-                  </div>
-      
-                  <div className="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                    <div className="value-item">
-                      <div className="value-icon">
-                        <i className="bi bi-shield-check"></i>
-                      </div>
-                      <h4>Excellence</h4>
-                      <p>Maintaining the highest standards of medical care through continuous learning and innovation.</p>
-                    </div>
-                  </div>
-      
-                  <div className="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                    <div className="value-item">
-                      <div className="value-icon">
-                        <i className="bi bi-people"></i>
-                      </div>
-                      <h4>Integrity</h4>
-                      <p>Building trust through honest communication and ethical practices in all our interactions.</p>
-                    </div>
-                  </div>
-      
-                  <div className="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
-                    <div className="value-item">
-                      <div className="value-icon">
-                        <i className="bi bi-lightbulb"></i>
-                      </div>
-                      <h4>Innovation</h4>
-                      <p>Embracing cutting-edge technology and treatments to improve patient outcomes.</p>
-                    </div>
-                  </div>
-                </div>{/* End Values Row */}
-              </div>{/* End Values Section */}
-      
-              <div className="certifications-section" data-aos="fade-up" data-aos-delay="400">
-                <div className="row">
-                  <div className="col-lg-12 text-center">
-                    <h3>Accreditations &amp; Certifications</h3>
-                    <p className="section-description">Recognized by leading healthcare organizations for our commitment to
-                      quality care</p>
-                  </div>
-                </div>
-      
-                <div className="row justify-content-center">
-                  <div className="col-lg-2 col-md-3 col-sm-4 col-6" data-aos="zoom-in" data-aos-delay="100">
-                    <div className="certification-item">
-                      <img src="assets/img/clients/clients-1.webp" className="img-fluid" alt="Healthcare certification" />
-                    </div>
-                  </div>
-                  <div className="col-lg-2 col-md-3 col-sm-4 col-6" data-aos="zoom-in" data-aos-delay="200">
-                    <div className="certification-item">
-                      <img src="assets/img/clients/clients-2.webp" className="img-fluid" alt="Medical accreditation" />
-                    </div>
-                  </div>
-                  <div className="col-lg-2 col-md-3 col-sm-4 col-6" data-aos="zoom-in" data-aos-delay="300">
-                    <div className="certification-item">
-                      <img src="assets/img/clients/clients-3.webp" className="img-fluid" alt="Healthcare certification" />
-                    </div>
-                  </div>
-                  <div className="col-lg-2 col-md-3 col-sm-4 col-6" data-aos="zoom-in" data-aos-delay="400">
-                    <div className="certification-item">
-                      <img src="assets/img/clients/clients-4.webp" className="img-fluid" alt="Medical certification" />
-                    </div>
-                  </div>
-                  <div className="col-lg-2 col-md-3 col-sm-4 col-6" data-aos="zoom-in" data-aos-delay="500">
-                    <div className="certification-item">
-                      <img src="assets/img/clients/clients-5.webp" className="img-fluid" alt="Healthcare accreditation" />
-                    </div>
-                  </div>
-                </div>{/* End Certifications Row */}
-              </div>{/* End Certifications Section */}
-      
+              ))}
             </div>
-      
-          </section>{/* /About Section */}
-      
-        </main>
+          </div>
+        </section>
+
+        <section id="doctors" className="md-sec md-sec-mist">
+          <div className="md-wrap">
+            <SectionHead eyebrow="Our doctors" title="Meet the people behind your care" text="Senior specialists who combine advanced training with genuine attention to every patient, from the first visit to full recovery." />
+            <div className="md-docs">
+              {(doctors ?? []).map((d: any) => <DoctorCard key={d.id} doc={d} />)}
+            </div>
+            <div className="md-center"><DotLink href="/doctors" solid={false}>Meet the full team</DotLink></div>
+          </div>
+        </section>
+
+        <CtaBanner title="Ready when you need us." />
+      </main>
       <Footer />
     </div>
   );
