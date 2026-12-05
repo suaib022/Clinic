@@ -47,18 +47,11 @@ export default async function Header() {
         }
     `}} />
 
-      <div className="branding d-flex align-items-cente" style={{ backgroundColor: "var(--background-color, #ffffff)" }}>
-
-        <div className="container position-relative d-flex align-items-center justify-content-center gap-5">
-          <a href="/" className="logo d-flex align-items-center">
-            {/* Uncomment the line below if you also wish to use an image logo */}
-            {/* <img src="assets/img/logo.webp" alt="" /> */}
-            <h1 className="sitename">Clinic</h1>
-          </a>
-
+      <div className="branding">
+        <div className="container position-relative cl-hdr">
           <nav id="navmenu" className="navmenu">
-            <ul>
-              <li><a href="/" className="active">Home</a></li>
+            <ul className="cl-hdr-list">
+              <li className="d-xl-none"><a href="/" className="active">Home</a></li>
               <li><a href="/about">About</a></li>
               <li className="dropdown mega-dropdown">
                 <a href="/departments"><span>Departments</span> <i className="bi bi-chevron-down toggle-dropdown"></i></a>
@@ -76,54 +69,25 @@ export default async function Header() {
               </li>
               <li><a href="/services">Services</a></li>
               <li><a href="/doctors">Doctors</a></li>
-              <li className="dropdown"><a href="#"><span>More Pages</span> <i className="bi bi-chevron-down toggle-dropdown"></i></a>
-                <ul>
-                  <li><a href="/department-details">Department Details</a></li>
-                  <li><a href="/service-details">Service Details</a></li>
-                  <li><a href="/appointment">Appointment</a></li>
-                  <li><a href="/testimonials">Testimonials</a></li>
-                  <li><a href="/faq">Frequently Asked Questions</a></li>
-                  <li><a href="/gallery">Gallery</a></li>
-                  <li><a href="/terms">Terms</a></li>
-                  <li><a href="/privacy">Privacy</a></li>
-                  <li><a href="/404">404</a></li>
-                </ul>
-              </li>
-              {/* <li className="dropdown"><a href="#"><span>Dropdown</span> <i className="bi bi-chevron-down toggle-dropdown"></i></a>
-              <ul>
-                <li><a href="#">Dropdown 1</a></li>
-                <li className="dropdown"><a href="#"><span>Deep Dropdown</span> <i className="bi bi-chevron-down toggle-dropdown"></i></a>
-                  <ul>
-                    <li><a href="#">Deep Dropdown 1</a></li>
-                    <li><a href="#">Deep Dropdown 2</a></li>
-                    <li><a href="#">Deep Dropdown 3</a></li>
-                    <li><a href="#">Deep Dropdown 4</a></li>
-                    <li><a href="#">Deep Dropdown 5</a></li>
-                  </ul>
-                </li>
-                <li><a href="#">Dropdown 2</a></li>
-                <li><a href="#">Dropdown 3</a></li>
-                <li><a href="#">Dropdown 4</a></li>
-              </ul>
-            </li> */}
-              <HeaderAuthLinks />
+              <li><a href="/#faq">FAQ</a></li>
+              <li><a href="/contact">Contact</a></li>
+              <li className="d-xl-none"><ul className="cl-hdr-mauth"><HeaderAuthLinks /></ul></li>
               <li className="cl-nav-cta d-xl-none">
-                <a href="/doctors" className="cl-pill-btn cl-pill-btn-light">
-                  <span>Find Doctors</span>
-                  <span className="cl-pill-btn-icon" aria-hidden="true"><i className="bi bi-arrow-up-right"></i><i className="bi bi-arrow-up-right"></i></span>
-                </a>
+                <a href="/appointment" className="cl-hdr-cta"><span>Book appointment</span><i aria-hidden="true" /></a>
               </li>
             </ul>
             <i className="mobile-nav-toggle d-xl-none bi bi-list"></i>
           </nav>
 
-          <a href="/doctors" className="cl-pill-btn cl-pill-btn-light cl-header-cta d-none d-xl-inline-flex">
-            <span>Find Doctors</span>
-            <span className="cl-pill-btn-icon" aria-hidden="true"><i className="bi bi-arrow-up-right"></i><i className="bi bi-arrow-up-right"></i></span>
+          <a href="/" className="logo cl-hdr-logo d-flex align-items-center">
+            <h1 className="sitename">Clinic</h1>
           </a>
 
+          <div className="cl-hdr-right d-none d-xl-flex">
+            <ul className="cl-hdr-auth"><HeaderAuthLinks /></ul>
+            <a href="/appointment" className="cl-hdr-cta"><span>Book appointment</span><i aria-hidden="true" /></a>
+          </div>
         </div>
-
       </div>
 
     </header>
