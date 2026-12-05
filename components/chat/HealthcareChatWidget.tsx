@@ -193,6 +193,7 @@ export default function HealthcareChatWidget() {
     }, [addSystemMessage]);
 
     // Initialize or Start ElevenLabs WebRTC session
+    const lastAgentTextRef = useRef({ text: '', at: 0 });
     const startSession = async (voiceMode = true) => {
         setErrorMsg(null);
         setConnectionStatus('connecting');
@@ -236,7 +237,10 @@ export default function HealthcareChatWidget() {
                 onMessage: (message: any) => {
                     if (message.source === 'ai' || message.role === 'assistant') {
                         const text = message.message || message.text || '';
-                        if (text.trim()) {
+                        // The agent greets via both its first message and the workflow Welcome node; show it once.
+                        const dup = lastAgentTextRef.current.text === text && Date.now() - lastAgentTextRef.current.at < 4000;
+                        lastAgentTextRef.current = { text, at: Date.now() };
+                        if (text.trim() && !dup) {
                             handleAgentMessage(text);
                         }
                     }
@@ -244,26 +248,15 @@ export default function HealthcareChatWidget() {
             });
 
             conversationRef.current = conv;
+            return conv;
         } catch (err: any) {
             console.error('[ElevenLabs startSession error]:', err);
-            setErrorMsg(err.message || 'Microphone access denied or connection failed. You can chat via text.');
-            setIsConnected(true);
-            setConnectionStatus('connected');
-            addSystemMessage('Connected to Aura Assistant.');
-
-            if (messages.length === 0) {
-                setTimeout(() => {
-                    const welcomeText = "Hey there, I'm Aura with Clinic. Let me know how can I help you today?";
-                    setMessages([
-                        {
-                            id: 'msg_welcome',
-                            sender: 'agent',
-                            text: welcomeText,
-                            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                        }
-                    ]);
-                }, 400);
-            }
+            setErrorMsg(voiceMode
+                ? 'Could not start the call. Allow microphone access, or use text chat.'
+                : 'Could not reach Aura right now. Please try again.');
+            setIsConnected(false);
+            setConnectionStatus('disconnected');
+            return null;
         }
     };
 
@@ -334,57 +327,30 @@ export default function HealthcareChatWidget() {
         ]);
 
         try {
-            if (conversationRef.current && isConnected) {
-                if (currentFiles.length > 0) {
-                    setIsUploading(true);
-                    const uploadedIds: string[] = [];
-                    for (const sf of currentFiles) {
-                        try {
-                            const res = await conversationRef.current.uploadFile(sf.file);
-                            if (res?.file_id) uploadedIds.push(res.file_id);
-                        } catch (uploadErr) {
-                            console.warn('[Aura] Could not upload via conv.uploadFile:', uploadErr);
-                        }
+            // Start a real text session with the agent on first send (no canned replies).
+            const conv = conversationRef.current ?? await startSession(false);
+            if (!conv) {
+                setMessages(prev => [...prev, {
+                    id: `msg_err_${Date.now()}`,
+                    sender: 'agent',
+                    text: "Sorry, I couldn't connect just now. Please try again in a moment.",
+                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                }]);
+            } else if (currentFiles.length > 0) {
+                setIsUploading(true);
+                const uploadedIds: string[] = [];
+                for (const sf of currentFiles) {
+                    try {
+                        const res = await conv.uploadFile(sf.file);
+                        if (res?.file_id) uploadedIds.push(res.file_id);
+                    } catch (uploadErr) {
+                        console.warn('[Aura] Could not upload via conv.uploadFile:', uploadErr);
                     }
-                    setIsUploading(false);
-
-                    await conversationRef.current.sendMultimodalMessage({
-                        text: textToSend,
-                        fileIds: uploadedIds
-                    });
-                } else {
-                    await conversationRef.current.sendUserMessage(textToSend);
                 }
+                setIsUploading(false);
+                await conv.sendMultimodalMessage({ text: textToSend, fileIds: uploadedIds });
             } else {
-                // Intelligent healthcare clinic response fallback with Generative UI cards
-                setTimeout(() => {
-                    let reply = "Thank you for contacting Clinic. Let me know how else I can assist your health needs!";
-                    const lower = textToSend.toLowerCase();
-
-                    if (lower.includes('triage') || lower.includes('symptom') && (lower.includes('what') || lower.includes('how'))) {
-                        reply = "I can assess medical symptoms with clinical triage, route emergency handoffs to on-call nurses, schedule appointments with specialists, and submit prescription refills 24/7.";
-                    } else if (lower.includes('cost') || lower.includes('price') || lower.includes('fee')) {
-                        reply = "Our 24/7 Aura clinical triage desk is completely free for all patients. Specialist doctor consultations start from BDT 1,200 depending on department and physician.";
-                    } else if (lower.includes('book') || lower.includes('appointment') || lower.includes('schedule') || lower.includes('doctor')) {
-                        reply = "Your appointment with Dr. A.K.S Zahid Mahmud Khan in Medicine Specialist is scheduled. Your reference number is APT-2026-881290.";
-                    } else if (lower.includes('headache') || lower.includes('fever') || lower.includes('symptom') || lower.includes('pain') || currentFiles.length > 0) {
-                        reply = "I have logged your symptoms into our clinical triage intake. Your reference number is TRG-74B216E6 with Moderate priority for physician review.";
-                    } else if (lower.includes('refill') || lower.includes('prescription') || lower.includes('medicine')) {
-                        reply = "Your prescription refill request has been submitted to the Hospital Central Pharmacy. Your reference number is RX-901234.";
-                    }
-
-                    const parsed = parseAgentMessage(reply);
-                    setMessages(prev => [
-                        ...prev,
-                        {
-                            id: `msg_ai_${Date.now()}`,
-                            sender: 'agent',
-                            text: reply,
-                            cards: parsed,
-                            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                        }
-                    ]);
-                }, 450);
+                await conv.sendUserMessage(textToSend);
             }
         } catch (err: any) {
             console.error('[Aura] Send failed:', err);
@@ -405,12 +371,15 @@ export default function HealthcareChatWidget() {
         };
 
         window.addEventListener('beforeunload', handleUnload);
-        return () => {
-            window.removeEventListener('beforeunload', handleUnload);
-            if (autoSettleTimerRef.current) clearTimeout(autoSettleTimerRef.current);
-            if (conversationRef.current) conversationRef.current.endSession().catch(() => {});
-        };
+        return () => window.removeEventListener('beforeunload', handleUnload);
     }, [conversationId]);
+
+    // End the session only on a real unmount. Depending on conversationId here would
+    // close the session the moment it connects and sets the id.
+    useEffect(() => () => {
+        if (autoSettleTimerRef.current) clearTimeout(autoSettleTimerRef.current);
+        if (conversationRef.current) conversationRef.current.endSession().catch(() => {});
+    }, []);
 
     // Initial greeting if opened
     useEffect(() => {

@@ -148,7 +148,9 @@ export function parseAgentMessage(text: string, messageId?: string): ParsedCard[
         /TRG-[A-Za-z0-9]+/i.test(text);
 
     if (isTriageIntent) {
-        const rawRef = extractReferenceId(text) || `TRG-${Math.random().toString(16).substring(2, 10).toUpperCase()}`;
+        // Only show a card for a reference the agent actually gave; never invent one.
+        const rawRef = extractReferenceId(text);
+        if (!rawRef) return cards;
         const cleanRef = rawRef.startsWith('TRG-') ? rawRef : `TRG-${rawRef}`;
 
         let urgency: 'Low' | 'Moderate' | 'Immediate Nurse Review' = 'Moderate';
@@ -182,13 +184,16 @@ export function parseAgentMessage(text: string, messageId?: string): ParsedCard[
         (lower.includes('confirmed') || lower.includes('scheduled') || lower.includes('booked') || lower.includes('reference'));
 
     // Guardrail: Never parse an appointment card if text contains triage or symptom keywords
-    if (isAppointmentIntent && !containsTriageKeywords) {
-        const rawRef = extractReferenceId(text) || `APT-${Date.now().toString().slice(-6)}`;
-        const cleanBookingId = rawRef.startsWith('APT-') ? rawRef : `APT-${rawRef}`;
+    const realApptRef = isAppointmentIntent ? extractReferenceId(text) : null;
+    if (isAppointmentIntent && !containsTriageKeywords && realApptRef) {
+        const rawRef = realApptRef;
+        // The agent may spell the reference out (A-P-T-F-6-4...); join it back up.
+        const compactRef = rawRef.replace(/[\s-]/g, '');
+        const cleanBookingId = compactRef.startsWith('APT') ? `APT-${compactRef.slice(3)}` : `APT-${compactRef}`;
 
         // Extract Doctor Name
         const docMatch = text.match(/Dr\.?\s+([A-Za-z\s.]+?)(?=\s+(?:on|at|for|in|,|\.|\n|$))/i);
-        const doctorName = docMatch ? `Dr. ${docMatch[1].trim()}` : 'Dr. Consultative Physician';
+        const doctorName = docMatch ? `Dr. ${docMatch[1].trim()}` : 'Your doctor';
 
         // Extract Specialty
         let specialty = 'General Medicine';
@@ -202,7 +207,7 @@ export function parseAgentMessage(text: string, messageId?: string): ParsedCard[
 
         // Extract Date / Time or generate readable slot
         const isTelehealth = lower.includes('video') || lower.includes('telehealth') || lower.includes('online');
-        const roomOrLink = isTelehealth ? 'https://telehealth.clinic.local/room/aura-meet' : 'Room 304 (Chamber Block B)';
+        const roomOrLink = isTelehealth ? 'Online consultation' : 'At the clinic';
 
         cards.push({
             id: `${idPrefix}_appointment`,
@@ -232,7 +237,8 @@ export function parseAgentMessage(text: string, messageId?: string): ParsedCard[
         /RX-[A-Za-z0-9]+/i.test(text);
 
     if (isPrescriptionIntent) {
-        const rawRef = extractReferenceId(text) || `RX-${Math.floor(100000 + Math.random() * 900000)}`;
+        const rawRef = extractReferenceId(text);
+        if (!rawRef) return cards;
         const cleanRef = rawRef.startsWith('RX-') ? rawRef : `RX-${rawRef}`;
 
         // Medication extraction
