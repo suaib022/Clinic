@@ -1,68 +1,55 @@
 import React from 'react';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import DashboardSidebar from '@/components/DashboardSidebar';
+import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/auth/requireRole';
+import { AdminPage } from '@/components/admin/ui';
 
+// Only settings that are really stored are shown or editable here. The clinic name, hours and
+// contact details are not saved in the database yet, so they are not offered as fields.
 export default async function AdminSettings() {
-    const cookieStore = await cookies();
-    const { role } = await requireRole(['admin', 'doctor', 'compounder']);
-    if (role !== 'admin') redirect('/login');
+  const { user, role } = await requireRole(['admin', 'doctor', 'compounder']);
+  if (role !== 'admin') redirect('/login');
+  const supabase = await createClient();
+  const { data: me } = await supabase.from('users').select('full_name, email, phone, role').eq('id', user.id).maybeSingle();
 
-    return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
-            <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="admin" />
-                <div className="flex-grow-1 p-4 p-md-5">
-                    <div className="container-fluid max-w-1200 mx-auto">
-                        <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
-                            <h2 className="m-0" style={{ color: '#1B2978' }}>System Settings</h2>
-                        </div>
-                        
-                        <div className="row g-4">
-                            <div className="col-md-6">
-                                <div className="card border-0 shadow-sm rounded-3 p-4">
-                                    <h5 className="fw-bold mb-4">General Settings</h5>
-                                    <form>
-                                        <div className="mb-3">
-                                            <label className="form-label text-muted small fw-bold">Clinic Name</label>
-                                            <input type="text" className="form-control" defaultValue="Labaid Diagnostic Center" />
-                                        </div>
-                                        <div className="mb-3">
-                                            <label className="form-label text-muted small fw-bold">Contact Email</label>
-                                            <input type="email" className="form-control" defaultValue="info@labaid.com.bd" />
-                                        </div>
-                                        <div className="mb-4">
-                                            <label className="form-label text-muted small fw-bold">Support Phone</label>
-                                            <input type="text" className="form-control" defaultValue="10606" />
-                                        </div>
-                                        <button type="button" className="btn text-white" style={{ backgroundColor: '#3346B5' }}>Save Changes</button>
-                                    </form>
-                                </div>
-                            </div>
-                            
-                            <div className="col-md-6">
-                                <div className="card border-0 shadow-sm rounded-3 p-4">
-                                    <h5 className="fw-bold mb-4">Notification Settings</h5>
-                                    <div className="form-check form-switch mb-3">
-                                        <input className="form-check-input" type="checkbox" role="switch" defaultChecked />
-                                        <label className="form-check-label">Email notifications for new appointments</label>
-                                    </div>
-                                    <div className="form-check form-switch mb-3">
-                                        <input className="form-check-input" type="checkbox" role="switch" defaultChecked />
-                                        <label className="form-check-label">SMS alerts to patients</label>
-                                    </div>
-                                    <div className="form-check form-switch mb-3">
-                                        <input className="form-check-input" type="checkbox" role="switch" />
-                                        <label className="form-check-label">Daily summary report</label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+  const areas = [
+    { href: '/admin/specialities', title: 'Departments', text: 'Create departments and assign doctors to them.' },
+    { href: '/admin/queue-settings', title: 'Queue settings', text: 'Live queue and decision-support configuration.' },
+    { href: '/admin/lab-settings', title: 'Laboratory services', text: 'Lab lines and the tests offered.' },
+    { href: '/admin/users', title: 'Users & roles', text: 'Change staff roles and review accounts.' },
+    { href: '/admin/audit', title: 'Audit logs', text: 'Queue activity, record access and sign-in attempts.' },
+  ];
 
-                    </div>
-                </div>
+  return (
+    <AdminPage title="Settings" subtitle="Your account and the areas you can configure.">
+      <div className="row g-4">
+        <div className="col-lg-5">
+          <section className="admin-card admin-card-pad">
+            <h2 className="admin-section-title">Your account</h2>
+            <dl className="admin-dl">
+              <div><dt>Name</dt><dd>{me?.full_name ?? '—'}</dd></div>
+              <div><dt>Email</dt><dd>{me?.email ?? '—'}</dd></div>
+              <div><dt>Phone</dt><dd>{me?.phone ?? '—'}</dd></div>
+              <div><dt>Role</dt><dd className="text-capitalize">{me?.role ?? '—'}</dd></div>
+            </dl>
+            <p className="admin-hint mt-3">To change your password or PIN, use the sign-in settings of your account.</p>
+          </section>
+        </div>
+        <div className="col-lg-7">
+          <section className="admin-card admin-card-pad">
+            <h2 className="admin-section-title">Configure</h2>
+            <div className="admin-link-grid">
+              {areas.map((a) => (
+                <a key={a.href} href={a.href} className="admin-link-card">
+                  <strong>{a.title}</strong>
+                  <span>{a.text}</span>
+                </a>
+              ))}
             </div>
-        </main>
-    );
+            <p className="admin-hint mt-3">Clinic name, opening hours and contact details are not stored in the database yet, so they are not editable here.</p>
+          </section>
+        </div>
+      </div>
+    </AdminPage>
+  );
 }

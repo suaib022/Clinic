@@ -1,5 +1,9 @@
 import React from 'react';
-import DashboardSidebar from '@/components/DashboardSidebar';
+import { AdminPage, StatCard, EmptyState } from '@/components/admin/ui';
+import { GRAINS, Grain, bucketOf, bucketsBetween } from '@/lib/admin/periods';
+import { RANGES, resolveRange } from '@/lib/admin/dateRange';
+import { BarChart } from '@/components/admin/charts';
+import PrintButton from '@/components/admin/PrintButton';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
 
@@ -33,10 +37,44 @@ function Section({ title, icon, children, empty }: { title: string; icon: string
     );
 }
 
-export default async function AdminReportsPage() {
+export default async function AdminReportsPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
     await requireRole(['admin']);
+    const sp = await props.searchParams;
+    const range = resolveRange(sp.range || '30d', sp.dateFrom || '', sp.dateTo || '');
+    const grain: Grain = (['day', 'week', 'month'] as const).includes(sp.grain as Grain) ? (sp.grain as Grain) : 'day';
     const supabase = await createClient();
 
+    const [apptRes, patRes, payRes, docRes] = await Promise.all([
+        supabase.from('appointments').select('appointment_date, status, doctor_id').gte('appointment_date', range.start).lte('appointment_date', range.end).limit(50000),
+        supabase.from('patients').select('created_at').gte('created_at', `${range.start}T00:00:00+06:00`).lte('created_at', `${range.end}T23:59:59.999+06:00`).limit(50000),
+        supabase.from('payments').select('amount, status, created_at').gte('created_at', `${range.start}T00:00:00+06:00`).lte('created_at', `${range.end}T23:59:59.999+06:00`).limit(50000),
+        supabase.from('users').select('id, full_name').eq('role', 'doctor').limit(2000),
+    ]);
+    const apptRows = apptRes.data ?? [];
+    const patRows = patRes.data ?? [];
+    const payRows = payRes.data ?? [];
+    const docName = new Map((docRes.data ?? []).map((d) => [d.id, d.full_name]));
+    const buckets = bucketsBetween(range.start, range.end, grain);
+    const count = (rows: string[]) => { const m = new Map<string, number>(buckets.map((b) => [b, 0])); rows.forEach((d) => m.has(d) && m.set(d, (m.get(d) ?? 0) + 1)); return buckets.map((b) => ({ label: b, value: m.get(b) ?? 0 })); };
+    const apptSeries = count(apptRows.map((a) => bucketOf(a.appointment_date as string, grain)));
+    const regSeries = count(patRows.map((p) => bucketOf(new Date(p.created_at as string).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }), grain)));
+    type Doc = { name: string; total: number; completed: number; cancelled: number; noShow: number };
+    const perDoc = new Map<string, Doc>();
+    for (const a of apptRows) {
+        const k = a.doctor_id as string;
+        const r = perDoc.get(k) ?? { name: docName.get(k) ?? 'Unassigned', total: 0, completed: 0, cancelled: 0, noShow: 0 };
+        r.total++;
+        if (a.status === 'completed') r.completed++;
+        if (a.status === 'cancelled') r.cancelled++;
+        if (a.status === 'no_show' || a.status === 'no-show') r.noShow++;
+        perDoc.set(k, r);
+    }
+    const docRows = [...perDoc.values()].sort((a, b) => b.total - a.total);
+    const outstanding = payRows.filter((p) => p.status === 'pending');
+    const outstandingSum = outstanding.reduce((s, p) => s + Number(p.amount || 0), 0);
+    const collected = payRows.filter((p) => p.status === 'completed').reduce((s, p) => s + Number(p.amount || 0), 0);
+    const opError = apptRes.error || patRes.error || payRes.error;
+  
     const [diag, meds, labs, allergies, status] = await Promise.all([
         supabase.from('analytics_diagnoses').select('diagnosis, mentions, patients').gte('patients', MIN_PATIENTS).order('patients', { ascending: false }).limit(TOP),
         supabase.from('analytics_medications').select('medicine, prescriptions, patients').gte('patients', MIN_PATIENTS).order('prescriptions', { ascending: false }).limit(TOP),
@@ -54,18 +92,76 @@ export default async function AdminReportsPage() {
     const queryError = [diag, meds, labs, allergies, status].find(r => r.error)?.error;
 
     return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
-            <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="admin" />
-                <div className="flex-grow-1 p-4 p-md-5">
-                    <div className="container-fluid max-w-1200 mx-auto">
-                        <div className="mb-4 pb-3" style={{ borderBottom: `3px solid ${ACCENT}` }}>
-                            <h2 className="m-0" style={{ color: ACCENT }}>Health Insights</h2>
-                            <p className="text-muted small mb-0 mt-1">
-                                Anonymous, hospital-wide totals from uploaded prescriptions and test reports. No patient is identifiable;
-                                groups with fewer than {MIN_PATIENTS} patients are hidden.
-                            </p>
-                        </div>
+        <AdminPage
+            title="Reports & analytics"
+            subtitle={`${range.start} → ${range.end}`}
+            actions={<>
+                <a className="btn admin-btn-ghost" href={`/admin/reports/export?type=appointments&from=${range.start}&to=${range.end}`}><i className="bi bi-download me-1" />Appointments CSV</a>
+                <a className="btn admin-btn-ghost" href={`/admin/reports/export?type=payments&from=${range.start}&to=${range.end}`}><i className="bi bi-download me-1" />Payments CSV</a>
+                <PrintButton label="Print report" />
+            </>}
+        >
+            {opError && <div className="alert alert-danger small">Could not load some reports: {opError.message}</div>}
+
+            <form method="get" action="/admin/reports" className="admin-toolbar">
+                <select name="range" defaultValue={range.key} className="admin-select" aria-label="Date range">
+                    {RANGES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                </select>
+                <input type="date" name="dateFrom" defaultValue={range.key === 'custom' ? range.start : ''} className="admin-select" aria-label="From" />
+                <input type="date" name="dateTo" defaultValue={range.key === 'custom' ? range.end : ''} className="admin-select" aria-label="To" />
+                <select name="grain" defaultValue={grain} className="admin-select" aria-label="Group by">
+                    {GRAINS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
+                </select>
+                <button className="btn admin-btn-primary" type="submit">Apply</button>
+            </form>
+
+            <div className="admin-stat-grid">
+                <StatCard label="Appointments" value={apptRows.length} icon="bi-calendar-check" tone="blue" hint={`${GRAINS.find((g) => g.value === grain)?.label} view`} />
+                <StatCard label="New patients" value={patRows.length} icon="bi-person-plus" tone="green" hint="Registered in range" />
+                <StatCard label="Collected" value={`৳ ${collected.toLocaleString('en-US')}`} icon="bi-cash-stack" tone="violet" hint="Completed payments" />
+                <StatCard label="Outstanding" value={`৳ ${outstandingSum.toLocaleString('en-US')}`} icon="bi-hourglass-split" tone="amber" hint={`${outstanding.length} pending payment(s)`} />
+            </div>
+
+            <div className="row g-4 mb-4">
+                <div className="col-lg-6">
+                    <section className="admin-card admin-card-pad h-100">
+                        <div className="admin-card-head"><h2>Appointments</h2><span className="admin-muted">{GRAINS.find((g) => g.value === grain)?.label}</span></div>
+                        <BarChart data={apptSeries} color="#3346B5" emptyText="No appointments in this range" />
+                    </section>
+                </div>
+                <div className="col-lg-6">
+                    <section className="admin-card admin-card-pad h-100">
+                        <div className="admin-card-head"><h2>Patient registrations</h2><span className="admin-muted">{GRAINS.find((g) => g.value === grain)?.label}</span></div>
+                        <BarChart data={regSeries} color="#E46BC9" emptyText="No registrations in this range" />
+                    </section>
+                </div>
+            </div>
+
+            <section className="admin-card mb-4">
+                <div className="admin-card-head admin-card-pad pb-0"><h2>Doctor performance</h2><span className="admin-muted">Appointments in range</span></div>
+                {docRows.length ? (
+                    <div className="table-responsive admin-table-wrap mt-3">
+                        <table className="table align-middle admin-table">
+                            <thead><tr><th>Doctor</th><th className="text-end">Total</th><th className="text-end">Completed</th><th className="text-end">Cancelled</th><th className="text-end">No-show</th><th className="text-end">Completion</th></tr></thead>
+                            <tbody>
+                                {docRows.map((d) => (
+                                    <tr key={d.name}>
+                                        <td className="fw-medium">{d.name}</td>
+                                        <td className="text-end num">{d.total}</td>
+                                        <td className="text-end num">{d.completed}</td>
+                                        <td className="text-end num">{d.cancelled}</td>
+                                        <td className="text-end num">{d.noShow}</td>
+                                        <td className="text-end num">{d.total ? Math.round((d.completed / d.total) * 100) : 0}%</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : <div className="p-3"><EmptyState icon="bi-bar-chart" title="No appointments in this range" /></div>}
+            </section>
+
+            <div className="admin-card-head mt-5 mb-3"><h2 className="admin-section-title m-0">Health insights</h2><span className="admin-muted">Anonymous hospital-wide totals</span></div>
+            <p className="admin-muted small mb-3">Drawn from uploaded prescriptions and test reports. No patient is identifiable; groups with fewer than {MIN_PATIENTS} patients are hidden.</p>
 
                         {queryError && <div className="alert alert-danger small">Could not load analytics: {queryError.message}</div>}
 
@@ -151,9 +247,6 @@ export default async function AdminReportsPage() {
                                 </Section>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+        </AdminPage>
     );
 }

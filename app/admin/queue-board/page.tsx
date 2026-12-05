@@ -1,4 +1,4 @@
-import DashboardSidebar from '@/components/DashboardSidebar';
+import { AdminFrame } from '@/components/admin/ui';
 import AutoRefresh from '@/components/queue/AutoRefresh';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
@@ -22,11 +22,8 @@ export default async function QueueBoardPage() {
     .filter((b): b is NonNullable<typeof b> => !!b)
     .sort((a, b) => b.result.summary.delayMin - a.result.summary.delayMin);
   return (
-    <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+    <AdminFrame>
       <AutoRefresh seconds={30} />
-      <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-        <DashboardSidebar role="admin" />
-        <div className="flex-grow-1 p-3 p-md-5" style={{ minWidth: 0 }}>
           <div className="container-fluid" style={{ maxWidth: 1200 }}>
             <h2 className="mb-4 pb-3" style={{ color: '#1B2978', borderBottom: '1px solid #E3EAF3' }}><i className="bi bi-broadcast me-2" aria-hidden="true"></i>Live Clinic Board · {today}</h2>
             <div className="table-responsive card border-0 shadow-sm">
@@ -52,8 +49,7 @@ export default async function QueueBoardPage() {
             </div>
             <p className="small text-muted mt-2">Refreshes every 30 seconds.</p>
           </div>
-        </div>
-      </div>
-    </main>
+        
+</AdminFrame>
   );
 }

@@ -16,6 +16,9 @@ export async function requireRole(allowedRoles: string[]) {
         .eq('id', user.id)
         .single();
 
+    // Staff created with a temporary password must set their own before using any area.
+    if (user.user_metadata?.must_change_password === true) redirect('/account/password');
+
     if (!userRecord || !allowedRoles.includes(userRecord.role)) {
         // Redirect to their own dashboard
         const role = userRecord?.role || 'patient';

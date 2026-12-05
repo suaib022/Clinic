@@ -1,76 +1,66 @@
 import React from 'react';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
-import TableSearchForm from '@/components/TableSearchForm';
+import { AdminPage, TableToolbar, Pagination, EmptyState, SortLink, PersonGrid, PersonCard } from '@/components/admin/ui';
+import { parseListParams, ilikeTerm } from '@/lib/admin/listParams';
 
-export default async function AdminDoctors(props: { searchParams: Promise<{ q?: string }> }) {
-    const cookieStore = await cookies();
-    const { role } = await requireRole(['admin', 'doctor', 'compounder']);
-    if (role !== 'admin') redirect('/login');
+const SORTS: Record<string, string> = { name: 'full_name', email: 'email' };
 
-    const searchParams = await props.searchParams;
-    const q = searchParams.q || '';
+export default async function AdminDoctors(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { role } = await requireRole(['admin', 'doctor', 'compounder']);
+  if (role !== 'admin') redirect('/login');
 
-    const supabase = await createClient();
-    
-    let query = supabase
-        .from('users')
-        .select(`
-            id, full_name, email,
-            doctors!inner ( doctor_id, consultation_fee )
-        `)
-        .eq('role', 'doctor')
-        .order('full_name');
-        
-    if (q) {
-        query = query.ilike('full_name', `%${q}%`);
-    }
+  const sp = await props.searchParams;
+  const params = parseListParams(sp, { defaultSort: 'name', defaultDir: 'asc' });
+  const basePath = '/admin/doctors';
+  const supabase = await createClient();
 
-    const { data: doctors } = await query;
+  let query = supabase
+    .from('users')
+    .select('id, full_name, email, phone, avatar_url, doctors!inner ( doctor_id, consultation_fee )', { count: 'exact' })
+    .eq('role', 'doctor');
 
-    return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
-            <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="admin" />
-                <div className="flex-grow-1 p-4 p-md-5">
-                    <div className="container-fluid max-w-1200 mx-auto">
-                        <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
-                            <h2 className="m-0" style={{ color: '#1B2978' }}>All Doctors</h2>
-                            <TableSearchForm placeholder="Search doctors by name..." />
-                        </div>
-                        <div className="card border-0 shadow-sm rounded-3 p-4">
-                            <div className="table-responsive">
-                                <table className="table table-hover align-middle mb-0">
-                                    <thead className="table-light">
-                                        <tr>
-                                            <th>Doctor Name</th>
-                                            <th>Doctor ID</th>
-                                            <th>Email</th>
-                                            <th>Consultation Fee</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {doctors?.map((doc: any) => (
-                                            <tr key={doc.id}>
-                                                <td className="fw-medium">{doc.full_name}</td>
-                                                <td>{doc.doctors?.doctor_id}</td>
-                                                <td>{doc.email || 'N/A'}</td>
-                                                <td className="fw-bold text-success">৳ {doc.doctors?.consultation_fee}</td>
-                                            </tr>
-                                        ))}
-                                        {!doctors?.length && (
-                                            <tr><td colSpan={5} className="text-center py-4 text-muted">No doctors found.</td></tr>
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-    );
+  if (params.q) {
+    const t = ilikeTerm(params.q);
+    query = query.or(`full_name.ilike.${t},email.ilike.${t}`);
+  }
+  query = query.order(SORTS[params.sort] ?? 'full_name', { ascending: params.dir === 'asc' }).range(params.from, params.to);
+  const { data: doctors, count, error } = await query;
+
+  return (
+    <AdminPage title="Doctors" subtitle="Doctor accounts, consultation fees and schedules.">
+      <TableToolbar params={params} basePath={basePath} placeholder="Search doctors by name or email" />
+      <div className="admin-sortbar">
+        <span>Sort by</span>
+        <SortLink label="Name" column="name" params={params} basePath={basePath} />
+        <SortLink label="Email" column="email" params={params} basePath={basePath} />
+      </div>
+
+      {doctors?.length ? (
+        <PersonGrid>
+          {doctors.map((d: any) => (
+            <PersonCard
+              key={d.id}
+              name={d.full_name ?? 'Unnamed doctor'}
+              avatarUrl={d.avatar_url}
+              subtitle={`Doctor ID ${d.doctors?.doctor_id ?? '—'}`}
+              tag="Doctor"
+              tagTone="blue"
+              lines={[
+                { icon: 'bi-envelope', text: d.email },
+                { icon: 'bi-telephone', text: d.phone },
+              ]}
+              footnote={`Fee ৳ ${Number(d.doctors?.consultation_fee ?? 0).toLocaleString('en-US')}`}
+              href={`/admin/doctors/${d.id}`}
+            />
+          ))}
+        </PersonGrid>
+      ) : (
+        <EmptyState icon="bi-person-badge" title={error ? 'Could not load doctors' : 'No doctors match your search'} />
+      )}
+
+      <div className="admin-card"><Pagination params={params} total={count ?? 0} basePath={basePath} /></div>
+    </AdminPage>
+  );
 }

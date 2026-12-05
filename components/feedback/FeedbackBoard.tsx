@@ -41,7 +41,7 @@ export default function FeedbackBoard({
         {Object.entries(CATEGORY_LABEL).map(([key, c]) => (
           <a
             key={key}
-            href={`${basePath}?cat=${key}`}
+            href={`${basePath}${basePath.includes("?") ? "&" : "?"}cat=${key}`}
             className={`btn btn-sm ${activeCategory === key ? 'btn-dark' : 'btn-outline-secondary'}`}
           >
             {c.label} ({summary.categoryCounts[key as keyof typeof summary.categoryCounts] ?? 0})
