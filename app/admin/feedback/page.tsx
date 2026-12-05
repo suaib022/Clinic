@@ -1,5 +1,5 @@
 import React from 'react';
-import DashboardSidebar from '@/components/DashboardSidebar';
+import { AdminPage } from '@/components/admin/ui';
 import FeedbackBoard from '@/components/feedback/FeedbackBoard';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
@@ -7,7 +7,6 @@ import { loadAppointmentFeedback, loadLabFeedback, summaryOf } from '@/lib/feedb
 
 export const dynamic = 'force-dynamic';
 
-const ACCENT = '#1B2978';
 
 export default async function AdminFeedbackPage({
   searchParams,
@@ -25,28 +24,20 @@ export default async function AdminFeedbackPage({
   const base = `/admin/feedback?kind=${kind}`;
 
   return (
-    <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-      <DashboardSidebar role="admin" />
-      <div className="flex-grow-1 p-4 p-md-5">
-        <div className="container-fluid">
-          <div className="mb-4 pb-3" style={{ borderBottom: `3px solid ${ACCENT}` }}>
-            <h2 className="fw-bold m-0" style={{ color: ACCENT }}>Patient Feedback</h2>
-          </div>
-          <div className="d-flex gap-2 mb-4">
-            <a href="/admin/feedback?kind=doctor" className={`btn btn-sm ${kind === 'doctor' ? 'btn-primary' : 'btn-outline-primary'}`}>Doctor visits</a>
-            <a href="/admin/feedback?kind=lab" className={`btn btn-sm ${kind === 'lab' ? 'btn-primary' : 'btn-outline-primary'}`}>Lab tests</a>
-          </div>
-          <FeedbackBoard
-            rows={rows}
-            summary={summary}
-            labelA={kind === 'lab' ? 'Test' : 'Doctor'}
-            labelB="Hospital service"
-            basePath={base}
-            activeCategory={cat}
-            whoHeading={kind === 'lab' ? 'Test' : 'Doctor'}
-          />
-        </div>
-      </div>
-    </div>
+    <AdminPage title="Patient feedback" subtitle="What patients say about doctor visits and lab tests.">
+      <nav className="admin-tabs" aria-label="Feedback type">
+        <a href="/admin/feedback?kind=doctor" className={`admin-tab ${kind === 'doctor' ? 'active' : ''}`}>Doctor visits</a>
+        <a href="/admin/feedback?kind=lab" className={`admin-tab ${kind === 'lab' ? 'active' : ''}`}>Lab tests</a>
+      </nav>
+      <FeedbackBoard
+        rows={rows}
+        summary={summary}
+        labelA={kind === 'lab' ? 'Test' : 'Doctor'}
+        labelB="Staff"
+        whoHeading={kind === 'lab' ? 'Test' : 'Doctor'}
+        basePath={base}
+        activeCategory={cat}
+      />
+    </AdminPage>
   );
 }

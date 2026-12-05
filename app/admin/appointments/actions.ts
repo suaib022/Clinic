@@ -1,8 +1,10 @@
 'use server';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { requireRole } from '@/lib/auth/requireRole';
 
 export async function updateAppointmentStatus(formData: FormData) {
+    await requireRole(['admin', 'doctor', 'compounder']);
     const id = formData.get('id') as string;
     const status = formData.get('status') as string;
     const supabase = await createClient();

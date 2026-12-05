@@ -1,4 +1,4 @@
-import DashboardSidebar from '@/components/DashboardSidebar';
+import { AdminFrame } from '@/components/admin/ui';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
 import { todayDhaka } from '@/lib/format';
@@ -37,10 +37,7 @@ export default async function QueueReportsPage({ searchParams }: { searchParams:
   ]);
   const rows = (data ?? []) as Row[];
   return (
-    <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
-      <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-        <DashboardSidebar role="admin" />
-        <div className="flex-grow-1 p-3 p-md-5" style={{ minWidth: 0 }}>
+    <AdminFrame>
           <div className="container-fluid" style={{ maxWidth: 1300 }}>
             <h2 className="mb-4 pb-3" style={{ color: '#1B2978', borderBottom: '1px solid #E3EAF3' }}><i className="bi bi-graph-up me-2" aria-hidden="true"></i>Queue Reports</h2>
             <form className="row g-2 align-items-end mb-4" method="get">
@@ -78,8 +75,7 @@ export default async function QueueReportsPage({ searchParams }: { searchParams:
             </div>
             <p className="small text-muted mt-2">{from} to {to}. Estimate error = first estimate after check-in vs. the real start (average, minutes).</p>
           </div>
-        </div>
-      </div>
-    </main>
+        
+</AdminFrame>
   );
 }
