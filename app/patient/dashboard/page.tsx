@@ -12,9 +12,6 @@ export default async function PatientDashboard() {
     const supabase = await createClient();
     const today = todayDhaka();
     
-    // Fetch user email
-    const { data: userData } = await supabase.auth.admin.getUserById(user.id);
-
     // Fetch ALL patients for this user account
     const { data: patients, error: patientsError } = await supabase
         .from('patients')
@@ -23,75 +20,40 @@ export default async function PatientDashboard() {
 
     const patientIds = patients && patients.length > 0 ? patients.map((p: any) => p.id) : [];
 
-    // Fetch quick stats & unreviewed visits within last 7 days
+    // Quick stats, today's visits, a visit awaiting feedback (last 7 days) and a doctor's cancellation.
     let appointmentCount = 0;
     let todayAppts: { id: string }[] = [];
     let unreviewedVisit: any = null;
     let recentDoctorCancellation: any = null;
-    // Lab places and reports today; never blocks the dashboard (empty until the lab module is installed).
-    const myLab = await getMyLab(supabase, user.id).catch(() => ({ places: [], reports: [] }));
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
-    if (patientIds.length > 0) {
-        const { count } = await supabase
-            .from('appointments')
-            .select('*', { count: 'exact', head: true })
-            .in('patient_id', patientIds);
+    // One wait for everything. Lab data never blocks the dashboard (empty until the lab module is installed).
+    const [myLab, stats] = await Promise.all([
+        getMyLab(supabase, user.id).catch(() => ({ places: [], reports: [] })),
+        patientIds.length === 0 ? null : Promise.all([
+            supabase.from('appointments').select('*', { count: 'exact', head: true }).in('patient_id', patientIds),
+            // DSS-83: one live panel per family member booked today
+            supabase.from('appointments').select('id').in('patient_id', patientIds)
+                .eq('appointment_date', today).neq('status', 'cancelled').order('serial_no', { ascending: true }),
+            supabase.from('appointments')
+                .select('id, serial_no, appointment_date, doctors:doctor_id (full_name), appointment_feedbacks (id)')
+                .in('patient_id', patientIds).eq('status', 'completed').gte('appointment_date', sevenDaysAgo)
+                .order('appointment_date', { ascending: false }),
+            supabase.from('appointments')
+                .select('id, serial_no, appointment_date, cancel_reason, payment_status, paid_amount, refund_status, doctors:doctor_id (full_name)')
+                .in('patient_id', patientIds).eq('status', 'cancelled').eq('cancelled_by_role', 'doctor')
+                .in('refund_status', ['eligible', 'not_applicable']).order('cancelled_at', { ascending: false }).limit(1),
+        ]),
+    ]);
+
+    if (stats) {
+        const [{ count }, { data: todayList }, { data: pendingFeedbackList }, { data: cancelledList }] = stats;
         appointmentCount = count || 0;
-
-        const { data: todayList } = await supabase
-            .from('appointments')
-            .select('id')
-            .in('patient_id', patientIds)
-            .eq('appointment_date', today)
-            .neq('status', 'cancelled')
-            .order('serial_no', { ascending: true });
-
-        // DSS-83: one live panel per family member booked today
         todayAppts = todayList ?? [];
-
-        // Check for completed visits within last 7 days awaiting feedback
-        const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-        const { data: pendingFeedbackList } = await supabase
-            .from('appointments')
-            .select(`
-                id,
-                serial_no,
-                appointment_date,
-                doctors:doctor_id (full_name),
-                appointment_feedbacks (id)
-            `)
-            .in('patient_id', patientIds)
-            .eq('status', 'completed')
-            .gte('appointment_date', sevenDaysAgo)
-            .order('appointment_date', { ascending: false });
-
-        if (pendingFeedbackList) {
-            unreviewedVisit = pendingFeedbackList.find(
-                a => !a.appointment_feedbacks || (Array.isArray(a.appointment_feedbacks) && a.appointment_feedbacks.length === 0)
-            );
-        }
-
-        // Check for recent appointments cancelled by doctor
-        const { data: cancelledList } = await supabase
-            .from('appointments')
-            .select(`
-                id,
-                serial_no,
-                appointment_date,
-                cancel_reason,
-                payment_status,
-                paid_amount,
-                refund_status,
-                doctors:doctor_id (full_name)
-            `)
-            .in('patient_id', patientIds)
-            .eq('status', 'cancelled')
-            .eq('cancelled_by_role', 'doctor')
-            .in('refund_status', ['eligible', 'not_applicable'])
-            .order('cancelled_at', { ascending: false })
-            .limit(1);
-
-        recentDoctorCancellation = cancelledList && cancelledList.length > 0 ? cancelledList[0] : null;
+        unreviewedVisit = pendingFeedbackList?.find(
+            a => !a.appointment_feedbacks || (Array.isArray(a.appointment_feedbacks) && a.appointment_feedbacks.length === 0)
+        );
+        recentDoctorCancellation = cancelledList?.[0] ?? null;
     }
 
     return (

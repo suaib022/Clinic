@@ -58,7 +58,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
   }, [open, displayedItems, markSeen]);
 
   return (
-    <div ref={ref} className="position-relative dss-notification-wrapper">
+    <div ref={ref} className="position-relative dss-notification-wrapper" data-no-loading>
       {/* The Bell Trigger Button (Large 46x46) */}
       <button
         type="button"

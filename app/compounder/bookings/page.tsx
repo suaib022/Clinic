@@ -49,84 +49,38 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         lab_orders:lab_orders(id, status, test:lab_test_types(name))
     `;
 
-    // Fetch Doctor Info
-    const { data: doctor } = await supabase
-        .from('users')
-        .select('full_name, email')
-        .eq('id', doctorId)
-        .single();
-
-    // Fetch Doctor Speciality
-    const { data: docSpecs } = await supabase
-        .from('doctor_specialities')
-        .select('speciality:specialities!inner(name)')
-        .eq('doctor_id', doctorId)
-        .limit(1);
-
-    const specialityName = (docSpecs?.[0]?.speciality as any)?.name || 'General Physician';
-
-    // Fetch Benchmark for this Speciality
-    const { data: benchmarkRow } = await supabase
-        .from('department_benchmarks')
-        .select('*')
-        .eq('speciality_name', specialityName)
-        .single();
-
-    // Fetch Doctor Session Today
-    const { data: sessions } = await supabase
-        .from('doctor_sessions')
-        .select('id, status, started_at, scheduled_start, delay_minutes, delay_reason, ended_at, created_at')
-        .eq('doctor_id', doctorId)
-        .eq('session_date', today)
-        .order('created_at', { ascending: false })
-        .limit(1);
-
-    const doctorSession = sessions?.[0] || null;
-
-    // Fetch Today's Scheduled Working Hours
-    const todayDateObj = new Date();
-    const dayOfWeek = todayDateObj.getDay();
-    const { data: schedule } = await supabase
-        .from('doctor_schedules')
-        .select('start_time, end_time')
-        .eq('doctor_id', doctorId)
-        .eq('day_of_week', dayOfWeek)
-        .eq('is_active', true)
-        .limit(1);
-
-    const scheduledStartTime = schedule?.[0]?.start_time || doctorSession?.scheduled_start || '09:00:00';
-
-    // Fetch today's appointments
-    const { data: todayAppts } = await supabase
-        .from('appointments')
-        .select(selectFields)
-        .eq('doctor_id', doctorId)
-        .eq('appointment_date', today)
-        .order('serial_no', { ascending: true });
-
-    // Fetch upcoming (next 30 days)
-    const { data: upcomingAppts } = await supabase
-        .from('appointments')
-        .select(selectFields)
-        .eq('doctor_id', doctorId)
-        .gt('appointment_date', today)
-        .eq('status', 'scheduled')
-        .order('appointment_date', { ascending: true })
-        .order('serial_no', { ascending: true })
-        .limit(100);
-
-    // Fetch previous (last 30 days)
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const { data: previousAppts } = await supabase
-        .from('appointments')
-        .select(selectFields)
-        .eq('doctor_id', doctorId)
-        .lt('appointment_date', today)
-        .gte('appointment_date', thirtyDaysAgo.toISOString().split('T')[0])
-        .order('appointment_date', { ascending: false })
-        .order('serial_no', { ascending: false })
-        .limit(100);
+
+    // Independent queries run together: one wait instead of eight.
+    const [
+        { data: doctor }, { data: docSpecs }, { data: sessions }, { data: schedule },
+        { data: todayAppts }, { data: upcomingAppts }, { data: previousAppts },
+    ] = await Promise.all([
+        supabase.from('users').select('full_name, email').eq('id', doctorId).single(),
+        supabase.from('doctor_specialities').select('speciality:specialities!inner(name)').eq('doctor_id', doctorId).limit(1),
+        supabase.from('doctor_sessions')
+            .select('id, status, started_at, scheduled_start, delay_minutes, delay_reason, ended_at, created_at')
+            .eq('doctor_id', doctorId).eq('session_date', today).order('created_at', { ascending: false }).limit(1),
+        supabase.from('doctor_schedules').select('start_time, end_time')
+            .eq('doctor_id', doctorId).eq('day_of_week', new Date().getDay()).eq('is_active', true).limit(1),
+        supabase.from('appointments').select(selectFields)
+            .eq('doctor_id', doctorId).eq('appointment_date', today).order('serial_no', { ascending: true }),
+        // Upcoming
+        supabase.from('appointments').select(selectFields)
+            .eq('doctor_id', doctorId).gt('appointment_date', today).eq('status', 'scheduled')
+            .order('appointment_date', { ascending: true }).order('serial_no', { ascending: true }).limit(100),
+        // Previous (last 30 days)
+        supabase.from('appointments').select(selectFields)
+            .eq('doctor_id', doctorId).lt('appointment_date', today).gte('appointment_date', thirtyDaysAgo.toISOString().split('T')[0])
+            .order('appointment_date', { ascending: false }).order('serial_no', { ascending: false }).limit(100),
+    ]);
+
+    const specialityName = (docSpecs?.[0]?.speciality as any)?.name || 'General Physician';
+    const { data: benchmarkRow } = await supabase
+        .from('department_benchmarks').select('*').eq('speciality_name', specialityName).single();
+    const doctorSession = sessions?.[0] || null;
+    const scheduledStartTime = schedule?.[0]?.start_time || doctorSession?.scheduled_start || '09:00:00';
 
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>

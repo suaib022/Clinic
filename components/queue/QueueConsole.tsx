@@ -12,7 +12,7 @@ import { SuggestionsPanel, NextUp, WaitingList, type RowAction } from './console
 import WalkInPanel from './console/WalkInPanel';
 import { OrderTestsPanel, LabFollowUpPanel } from './console/LabPanels';
 import { labAction } from '@/lib/lab/actions';
-import { labLaterKey, reviewLaterKey } from '@/lib/lab/doctorLab';
+import { labLaterKey, reviewLaterKey, type DoctorLabVisit } from '@/lib/lab/doctorLab';
 import VisitDetailModal from '@/components/appointments/VisitDetailModal';
 
 type Draft<T> = T extends unknown ? Omit<T, 'requestKey'> : never;
@@ -123,6 +123,24 @@ export default function QueueConsole({ mode, doctors, doctorId, initial }: Queue
     if (level < 0) return say('err', 'Choose Normal, Priority or Emergency.');
     await run({ kind: 'priority', appointmentId: a.id, level, reason: PRIORITY_TEXT[level] });
   };
+  const sendToLab = async (v: DoctorLabVisit) => {
+    const names = v.tests.filter((t) => t.status === 'ordered').map((t) => t.name).join(', ');
+    const ok = await ask({ title: `Send serial ${v.serialNo} to the lab?`, confirmLabel: 'Patient agreed, send',
+      body: `${v.patientName ?? 'The patient'} joins the lab line for: ${names}.` });
+    if (ok == null || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const r = await labAction({ kind: 'enqueue', orderIds: v.undecidedOrderIds, requestKey: newKey() });
+      say(r.ok ? 'ok' : 'warn', r.message);
+      void reload();
+    } catch {
+      say('err', 'Connection problem. Please try again.');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
   const onRow = (a: QueueAppointment, action: RowAction) => {
     if (action === 'no_show') return void noShow(a);
     if (action === 'priority') return void priority(a);
@@ -180,11 +198,7 @@ export default function QueueConsole({ mode, doctors, doctorId, initial }: Queue
       <OrderTestsPanel snap={snap} say={(k, t) => { say(k, t); void reload(); }} />
       <UndoBar snap={snap} receivedAt={lastUpdated} busy={busy} onUndo={() => void run({ kind: 'undo', doctorId })} />
       <LabFollowUpPanel snap={snap} busy={busy}
-        onLabNow={async (v) => {
-          const r = await labAction({ kind: 'enqueue', orderIds: v.undecidedOrderIds, requestKey: newKey() });
-          say(r.ok ? 'ok' : 'warn', r.message);
-          void reload();
-        }}
+        onLabNow={(v) => void sendToLab(v)}
         onLater={(v) => void run({ kind: 'dismiss', doctorId, suggestionKey: labLaterKey(v.appointmentId) })}
         onReview={async (v) => {
           const ok = await ask({ title: `Report review for serial ${v.serialNo}?`, confirmLabel: 'Add to line',
@@ -208,7 +222,8 @@ export default function QueueConsole({ mode, doctors, doctorId, initial }: Queue
           <WalkInPanel snap={snap} busy={busy} onAdd={async (p) => !!(await run({ kind: 'walk_in', doctorId, ...p }))?.ok} />
         </div>
       )}
-      <WaitingList snap={snap} busy={busy} readOnly={mode === 'doctor'} onRow={onRow} onSelectAppt={setDetailAppt} />
+      <WaitingList snap={snap} busy={busy} readOnly={mode === 'doctor'} onRow={onRow} onSelectAppt={setDetailAppt}
+        onSendToLab={(v) => void sendToLab(v)} />
 
       <VisitDetailModal
         appt={detailAppt ? { ...detailAppt, expectedStartAt: snap.result.estimates[detailAppt.id]?.expectedStartAt } : null}

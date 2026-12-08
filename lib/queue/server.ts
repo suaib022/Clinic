@@ -19,11 +19,13 @@ export class QueueAccessError extends Error {
 /** Logged-in user + role for API routes (no redirects). */
 export async function getApiUser(): Promise<{ supabase: SupabaseClient; userId: string; role: Role } | null> {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data } = await supabase.from('users').select('role').eq('id', user.id).single();
+  // Local signature check; the database re-checks the same token on every query.
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims.sub;
+  if (!userId) return null;
+  const { data } = await supabase.from('users').select('role').eq('id', userId).single();
   if (!data?.role) return null;
-  return { supabase, userId: user.id, role: data.role as Role };
+  return { supabase, userId, role: data.role as Role };
 }
 
 function mapRpcError(message: string): never {
@@ -55,14 +57,16 @@ export interface StaffSnapshot {
  * Uses the caller's own session, so the database re-checks that they may see this doctor.
  */
 export async function getQueueSnapshot(supabase: SupabaseClient, doctorId: string, date?: string): Promise<StaffSnapshot> {
-  const { data, error } = await supabase.rpc('dss_snapshot_input', { p_doctor_id: doctorId, p_date: date ?? null });
+  const [{ data, error }, { data: labRaw, error: labErr }] = await Promise.all([
+    supabase.rpc('dss_snapshot_input', { p_doctor_id: doctorId, p_date: date ?? null }),
+    supabase.rpc('lab_doctor_status', { p_doctor_id: doctorId, p_date: date ?? null }),
+  ]);
   if (error) mapRpcError(error.message);
   if (!data) throw new QueueAccessError(404, 'Doctor not found');
   const raw = data as RawSnapshot;
   const input = toEngineInput(raw);
   const { result, suggestions } = runEngine(input);
   let lab: DoctorLabVisit[] = [];
-  const { data: labRaw, error: labErr } = await supabase.rpc('lab_doctor_status', { p_doctor_id: doctorId, p_date: date ?? null });
   if (!labErr && Array.isArray(labRaw)) {
     lab = doctorLabView(labRaw as RawDoctorLabVisit[], { now: input.now, session: input.session, reviewWaitMin: reviewWaitMin(input), dismissed: raw.dismissed ?? [] });
   }
@@ -195,13 +199,14 @@ export async function listManagedDoctors(supabase: SupabaseClient, userId: strin
 
 /** The database picks any unended session or visit, so one forgotten on an earlier day takes or blocks today's action.  The caller must already have checked that the user manages this doctor. */
 export async function closeEarlierDays(supabase: SupabaseClient, doctorId: string) {
-  const { error } = await supabaseAdmin.from('doctor_sessions')
+  const [{ error }, { data: stuck }] = await Promise.all([
+  supabaseAdmin.from('doctor_sessions')
     .update({ status: 'ended', ended_at: new Date().toISOString() })
-    .eq('doctor_id', doctorId).lt('session_date', todayDhaka()).neq('status', 'ended');
+    .eq('doctor_id', doctorId).lt('session_date', todayDhaka()).neq('status', 'ended'),
+  supabase.from('appointments').select('id, consult_started_at, slot_minutes')
+    .eq('doctor_id', doctorId).eq('status', 'in_consultation').lt('appointment_date', todayDhaka()),
+  ]);
   if (error) console.error('[dss] closing old sessions failed', error.message);
-
-  const { data: stuck } = await supabase.from('appointments').select('id, consult_started_at, slot_minutes')
-    .eq('doctor_id', doctorId).eq('status', 'in_consultation').lt('appointment_date', todayDhaka());
   for (const v of stuck ?? []) {
     const { error: endError } = await supabase.rpc('end_consultation', { p_id: v.id });
     if (endError) { console.error('[dss] closing an old visit failed', endError.message); continue; }

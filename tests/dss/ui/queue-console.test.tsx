@@ -146,9 +146,12 @@ describe('lab panels in the queue screen', () => {
     labAction.mockResolvedValue({ ok: true, code: 'ok', message: 'Sent to the lab.' });
     queueAction.mockResolvedValue({ ok: true, code: 'ok', message: 'Dismissed.' });
     view({ ...snapshot([inRoom, w4]), lab: [labVisit()] });
-    fireEvent.click(screen.getByRole('button', { name: 'Lab now' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Send to lab' })[0]);
+    fireEvent.click(await screen.findByRole('button', { name: 'Patient agreed, send' }));
     await waitFor(() => expect(labAction).toHaveBeenCalledWith(expect.objectContaining({ kind: 'enqueue', orderIds: ['o1'] })));
-    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    const later = screen.getByRole('button', { name: 'Later' }) as HTMLButtonElement;
+    await waitFor(() => expect(later.disabled).toBe(false));
+    fireEvent.click(later);
     await waitFor(() => expect(queueAction).toHaveBeenCalledWith(expect.objectContaining({ kind: 'dismiss', suggestionKey: 'lab_later:22222222-2222-4222-8222-222222222222' })));
   });
 

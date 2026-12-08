@@ -1,5 +1,6 @@
 'use server';
 import { z } from 'zod';
+import { after } from 'next/server';
 import { getApiUser, getQueueSnapshot, syncEstimates, listManagedDoctors, closeEarlierDays, QueueAccessError, type StaffSnapshot } from './server';
 
 /**
@@ -103,8 +104,9 @@ export async function queueAction(input: QueueActionInput): Promise<QueueActionR
   const doctorId = 'doctorId' in a ? a.doctorId : await doctorOf(u.supabase, a.appointmentId);
   if (doctorId) {
     try {
-      result.snapshot = await getQueueSnapshot(u.supabase, doctorId);
-      await syncEstimates(u.supabase, result.snapshot);
+      const snapshot = await getQueueSnapshot(u.supabase, doctorId);
+      result.snapshot = snapshot;
+      after(() => syncEstimates(u.supabase, snapshot)); // notifications go out after the screen has its answer
     } catch (e) {
       if (!(e instanceof QueueAccessError)) console.error('[dss] snapshot after action failed', e);
     }

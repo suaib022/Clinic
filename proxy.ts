@@ -29,27 +29,28 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // getClaims checks the token's signature here instead of asking the Auth server on every request.
+  const { data: claims } = await supabase.auth.getClaims()
+  const userId = claims?.claims.sub
 
   const pathname = request.nextUrl.pathname;
 
+  // Public pages need no role, so they skip the lookup.
   let role: string | null = null;
-  if (user) {
+  if (userId && /^\/(login|signup|admin|doctor|compounder|patient|lab)(\/|$)/.test(pathname)) {
     // Edge-compatible admin client
     const supabaseAdmin = createSupabaseClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
         process.env.SUPABASE_SERVICE_ROLE_KEY!
     )
-    const { data: userRecord } = await supabaseAdmin.from('users').select('role').eq('id', user.id).single();
+    const { data: userRecord } = await supabaseAdmin.from('users').select('role').eq('id', userId).single();
     role = userRecord?.role || null;
   }
 
   // Exclude login routes
   const isAuthRoute = pathname === '/login' || pathname === '/signup';
 
-  if (user && isAuthRoute) {
+  if (userId && isAuthRoute) {
     const url = request.nextUrl.clone()
     url.pathname = homeFor(role)
     return NextResponse.redirect(url)
@@ -66,7 +67,7 @@ export async function proxy(request: NextRequest) {
 
   for (const route of protectedRoutes) {
     if ((pathname === route.prefix || pathname.startsWith(`${route.prefix}/`)) && !isAuthRoute) {
-      if (!user) {
+      if (!userId) {
         const url = request.nextUrl.clone()
         url.pathname = route.loginUrl
         return NextResponse.redirect(url)
@@ -87,6 +88,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|assets/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|css|js|woff2?)$).*)',
   ],
 }

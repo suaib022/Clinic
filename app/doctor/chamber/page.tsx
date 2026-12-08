@@ -29,35 +29,25 @@ export default async function DoctorChamberPage(props: {
 
     const today = todayDhaka();
 
-    // 1. Fetch Doctor details
-    const { data: doctorUser } = await supabase
-        .from('users')
-        .select('id, full_name, email, role')
-        .eq('id', doctorId)
-        .single();
-
-    // 2. Fetch live queue snapshot
-    let snapshot: StaffSnapshot | null = null;
-    try {
-        snapshot = await getQueueSnapshot(supabase, doctorId, today);
-        await syncEstimates(supabase, snapshot);
-    } catch (e) {
-        console.error('Queue snapshot error in chamber page:', e);
-    }
-
-    // 3. Find current active consultation for this doctor today
-    const { data: activeAppt } = await supabase
-        .from('appointments')
-        .select(`
-            *,
-            doctor:users!appointments_doctor_id_fkey(id, full_name)
-        `)
-        .eq('doctor_id', doctorId)
-        .eq('appointment_date', today)
-        .eq('status', 'in_consultation')
-        .order('consult_started_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+    // Doctor, live queue and the visit in progress load together.
+    const [{ data: doctorUser }, snapshot, { data: activeAppt }, allTestTypes] = await Promise.all([
+        supabase.from('users').select('id, full_name, email, role').eq('id', doctorId).single(),
+        (async (): Promise<StaffSnapshot | null> => {
+            try {
+                const snap = await getQueueSnapshot(supabase, doctorId, today);
+                await syncEstimates(supabase, snap);
+                return snap;
+            } catch (e) {
+                console.error('Queue snapshot error in chamber page:', e);
+                return null;
+            }
+        })(),
+        supabase.from('appointments')
+            .select('*, doctor:users!appointments_doctor_id_fkey(id, full_name)')
+            .eq('doctor_id', doctorId).eq('appointment_date', today).eq('status', 'in_consultation')
+            .order('consult_started_at', { ascending: false }).limit(1).maybeSingle(),
+        listTestTypes(),
+    ]);
 
     let patient: any = null;
     let records: any[] = [];
@@ -69,48 +59,24 @@ export default async function DoctorChamberPage(props: {
     if (activeAppt?.patient_id) {
         const patientId = activeAppt.patient_id;
 
-        // Fetch complete patient profile
-        const { data: p } = await supabase
-            .from('patients')
-            .select('*')
-            .eq('id', patientId)
-            .single();
+        // The patient's profile, records, lab orders, visits and health data.
+        const [{ data: p }, { data: recs }, { data: orders }, { data: visits }, healthData] = await Promise.all([
+            supabase.from('patients').select('*').eq('id', patientId).single(),
+            supabase.from('medical_records')
+                .select('*, uploader:uploaded_by(role, full_name), doctor:users!medical_records_doctor_id_fkey(full_name)')
+                .eq('patient_id', patientId).eq('is_deleted', false)
+                .order('document_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }),
+            supabase.from('lab_orders').select('*, test_type:lab_test_types(*)').eq('patient_id', patientId)
+                .order('order_date', { ascending: false }).order('created_at', { ascending: false }),
+            supabase.from('appointments').select('*, doctor:users!appointments_doctor_id_fkey(full_name)').eq('patient_id', patientId)
+                .order('appointment_date', { ascending: false }).order('serial_no', { ascending: false }),
+            loadHealthData(supabase, [patientId]),
+        ]);
         patient = p;
-
-        // Fetch medical records
-        const { data: recs } = await supabase
-            .from('medical_records')
-            .select(`
-                *,
-                uploader:uploaded_by(role, full_name),
-                doctor:users!medical_records_doctor_id_fkey(full_name)
-            `)
-            .eq('patient_id', patientId)
-            .eq('is_deleted', false)
-            .order('document_date', { ascending: false, nullsFirst: false })
-            .order('created_at', { ascending: false });
         records = recs || [];
-
-        // Fetch lab orders
-        const { data: orders } = await supabase
-            .from('lab_orders')
-            .select('*, test_type:lab_test_types(*)')
-            .eq('patient_id', patientId)
-            .order('order_date', { ascending: false })
-            .order('created_at', { ascending: false });
         labOrders = orders || [];
-
-        // Fetch all visits
-        const { data: visits } = await supabase
-            .from('appointments')
-            .select('*, doctor:users!appointments_doctor_id_fkey(full_name)')
-            .eq('patient_id', patientId)
-            .order('appointment_date', { ascending: false })
-            .order('serial_no', { ascending: false });
         allVisits = visits || [];
-
-        // Fetch health data (medications, notes, labs, insights)
-        health = await loadHealthData(supabase, [patientId]);
+        health = healthData;
 
         // Other doctors' visits need the service role, so check this viewer first.
         const { data: mayView } = role === 'doctor'
@@ -118,8 +84,6 @@ export default async function DoctorChamberPage(props: {
             : { data: role === 'admin' };
         if (mayView) history = await loadCompletedVisits(patientId);
     }
-
-    const allTestTypes = await listTestTypes();
 
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>

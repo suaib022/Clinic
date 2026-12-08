@@ -4,17 +4,24 @@ import { redirect } from 'next/navigation';
 
 export async function requireRole(allowedRoles: string[]) {
     const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    // The id comes from the signed token, so the three lookups can run together.
+    const { data: claims } = await supabase.auth.getClaims();
+    const userId = claims?.claims.sub;
+    if (!userId) {
+        redirect('/login');
+    }
+
+    const [{ data: { user } }, { data: userRecord }, { data: patient }] = await Promise.all([
+        supabase.auth.getUser(),
+        supabaseAdmin.from('users').select('role').eq('id', userId).single(),
+        allowedRoles.includes('patient')
+            ? supabaseAdmin.from('patients').select('id').eq('auth_user_id', userId).single()
+            : Promise.resolve({ data: null }),
+    ]);
 
     if (!user) {
         redirect('/login');
     }
-
-    const { data: userRecord } = await supabaseAdmin
-        .from('users')
-        .select('role')
-        .eq('id', user.id)
-        .single();
 
     // Staff created with a temporary password must set their own before using any area.
     if (user.user_metadata?.must_change_password === true) redirect('/account/password');
@@ -30,11 +37,7 @@ export async function requireRole(allowedRoles: string[]) {
         redirect('/login');
     }
 
-    let patientId = null;
-    if (userRecord.role === 'patient') {
-        const { data: p } = await supabaseAdmin.from('patients').select('id').eq('auth_user_id', user.id).single();
-        patientId = p?.id;
-    }
+    const patientId = userRecord.role === 'patient' ? patient?.id : null;
 
     return { user, role: userRecord.role, patientId };
 }

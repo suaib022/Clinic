@@ -4,6 +4,8 @@ import type { StaffSnapshot } from '@/lib/queue/server';
 import type { QueueAppointment, Suggestion, PatientEstimate } from '@/lib/queue/engine';
 import { fmtTime, LABEL_TEXT, LABEL_CLASS, PRIORITY_TEXT, matchesSearch } from '@/lib/queue/display';
 import { tealBtn, outlineBtn, DANGER } from './Panels';
+import { LAB_STATUS_TEXT } from './LabPanels';
+import type { DoctorLabVisit } from '@/lib/lab/doctorLab';
 
 export type RowAction = 'check_in' | 'skip' | 'rejoin' | 'priority' | 'no_show';
 
@@ -159,9 +161,10 @@ export function NextUp({ snap, busy, canCall, onCall, onSelectAppt }: {
   );
 }
 
-export function WaitingList({ snap, busy, onRow, onSelectAppt, readOnly = false }: {
+export function WaitingList({ snap, busy, onRow, onSelectAppt, onSendToLab, readOnly = false }: {
   snap: StaffSnapshot; busy: boolean; readOnly?: boolean; onRow: (a: QueueAppointment, action: RowAction) => void;
   onSelectAppt?: (a: QueueAppointment) => void;
+  onSendToLab?: (v: DoctorLabVisit) => void;
 }) {
   const [q, setQ] = useState('');
   const [showDone, setShowDone] = useState(false);
@@ -170,7 +173,9 @@ export function WaitingList({ snap, busy, onRow, onSelectAppt, readOnly = false 
     const rank = (a: QueueAppointment) =>
       a.status === 'in_consultation' ? -1 : pos.has(a.id) ? pos.get(a.id)! : a.status === 'scheduled' ? 1000 + a.serialNo : 5000 + a.serialNo;
     return snap.appointments
-      .filter((a) => showDone || !['prescription_pending', 'completed', 'no_show'].includes(a.status))
+      // A seen patient stays listed while a test still has to be sent to the lab.
+      .filter((a) => showDone || !['prescription_pending', 'completed', 'no_show'].includes(a.status)
+        || snap.lab.some((v) => v.appointmentId === a.id && v.undecidedOrderIds.length > 0))
       .filter((a) => matchesSearch(a, q))
       .sort((a, b) => rank(a) - rank(b));
   }, [snap, q, showDone]);
@@ -191,6 +196,7 @@ export function WaitingList({ snap, busy, onRow, onSelectAppt, readOnly = false 
         {rows.map((a) => {
           const e = snap.result.estimates[a.id];
           const waiting = a.status === 'scheduled' || a.status === 'checked_in';
+          const lab = snap.lab.find((v) => v.appointmentId === a.id);
           return (
             <li
               key={a.id}
@@ -217,6 +223,15 @@ export function WaitingList({ snap, busy, onRow, onSelectAppt, readOnly = false 
                   </div>
                 </div>
                 <div className="d-flex align-items-center gap-2">{stageBadge(e, a)}</div>
+                {lab && (
+                  <div className="d-flex flex-wrap align-items-center gap-2 w-100" data-testid={`row-lab-${a.id}`}>
+                    <i className="bi bi-droplet text-primary" aria-hidden="true" />
+                    {lab.tests.map((t) => <span key={t.orderId} className="badge bg-light text-dark border">{t.name}: {LAB_STATUS_TEXT[t.status] ?? t.status}</span>)}
+                    {!readOnly && onSendToLab && a.status !== 'in_consultation' && lab.undecidedOrderIds.length > 0 && (
+                      <button type="button" className="btn btn-sm ms-auto" style={tealBtn} disabled={busy} onClick={() => onSendToLab(lab)}>Send to lab</button>
+                    )}
+                  </div>
+                )}
                 {!readOnly && waiting && (
                   <div className="d-flex flex-wrap gap-2 w-100 w-md-auto justify-content-end">
                     {a.status === 'scheduled' && <button type="button" className="btn" style={tealBtn} disabled={busy} onClick={() => onRow(a, 'check_in')}>Check in</button>}

@@ -56,30 +56,16 @@ export default async function PatientAppointmentsPage() {
         // Fetch payments for these appointments
         if (appointments.length > 0) {
             const apptIds = appointments.map((a: any) => a.id);
-            const { data: payData } = await supabase
-                .from('payments')
-                .select('*')
-                .in('appointment_id', apptIds);
-            payments = payData || [];
-
-            // Fetch doctor specialities
             const doctorIds = Array.from(new Set(appointments.map((a: any) => a.doctor_id).filter(Boolean)));
-            if (doctorIds.length > 0) {
-                const { data: specData } = await supabase
-                    .from('doctor_specialities')
-                    .select('doctor_id, specialities(name)')
-                    .in('doctor_id', doctorIds);
-                if (specData) {
-                    specData.forEach((s: any) => {
-                        const name = s.specialities?.name;
-                        if (name) {
-                            docSpecsMap[s.doctor_id] = docSpecsMap[s.doctor_id] 
-                                ? `${docSpecsMap[s.doctor_id]}, ${name}` 
-                                : name;
-                        }
-                    });
-                }
-            }
+            const [{ data: payData }, { data: specData }] = await Promise.all([
+                supabase.from('payments').select('*').in('appointment_id', apptIds),
+                supabase.from('doctor_specialities').select('doctor_id, specialities(name)').in('doctor_id', doctorIds),
+            ]);
+            payments = payData || [];
+            specData?.forEach((s: any) => {
+                const name = s.specialities?.name;
+                if (name) docSpecsMap[s.doctor_id] = docSpecsMap[s.doctor_id] ? `${docSpecsMap[s.doctor_id]}, ${name}` : name;
+            });
         }
     }
 

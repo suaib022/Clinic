@@ -51,6 +51,7 @@ export function useLiveSnapshot(doctorId: string, initial: StaffSnapshot | null)
       { table: 'queue_events', filter: `doctor_id=eq.${doctorId}` },
       { table: 'doctor_sessions', filter: `doctor_id=eq.${doctorId}` },
       { table: 'doctor_session_pauses' },
+      { table: 'lab_orders', filter: `ordering_doctor_id=eq.${doctorId}` },
     ], schedule, { fallbackMs: FALLBACK_MS, onStatus: setLive });
     return () => {
       if (first) clearTimeout(first);

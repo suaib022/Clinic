@@ -21,6 +21,25 @@ export async function POST(request: Request) {
     const cleanIdentifier = identifier.trim();
     let candidateEmails: string[] = [];
 
+    const resolveEmails = async (matches: { auth_user_id: string | null; email: string | null }[]) => {
+        const emails = new Set<string>();
+        const authIds = [...new Set(matches.map(m => m.auth_user_id).filter(Boolean) as string[])];
+
+        if (authIds.length > 0) {
+            const { data: authUsers } = await supabaseAdmin
+                .from('users')
+                .select('email')
+                .in('id', authIds);
+            for (const u of authUsers || []) {
+                if (u.email) emails.add(u.email.toLowerCase());
+            }
+        }
+        for (const m of matches) {
+            if (m.email) emails.add(m.email.toLowerCase());
+        }
+        return [...emails];
+    };
+
     if (cleanIdentifier.includes('@')) {
         candidateEmails.push(cleanIdentifier.toLowerCase());
     } else {
@@ -31,8 +50,8 @@ export async function POST(request: Request) {
             .ilike('uhid', cleanIdentifier)
             .limit(1);
 
-        if (uhidMatches && uhidMatches.length > 0 && uhidMatches[0].email) {
-            candidateEmails.push(uhidMatches[0].email);
+        if (uhidMatches && uhidMatches.length > 0) {
+            candidateEmails = await resolveEmails(uhidMatches);
         } else {
             // 2. Try Mobile search with Bangladeshi country code prefixes
             let searchMobile = cleanIdentifier;
@@ -48,7 +67,7 @@ export async function POST(request: Request) {
                 .or(`mobile_no.eq.${searchMobile},mobile_no.eq.${cleanIdentifier}`);
 
             if (mobileMatches && mobileMatches.length > 0) {
-                candidateEmails = mobileMatches.map(m => m.email).filter(Boolean) as string[];
+                candidateEmails = await resolveEmails(mobileMatches);
             }
         }
     }

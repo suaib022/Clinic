@@ -3,6 +3,9 @@ import React, { useState, useTransition, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { StatusBadge, VisitSourceBadge, PriorityFlag } from '@/components/appointments/StatusBadge';
 import VisitDetailModal from '@/components/appointments/VisitDetailModal';
+import ConfirmDialog, { type ConfirmRequest } from '@/components/queue/console/ConfirmDialog';
+import { LAB_STATUS_TEXT } from '@/components/queue/console/LabPanels';
+import { labAction } from '@/lib/lab/actions';
 import { getAvailableActions } from '@/lib/appointmentActions';
 import { formatTime, formatDate, formatTimeOnly } from '@/lib/format';
 import {
@@ -180,6 +183,20 @@ export default function BookingsClient({
         const url = new URL(window.location.href);
         url.searchParams.set('tab', newTab);
         router.push(url.pathname + url.search);
+    };
+
+    const [labConfirm, setLabConfirm] = useState<ConfirmRequest | null>(null);
+    const sendToLab = async (a: Appointment) => {
+        const pending = (a.lab_orders || []).filter(o => o.status === 'ordered');
+        const ok = await new Promise<string | null>(resolve => setLabConfirm({
+            title: `Send ${a.patient?.full_name} to the lab?`, confirmLabel: 'Patient agreed, send',
+            body: `They join the lab line for: ${pending.map(o => o.test?.name).join(', ')}.`, resolve,
+        }));
+        if (ok == null) return;
+        await doAction(async () => {
+            const r = await labAction({ kind: 'enqueue', orderIds: pending.map(o => o.id), requestKey: crypto.randomUUID() });
+            return { success: r.ok, error: r.message };
+        });
     };
 
     const doAction = async (actionFn: () => Promise<{ success: boolean; error?: string }>) => {
@@ -444,6 +461,19 @@ export default function BookingsClient({
                                     <span>Lab Report Ready ({readyLabOrders.map(o => o.test?.name).filter(Boolean).join(', ') || 'Ready'})</span>
                                 </span>
                             )}                        </div>
+                    )}
+
+                    {isTodayRow && (a.lab_orders || []).some(o => o.status !== 'cancelled') && (
+                        <div className="d-flex align-items-center gap-2 flex-wrap mt-2 small">
+                            <i className="bi bi-droplet text-primary" aria-hidden="true" />
+                            {(a.lab_orders || []).filter(o => o.status !== 'cancelled').map(o => (
+                                <span key={o.id} className="badge bg-light text-dark border">{o.test?.name}: {LAB_STATUS_TEXT[o.status] ?? o.status}</span>
+                            ))}
+                            {a.status !== 'in_consultation' && (a.lab_orders || []).some(o => o.status === 'ordered') && (
+                                <button type="button" className="btn btn-sm text-white fw-semibold ms-auto" style={{ backgroundColor: '#0D7D72' }}
+                                    disabled={isPending} onClick={() => void sendToLab(a)}>Send to lab</button>
+                            )}
+                        </div>
                     )}
 
                     {/* Actions row */}
@@ -1246,6 +1276,7 @@ export default function BookingsClient({
                 </div>
             )}
             {/* Visit Details Modal */}
+            <ConfirmDialog req={labConfirm} onClose={() => setLabConfirm(null)} />
             <VisitDetailModal
                 appt={detailAppt}
                 onClose={() => setDetailAppt(null)}

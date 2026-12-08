@@ -7,7 +7,7 @@ import { fmtTime } from '@/lib/queue/display';
 import { tealBtn } from './Panels';
 
 const newKey = () => (globalThis.crypto?.randomUUID?.() ?? `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-const STATUS_TEXT: Record<string, string> = {
+export const LAB_STATUS_TEXT: Record<string, string> = {
   ordered: 'Not sent', queued: 'In lab queue', collected: 'Sample taken', report_ready: 'Report ready', cancelled: 'Cancelled',
 };
 
@@ -62,7 +62,7 @@ export function OrderTestsPanel({ snap, say }: { snap: StaffSnapshot; say: (kind
 }
 
 /**
- * Compounder: after a visit with tests, "Lab now" or "Later"; when a report is ready, the engine's return advice:
+ * Compounder: after a visit with tests, "Send to lab" or "Later"; when a report is ready, the engine's return advice:
  * a same-day report review (expected time) or a later visit. Nothing happens without a tap.
  */
 export function LabFollowUpPanel({ snap, busy, onLabNow, onLater, onReview, onBookLater, onViewReport }: {
@@ -84,7 +84,7 @@ export function LabFollowUpPanel({ snap, busy, onLabNow, onLater, onReview, onBo
           <span className="fw-semibold">{who(v)}</span>
           <span className="small text-muted">{v.tests.filter((t) => t.status === 'ordered').map((t) => t.name).join(', ')}</span>
           <div className="ms-auto d-flex gap-2">
-            <button type="button" className="btn btn-sm" style={tealBtn} disabled={busy} onClick={() => onLabNow(v)}>Lab now</button>
+            <button type="button" className="btn btn-sm" style={tealBtn} disabled={busy} onClick={() => onLabNow(v)}>Send to lab</button>
             <button type="button" className="btn btn-sm btn-outline-secondary" disabled={busy} onClick={() => onLater(v)}>Later</button>
           </div>
         </div>
@@ -123,7 +123,7 @@ export function LabFollowUpPanel({ snap, busy, onLabNow, onLater, onReview, onBo
       {tracking.map((v) => (
         <div key={`t-${v.appointmentId}`} className="d-flex flex-wrap gap-2 border-top py-2 small">
           <span className="fw-semibold">{who(v)}</span>
-          {v.tests.map((t) => <span key={t.orderId} className="badge bg-light text-dark border">{t.name}: {STATUS_TEXT[t.status] ?? t.status}</span>)}
+          {v.tests.map((t) => <span key={t.orderId} className="badge bg-light text-dark border">{t.name}: {LAB_STATUS_TEXT[t.status] ?? t.status}</span>)}
         </div>
       ))}
     </div>

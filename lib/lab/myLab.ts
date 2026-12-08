@@ -31,13 +31,13 @@ export interface MyLabReport {
 
 export async function getMyLab(supabase: SupabaseClient, userId: string): Promise<{ places: MyLabPlace[]; reports: MyLabReport[] }> {
   // Ownership through the patient's own session (RLS) and an explicit account check (family members share auth_user_id).
-  const { data: items } = await supabase
+  const [{ data: items }, { data: orders }] = await Promise.all([
+    supabase
     .from('lab_queue_items')
     .select('id, line_id, status, skipped_at, patient:patients!inner(full_name, auth_user_id), line:lab_lines(name)')
     .eq('queue_date', todayDhaka())
-    .in('status', ['queued', 'called', 'collected']);
-  const mine = (items ?? []).filter((i) => (i.patient as unknown as { auth_user_id: string }).auth_user_id === userId);
-  const { data: orders } = await supabase
+    .in('status', ['queued', 'called', 'collected']),
+    supabase
     .from('lab_orders')
     .select(`
       id,
@@ -49,7 +49,9 @@ export async function getMyLab(supabase: SupabaseClient, userId: string): Promis
       appointment:appointments(doctor:users!appointments_doctor_id_fkey(full_name))
     `)
     .in('status', ['queued', 'collected', 'report_ready'])
-    .gte('created_at', new Date(Date.now() - 3 * 86_400_000).toISOString());
+    .gte('created_at', new Date(Date.now() - 3 * 86_400_000).toISOString()),
+  ]);
+  const mine = (items ?? []).filter((i) => (i.patient as unknown as { auth_user_id: string }).auth_user_id === userId);
   const myOrders = (orders ?? []).filter((o) => (o.patient as unknown as { auth_user_id: string }).auth_user_id === userId);
 
   // The line maths needs the whole line, so it is read with the service role *after* the ownership check;

@@ -820,7 +820,7 @@ export default function HealthcareChatWidget() {
                 }
             `}</style>
 
-            <div className="adaapt-widget-anchor">
+            <div className="adaapt-widget-anchor" data-no-loading>
                 {/* 1. CLOSED STATE LAUNCHER (Call Aura Pill + Mascot Circle) */}
                 {!isOpen && (
                     <div className="adaapt-launcher-cluster">

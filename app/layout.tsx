@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import ActionOverlay from "@/components/ActionOverlay";
 import ScriptLoader from "@/components/ScriptLoader";
 import MotionInit from "@/components/site/MotionInit";
 import { AuthProvider } from "@/components/AuthProvider";
@@ -47,6 +48,7 @@ export default function RootLayout({
         {/* Scroll Top */}
         <a href="#!" id="scroll-top" className="scroll-top d-flex align-items-center justify-content-center"><i className="bi bi-arrow-up-short"></i></a>
 
+        <ActionOverlay />
         <ScriptLoader />
         <MotionInit />
       </body>
