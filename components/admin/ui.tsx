@@ -1,10 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import type { ListParams } from '@/lib/admin/listParams';
 import { PAGE_SIZES } from '@/lib/admin/listParams';
 import Toast from '@/components/admin/Toast';
-
+import AutoFilterForm from '@/components/AutoFilterForm';
 /* ---------- Layout ---------- */
 export function AdminPage({ title, subtitle, actions, children }: {
   title: string; subtitle?: string; actions?: React.ReactNode; children: React.ReactNode;
@@ -12,7 +11,6 @@ export function AdminPage({ title, subtitle, actions, children }: {
   return (
     <main className="main pt-5 admin-main">
       <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-        <DashboardSidebar role="admin" />
         <div className="flex-grow-1 admin-content">
           <div className="admin-page-header">
             <div>
@@ -67,7 +65,8 @@ export function TableToolbar({ params, placeholder, filters = [], dateRange = fa
   dateRange?: boolean;
 }) {
   return (
-    <form method="get" action={basePath} className="admin-toolbar" role="search">
+    <AutoFilterForm key={`${basePath}${JSON.stringify(extra)}`} action={basePath} className="admin-toolbar filter-bar" role="search"
+      active={!!(params.q || params.dateFrom || params.dateTo || filters.some((f) => f.value))}>
       {Object.entries(extra).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <div className="admin-search">
         <i className="bi bi-search" aria-hidden="true" />
@@ -88,9 +87,7 @@ export function TableToolbar({ params, placeholder, filters = [], dateRange = fa
       <select name="pageSize" defaultValue={String(params.pageSize)} className="admin-select" aria-label="Rows per page">
         {PAGE_SIZES.map((s) => <option key={s} value={s}>{s} / page</option>)}
       </select>
-      <button className="btn admin-btn-primary" type="submit">Apply</button>
-      <Link className="btn admin-btn-ghost" href={basePath}>Clear</Link>
-    </form>
+    </AutoFilterForm>
   );
 }
 
@@ -173,7 +170,6 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
   return (
     <main className="main pt-5 admin-main">
       <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-        <DashboardSidebar role="admin" />
         <div className="flex-grow-1 admin-content">{children}</div>
       </div>
     </main>

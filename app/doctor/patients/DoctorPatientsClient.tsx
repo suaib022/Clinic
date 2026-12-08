@@ -1,38 +1,25 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import Link from 'next/link';
-
+import AutoFilterForm from '@/components/AutoFilterForm';
 export default function DoctorPatientsClient({ initialPatients, initialQuery, currentPage }: { initialPatients: any[], initialQuery: string, currentPage: number }) {
-    const [search, setSearch] = useState(initialQuery);
     const router = useRouter();
 
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault();
-        router.push(`/doctor/patients?q=${encodeURIComponent(search)}&page=1`);
-    };
-
     const handlePageChange = (newPage: number) => {
-        router.push(`/doctor/patients?q=${encodeURIComponent(search)}&page=${newPage}`);
+        router.push(`/doctor/patients?q=${encodeURIComponent(initialQuery)}&page=${newPage}`);
     };
 
     return (
         <div className="container-fluid max-w-1200 mx-auto">
-            <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
+            <div className="filter-bar filter-plain d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
                 <h2 className="m-0" style={{ color: '#1B2978' }}>Patient Records</h2>
-                <form onSubmit={handleSearch} className="d-flex gap-2">
-                    <input 
-                        type="text" 
-                        className="form-control form-control-sm" 
-                        placeholder="Search name, UHID, phone..." 
-                        value={search} 
-                        onChange={e => setSearch(e.target.value)} 
-                        style={{ width: '250px' }}
-                    />
-                    <button type="submit" className="btn btn-sm btn-primary">Search</button>
-                </form>
+                <AutoFilterForm className="d-flex gap-2 align-items-center" role="search" active={!!initialQuery}>
+                    <input name="q" type="text" className="form-control form-control-sm" placeholder="Search name, UHID, phone..."
+                        aria-label="Search patients" defaultValue={initialQuery} style={{ width: '250px' }} />
+                </AutoFilterForm>
             </div>
 
             <div className="card border-0 shadow-sm rounded-3 p-4">

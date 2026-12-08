@@ -1,7 +1,6 @@
 import React from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
 import DoctorPatientsClient from './DoctorPatientsClient';
 
@@ -26,7 +25,6 @@ export default async function DoctorPatientsPage(props: { searchParams: Promise<
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="doctor" />
                 <div className="flex-grow-1 p-4 p-md-5">
                     <DoctorPatientsClient initialPatients={patients || []} initialQuery={q} currentPage={page} />
                 </div>

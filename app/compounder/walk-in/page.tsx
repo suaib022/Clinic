@@ -1,5 +1,4 @@
 import React from 'react';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
 import WalkInClient from './WalkInClient';
@@ -20,7 +19,6 @@ export default async function WalkInPage() {
         return (
             <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
                 <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                    <DashboardSidebar role="compounder" />
                     <div className="flex-grow-1 p-4 p-md-5">
                         <div className="text-center py-5">
                             <i className="bi bi-info-circle display-1 text-muted"></i>
@@ -43,7 +41,6 @@ export default async function WalkInPage() {
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="compounder" />
                 <div className="flex-grow-1 p-4 p-md-5">
                     <WalkInClient doctorOnBreak={breakData === true} />
                 </div>

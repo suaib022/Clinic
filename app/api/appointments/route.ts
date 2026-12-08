@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { addMinutes, parse, format } from "date-fns";
 import { toZonedTime } from 'date-fns-tz';
 import { generateSlots } from "@/lib/slots";
+import { dobError } from "@/lib/timeRules";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -21,11 +22,9 @@ export async function POST(request: Request) {
       if (!/^\+8801[3-9]\d{8}$/.test(patientData.mobile_no)) {
           return NextResponse.json({ error: 'Please enter a valid Bangladeshi mobile number starting with +8801' }, { status: 400 });
       }
-      if (patientData.dob) {
-          const today = new Date().toISOString().split('T')[0];
-          if (patientData.dob >= today) {
-              return NextResponse.json({ error: 'Date of birth must be a past date' }, { status: 400 });
-          }
+      const badDob = patientData.dob ? dobError(patientData.dob, format(toZonedTime(new Date(), 'Asia/Dhaka'), 'yyyy-MM-dd')) : null;
+      if (badDob) {
+          return NextResponse.json({ error: badDob }, { status: 400 });
       }
 
       generatedUhid = `UHID${Math.floor(10000000 + Math.random() * 90000000)}`;

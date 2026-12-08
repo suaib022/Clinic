@@ -54,6 +54,5 @@ export async function deleteMedicalRecord(recordId: string): Promise<{ success: 
     await supabase.rpc('log_patient_access', { p_patient_id: record.patient_id, p_action: 'Deleted medical record' });
 
     revalidatePath('/patient/records');
-    revalidatePath('/compounder/upload');
     return { success: true };
 }

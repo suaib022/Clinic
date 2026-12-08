@@ -38,7 +38,7 @@ export default async function AdminUserDetail(props: { params: Promise<{ id: str
             <form action={changeUserRole} className="admin-form">
               <input type="hidden" name="id" value={u.id} />
               <label htmlFor="role">Change role</label>
-              <select id="role" name="role" defaultValue={u.role} className="admin-select w-100 mb-3" disabled={isSelf}>
+              <select key={u.role} id="role" name="role" defaultValue={u.role} className="admin-select w-100 mb-3" disabled={isSelf}>
                 {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
               <SubmitButton className="btn admin-btn-primary w-100" pendingLabel="Saving…" disabled={isSelf} confirm="Change this user's role? Their access will change immediately.">Save role</SubmitButton>

@@ -6,7 +6,7 @@ import { BarChart } from '@/components/admin/charts';
 import PrintButton from '@/components/admin/PrintButton';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
-
+import AutoFilterForm from '@/components/AutoFilterForm';
 const ACCENT = '#1B2978';
 // k-anonymity: groups with fewer patients than this are hidden so no individual can be singled out.
 const MIN_PATIENTS = Math.max(1, Number(process.env.ANALYTICS_MIN_PATIENTS) || 3);
@@ -103,17 +103,16 @@ export default async function AdminReportsPage(props: { searchParams: Promise<Re
         >
             {opError && <div className="alert alert-danger small">Could not load some reports: {opError.message}</div>}
 
-            <form method="get" action="/admin/reports" className="admin-toolbar">
-                <select name="range" defaultValue={range.key} className="admin-select" aria-label="Date range">
+            <AutoFilterForm className="admin-toolbar filter-bar mb-3" action="/admin/reports" active={range.key !== '30d'}>
+                <select name="range" defaultValue={range.key} data-empty="30d" className="admin-select" aria-label="Date range">
                     {RANGES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </select>
                 <input type="date" name="dateFrom" defaultValue={range.key === 'custom' ? range.start : ''} className="admin-select" aria-label="From" />
                 <input type="date" name="dateTo" defaultValue={range.key === 'custom' ? range.end : ''} className="admin-select" aria-label="To" />
-                <select name="grain" defaultValue={grain} className="admin-select" aria-label="Group by">
+                <select name="grain" defaultValue={grain} data-empty="day" className="admin-select" aria-label="Group by">
                     {GRAINS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
                 </select>
-                <button className="btn admin-btn-primary" type="submit">Apply</button>
-            </form>
+            </AutoFilterForm>
 
             <div className="admin-stat-grid">
                 <StatCard label="Appointments" value={apptRows.length} icon="bi-calendar-check" tone="blue" hint={`${GRAINS.find((g) => g.value === grain)?.label} view`} />

@@ -1,75 +1,123 @@
 'use client';
 
 import Link from 'next/link';
-import React, { useState } from 'react';
+import { PanelLeft } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import SidebarLogoutButton from '@/components/SidebarLogoutButton';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import { useNotifications } from '@/components/notifications/useNotifications';
 import { useAuth } from '@/components/AuthProvider';
 
-type Role = 'patient' | 'doctor' | 'admin' | 'compounder' | 'technician';
+export type Role = 'patient' | 'doctor' | 'admin' | 'compounder' | 'technician';
 
-const LINKS: Record<Role, Array<{ href: string; label: string; icon: string }>> = {
+type NavLink = { href: string; label: string; icon: string };
+
+const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
     patient: [
-        { href: '/patient/dashboard', label: 'Dashboard', icon: 'bi-grid' },
-        { href: '/patient/members', label: 'My Family / Patients', icon: 'bi-people' },
-        { href: '/patient/appointments', label: 'My Appointments', icon: 'bi-calendar-check' },
-        { href: '/patient/book', label: 'Book Appointment', icon: 'bi-plus-circle' },
-        { href: '/patient/records', label: 'Medical Records', icon: 'bi-file-medical' },
-        { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
-        { href: '/patient/settings', label: 'Profile Settings', icon: 'bi-gear' },
+        { title: '', links: [
+            { href: '/patient/dashboard', label: 'Dashboard', icon: 'bi-grid' },
+        ] },
+        { title: 'Appointments', links: [
+            { href: '/patient/book', label: 'Book Appointment', icon: 'bi-plus-circle' },
+            { href: '/patient/appointments', label: 'My Appointments', icon: 'bi-calendar-check' },
+        ] },
+        { title: 'Health', links: [
+            { href: '/patient/records', label: 'Medical Records', icon: 'bi-file-medical' },
+            { href: '/patient/members', label: 'My Family / Patients', icon: 'bi-people' },
+            { href: '/patient/access-log', label: 'Access Log', icon: 'bi-shield-lock' },
+        ] },
+        { title: 'Account', links: [
+            { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
+            { href: '/patient/settings', label: 'Profile Settings', icon: 'bi-gear' },
+        ] },
     ],
     doctor: [
-        { href: '/doctor/dashboard', label: 'Dashboard', icon: 'bi-grid' },
-        { href: '/doctor/chamber', label: 'Chamber Desk', icon: 'bi-door-open-fill' },
-        { href: '/doctor/queue', label: 'Live Queue', icon: 'bi-broadcast' },
-        { href: '/dashboard/triage', label: 'Aura Triage Desk', icon: 'bi-robot' },
-        { href: '/doctor/appointments', label: 'Today\'s Appointments', icon: 'bi-calendar-check' },
-        { href: '/doctor/all-appointments', label: 'All Appointments', icon: 'bi-list-ul' },
-        { href: '/doctor/patients', label: 'Patient Records', icon: 'bi-file-medical' },
-        { href: '/doctor/feedback', label: 'Patient Feedback', icon: 'bi-chat-square-text' },
-        { href: '/doctor/schedule', label: 'My Schedule', icon: 'bi-clock' },
-        { href: '/doctor/leave', label: 'Leave Requests', icon: 'bi-calendar-x' },
-        { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
-        { href: '/doctor/profile', label: 'Profile', icon: 'bi-person' },
+        { title: '', links: [
+            { href: '/doctor/dashboard', label: 'Dashboard', icon: 'bi-grid' },
+        ] },
+        { title: 'Today', links: [
+            { href: '/doctor/chamber', label: 'Chamber Desk', icon: 'bi-door-open-fill' },
+            { href: '/doctor/queue', label: 'Live Queue', icon: 'bi-broadcast' },
+            { href: '/doctor/appointments', label: 'Today\'s Appointments', icon: 'bi-calendar-check' },
+        ] },
+        { title: 'Patients', links: [
+            { href: '/doctor/all-appointments', label: 'All Appointments', icon: 'bi-list-ul' },
+            { href: '/doctor/patients', label: 'Patient Records', icon: 'bi-file-medical' },
+            { href: '/doctor/feedback', label: 'Patient Feedback', icon: 'bi-chat-square-text' },
+        ] },
+        { title: 'Availability', links: [
+            { href: '/doctor/schedule', label: 'My Schedule', icon: 'bi-clock' },
+            { href: '/doctor/leave', label: 'Leave Requests', icon: 'bi-calendar-x' },
+        ] },
+        { title: 'Account', links: [
+            { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
+            { href: '/doctor/profile', label: 'Profile', icon: 'bi-person' },
+        ] },
     ],
     admin: [
-        { href: '/admin/dashboard', label: 'Dashboard', icon: 'bi-grid' },
-        { href: '/admin/queue-board', label: 'Live Clinic Board', icon: 'bi-broadcast' },
-        { href: '/dashboard/triage', label: 'Aura Triage Desk', icon: 'bi-robot' },
-        { href: '/admin/appointments', label: 'All Appointments', icon: 'bi-calendar-check' },
-        { href: '/admin/doctors', label: 'Doctors', icon: 'bi-people' },
-        { href: '/admin/patients', label: 'Patients', icon: 'bi-person-badge' },
-        { href: '/admin/compounders', label: 'Compounders', icon: 'bi-person-badge-fill' },
-        { href: '/admin/specialities', label: 'Departments', icon: 'bi-diagram-3' },
-        { href: '/admin/billing', label: 'Billing & Payments', icon: 'bi-receipt' },
-        { href: '/admin/reports', label: 'Health Insights', icon: 'bi-bar-chart' },
-        { href: '/admin/feedback', label: 'Feedback', icon: 'bi-chat-square-text' },
-        { href: '/admin/queue-reports', label: 'Queue Reports', icon: 'bi-graph-up' },
-        { href: '/admin/queue-settings', label: 'Queue Settings', icon: 'bi-sliders' },
-        { href: '/admin/flow-lab', label: 'Flow Lab', icon: 'bi-diagram-3' },
-        { href: '/admin/lab', label: 'Laboratory', icon: 'bi-flask' },
-        { href: '/admin/permissions', label: 'Permissions', icon: 'bi-shield-lock' },
-        { href: '/admin/staff', label: 'Staff accounts', icon: 'bi-person-plus' },
-        { href: '/admin/users', label: 'Users & roles', icon: 'bi-people' },
-        { href: '/admin/lab-settings', label: 'Lab Settings', icon: 'bi-droplet' },
-        { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
-        { href: '/admin/settings', label: 'Settings', icon: 'bi-gear' },
+        { title: '', links: [
+            { href: '/admin/dashboard', label: 'Dashboard', icon: 'bi-grid' },
+        ] },
+        { title: 'Front desk', links: [
+            { href: '/admin/appointments', label: 'All Appointments', icon: 'bi-calendar-check' },
+            { href: '/admin/patients', label: 'Patients', icon: 'bi-person-badge' },
+            { href: '/admin/billing', label: 'Billing & Payments', icon: 'bi-receipt' },
+        ] },
+        { title: 'Clinic', links: [
+            { href: '/admin/doctors', label: 'Doctors', icon: 'bi-people' },
+            { href: '/admin/compounders', label: 'Compounders', icon: 'bi-person-badge-fill' },
+            { href: '/admin/specialities', label: 'Departments', icon: 'bi-diagram-3' },
+        ] },
+        { title: 'Queue', links: [
+            { href: '/admin/queue-board', label: 'Live Clinic Board', icon: 'bi-broadcast' },
+            { href: '/admin/queue-reports', label: 'Queue Reports', icon: 'bi-graph-up' },
+            { href: '/admin/queue-settings', label: 'Queue Settings', icon: 'bi-sliders' },
+            { href: '/admin/flow-lab', label: 'Flow Lab', icon: 'bi-diagram-3' },
+        ] },
+        { title: 'Laboratory', links: [
+            { href: '/admin/lab', label: 'Laboratory', icon: 'bi-flask' },
+            { href: '/admin/lab-settings', label: 'Lab Settings', icon: 'bi-droplet' },
+        ] },
+        { title: 'Insights', links: [
+            { href: '/admin/reports', label: 'Health Insights', icon: 'bi-bar-chart' },
+            { href: '/admin/feedback', label: 'Feedback', icon: 'bi-chat-square-text' },
+        ] },
+        { title: 'Access', links: [
+            { href: '/admin/staff', label: 'Staff accounts', icon: 'bi-person-plus' },
+            { href: '/admin/users', label: 'Users & roles', icon: 'bi-people' },
+            { href: '/admin/permissions', label: 'Permissions', icon: 'bi-shield-lock' },
+        ] },
+        { title: 'Account', links: [
+            { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
+            { href: '/admin/settings', label: 'Settings', icon: 'bi-gear' },
+        ] },
     ],
     compounder: [
-        { href: '/compounder/dashboard', label: 'Dashboard', icon: 'bi-grid' },
-        { href: '/compounder/queue', label: 'Live Queue', icon: 'bi-broadcast' },
-        { href: '/compounder/bookings', label: 'Appointments', icon: 'bi-calendar-check' },
-        { href: '/compounder/walk-in', label: 'Add Walk-in', icon: 'bi-person-plus' },
-        { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
+        { title: '', links: [
+            { href: '/compounder/dashboard', label: 'Dashboard', icon: 'bi-grid' },
+        ] },
+        { title: 'Patients', links: [
+            { href: '/compounder/queue', label: 'Live Queue', icon: 'bi-broadcast' },
+            { href: '/compounder/bookings', label: 'Appointments', icon: 'bi-calendar-check' },
+            { href: '/compounder/walk-in', label: 'Add Walk-in', icon: 'bi-person-plus' },
+        ] },
+        { title: 'Account', links: [
+            { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
+            { href: '/account', label: 'Profile', icon: 'bi-person' },
+        ] },
     ],
     technician: [
-        { href: '/lab/queue', label: 'Lab Queue', icon: 'bi-droplet' },
-        { href: '/lab/register', label: 'Register / Queue Patient', icon: 'bi-person-plus' },
-        { href: '/lab/reports', label: 'Reports', icon: 'bi-file-earmark-check' },
-        { href: '/lab/feedback', label: 'Test Feedback', icon: 'bi-chat-square-text' },
-        { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
+        { title: 'Lab', links: [
+            { href: '/lab/queue', label: 'Lab Queue', icon: 'bi-droplet' },
+            { href: '/lab/register', label: 'Register / Queue Patient', icon: 'bi-person-plus' },
+            { href: '/lab/reports', label: 'Reports', icon: 'bi-file-earmark-check' },
+            { href: '/lab/feedback', label: 'Test Feedback', icon: 'bi-chat-square-text' },
+        ] },
+        { title: 'Account', links: [
+            { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
+            { href: '/account', label: 'Profile', icon: 'bi-person' },
+        ] },
     ],
 };
 
@@ -86,7 +134,17 @@ export default function DashboardSidebar({ role }: { role: Role }) {
     const { user } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
     const { unread } = useNotifications(user?.id ?? null, 1);
-    const links = LINKS[role];
+    const sections = SECTIONS[role];
+    const [collapsed, setCollapsed] = useState(false);
+    // Read after mount: the server render cannot know the saved choice.
+    useEffect(() => setCollapsed(localStorage.getItem('sidebar-collapsed') === '1'), []);
+    // Animate only after a click, not when the saved choice is restored on load.
+    const [animate, setAnimate] = useState(false);
+    const toggleCollapsed = () => {
+        setAnimate(true);
+        localStorage.setItem('sidebar-collapsed', collapsed ? '0' : '1');
+        setCollapsed(!collapsed);
+    };
     const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
     return (
@@ -116,18 +174,21 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                         className="position-absolute start-0 end-0 bg-white shadow border-top"
                         style={{ top: 56, maxHeight: 'calc(100vh - 56px)', overflowY: 'auto' }}
                     >
-                        <ul className="nav flex-column p-2 m-0">
-                            {links.map((link) => {
+                        <ul className="nav flex-column p-2 m-0" style={{ fontSize: 14 }}>
+                            {sections.map((section) => (
+                            <React.Fragment key={section.title}>
+                            {section.title && <li className="sidebar-section">{section.title}</li>}
+                            {section.links.map((link) => {
                                 const isNotifications = link.href === '/notifications';
                                 return (
                                     <li className="nav-item" key={link.href}>
                                         <Link
                                             href={link.href}
                                             onClick={() => setMenuOpen(false)}
-                                            className={`nav-link d-flex align-items-center justify-content-between py-3 px-3 rounded-3 ${isActive(link.href) ? 'active-nav-link' : 'text-dark'}`}
+                                            className={`nav-link d-flex align-items-center justify-content-between py-2 px-3 rounded-3 ${isActive(link.href) ? 'active-nav-link' : 'text-dark'}`}
                                         >
                                             <div className="d-flex align-items-center gap-3">
-                                                <i className={`bi ${link.icon} fs-5`} />
+                                                <i className={`bi ${link.icon}`} />
                                                 <span>{link.label}</span>
                                             </div>
                                             {isNotifications && unread > 0 && (
@@ -142,6 +203,8 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                                     </li>
                                 );
                             })}
+                            </React.Fragment>
+                            ))}
                             <li className="nav-item px-2 pt-2">
                                 <SidebarLogoutButton />
                             </li>
@@ -162,70 +225,47 @@ export default function DashboardSidebar({ role }: { role: Role }) {
 
             {/* Desktop: Sticky Sidebar Navigation */}
             <div
-                className="dashboard-sidebar bg-white shadow-sm p-3 d-none d-md-flex flex-column flex-shrink-0"
-                style={{
-                    width: '280px',
-                    borderRight: '1px solid #E3EAF3',
-                    minHeight: 'calc(100vh - 100px)',
-                    position: 'sticky',
-                    top: '100px',
-                    height: 'calc(100vh - 100px)',
-                    overflowY: 'auto',
-                }}
+                className={`dashboard-sidebar bg-white shadow-sm d-none d-md-flex flex-column flex-shrink-0${collapsed ? ' is-collapsed' : ''}${animate ? ' is-animated' : ''}`}
             >
-                <div className="mb-4 px-3 py-2">
-                    <h5 className="m-0 fw-bold" style={{ color: '#1B2978' }}>
+                <div className="d-flex align-items-center mb-2">
+                    <h6 className="sidebar-title sidebar-fade m-0 fw-bold" style={{ color: '#1B2978' }}>
                         <i className="bi bi-shield-check me-2" />
                         {ROLE_TITLES[role]}
-                    </h5>
+                    </h6>
+                    <button type="button" className="sidebar-toggle" onClick={toggleCollapsed} aria-expanded={!collapsed}
+                        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+                        <PanelLeft size={18} strokeWidth={1.8} aria-hidden="true" />
+                    </button>
                 </div>
-                <ul className="nav nav-pills flex-column mb-auto">
-                    {links.map((link) => {
-                        const isNotifications = link.href === '/notifications';
-                        return (
-                            <li className="nav-item mb-2" key={link.href}>
-                                <Link
-                                    href={link.href}
-                                    className={`nav-link d-flex align-items-center justify-content-between p-3 rounded-3 fw-medium ${isActive(link.href) ? 'active-nav-link' : 'text-dark hover-bg-light'}`}
-                                    style={{ gap: '12px', transition: 'all 0.2s' }}
-                                >
-                                    <div className="d-flex align-items-center gap-3">
-                                        <i className={`bi ${link.icon} fs-5`} />
-                                        <span>{link.label}</span>
-                                    </div>
-                                    {isNotifications && unread > 0 && (
-                                        <span
-                                            className="badge rounded-pill bg-danger"
-                                            style={{
-                                                fontSize: '11px',
-                                                padding: '3px 8px',
-                                                fontWeight: 600,
-                                            }}
+                <ul className="sidebar-list nav nav-pills flex-column flex-nowrap flex-grow-1">
+                    {sections.map((section) => (
+                        <React.Fragment key={section.title}>
+                            {section.title && <li className="sidebar-section"><span className="sidebar-fade">{section.title}</span></li>}
+                            {section.links.map((link) => {
+                                const hasUnread = link.href === '/notifications' && unread > 0;
+                                return (
+                                    <li className="nav-item" key={link.href}>
+                                        <Link
+                                            href={link.href}
+                                            className={`nav-link d-flex align-items-center position-relative rounded-3 ${isActive(link.href) ? 'active-nav-link' : 'text-dark hover-bg-light'}`}
+                                            title={collapsed ? link.label : undefined}
+                                            aria-label={link.label}
                                         >
-                                            {unread > 99 ? '99+' : unread}
-                                        </span>
-                                    )}
-                                </Link>
-                            </li>
-                        );
-                    })}
+                                            <i className={`bi ${link.icon}`} aria-hidden="true" />
+                                            <span className="sidebar-label sidebar-fade">{link.label}</span>
+                                            {hasUnread && <span className="sidebar-fade badge rounded-pill bg-danger ms-auto" style={{ fontSize: 11 }}>{unread > 99 ? '99+' : unread}</span>}
+                                            {hasUnread && collapsed && <span className="position-absolute rounded-circle bg-danger" style={{ top: 4, right: 6, width: 8, height: 8 }} />}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </React.Fragment>
+                    ))}
                 </ul>
-                <hr className="my-4" />
-                <div className="mt-auto">
+                <div className="pt-2 mt-2 border-top">
                     <SidebarLogoutButton />
                 </div>
             </div>
-            <style jsx global>{`
-                .hover-bg-light:hover {
-                    background-color: #EDF4FA;
-                    color: #1B2978 !important;
-                }
-                .active-nav-link {
-                    background-color: #1B2978;
-                    color: #ffffff !important;
-                    font-weight: 500 !important;
-                }
-            `}</style>
         </>
     );
 }

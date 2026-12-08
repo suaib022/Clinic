@@ -1,5 +1,8 @@
 'use server';
 
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { generateSlots } from '@/lib/slots';
+import { addMinutes, format, parse } from 'date-fns';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { requireRole } from '@/lib/auth/requireRole';
@@ -124,6 +127,13 @@ export async function rebookCancelledAppointment(input: RebookAppointmentInput) 
             return { success: false, error: 'All rebooking fields are required' };
         }
 
+        // The database function only checks leave, so apply the normal booking rules (hours, breaks, taken slots) here.
+        const { slots, slotDuration } = await generateSlots(supabaseAdmin, input.newDoctorId, input.newDate);
+        const time = input.newTime.length === 5 ? `${input.newTime}:00` : input.newTime;
+        if (!slots.some(s => s.start_time === time && s.available)) {
+            return { success: false, error: 'That time is not available. Please pick another slot.' };
+        }
+
         const { data, error } = await supabase.rpc('rebook_cancelled_appointment', {
             p_old_appointment_id: input.oldAppointmentId,
             p_new_doctor_id: input.newDoctorId,
@@ -133,6 +143,15 @@ export async function rebookCancelledAppointment(input: RebookAppointmentInput) 
 
         if (error) {
             return { success: false, error: error.message };
+        }
+
+        // The function leaves these empty or fixed at 15 minutes; the queue estimates need them.
+        if (data?.new_appointment_id) {
+            await supabaseAdmin.from('appointments').update({
+                slot_minutes: slotDuration,
+                scheduled_start: `${input.newDate}T${time}+06:00`,
+                end_time: format(addMinutes(parse(time, 'HH:mm:ss', new Date()), slotDuration), 'HH:mm:ss'),
+            }).eq('id', data.new_appointment_id);
         }
 
         revalidatePath('/patient/appointments');

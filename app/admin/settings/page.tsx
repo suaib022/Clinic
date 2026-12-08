@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/auth/requireRole';
 import { AdminPage } from '@/components/admin/ui';
+import AvatarPicker from '@/components/AvatarPicker';
 
 // Only settings that are really stored are shown or editable here. The clinic name, hours and
 // contact details are not saved in the database yet, so they are not offered as fields.
@@ -10,7 +11,7 @@ export default async function AdminSettings() {
   const { user, role } = await requireRole(['admin', 'doctor', 'compounder']);
   if (role !== 'admin') redirect('/login');
   const supabase = await createClient();
-  const { data: me } = await supabase.from('users').select('full_name, email, phone, role').eq('id', user.id).maybeSingle();
+  const { data: me } = await supabase.from('users').select('full_name, email, phone, role, avatar_url').eq('id', user.id).maybeSingle();
 
   const areas = [
     { href: '/admin/specialities', title: 'Departments', text: 'Create departments and assign doctors to them.' },
@@ -26,6 +27,7 @@ export default async function AdminSettings() {
         <div className="col-lg-5">
           <section className="admin-card admin-card-pad">
             <h2 className="admin-section-title">Your account</h2>
+            <AvatarPicker src={me?.avatar_url} name={me?.full_name ?? 'Me'} />
             <dl className="admin-dl">
               <div><dt>Name</dt><dd>{me?.full_name ?? '—'}</dd></div>
               <div><dt>Email</dt><dd>{me?.email ?? '—'}</dd></div>

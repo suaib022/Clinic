@@ -21,15 +21,15 @@ export default function SSLCommerzPaymentSlip({
     payment,
     tranId
 }: SSLCommerzPaymentSlipProps) {
-    const activeTranId = tranId || payment?.tran_id || `CLINIC_${Date.now()}_7385`;
-    const valId = payment?.val_id || `VAL_${Date.now().toString().slice(-8)}`;
-    const bankTranId = payment?.bank_tran_id || `TXN_${Math.floor(10000000 + Math.random() * 90000000)}`;
-    const amount = appointment?.paid_amount || payment?.amount || '1100';
-    const cardBrand = payment?.card_brand || payment?.card_type || 'MOBILEBANKING';
-    const patientName = patient?.full_name || 'Safi';
-    const uhid = patient?.uhid || 'UHID61569802';
-    const contact = patient?.mobile_no || '+8801867271008';
-    const doctorName = doctor?.full_name ? `Dr. ${doctor.full_name.replace(/^Dr\.?\s*/i, '')}` : 'Dr. Abed Hussain Khan';
+    const activeTranId = tranId || payment?.tran_id || '-';
+    const valId = payment?.val_id || '-';
+    const bankTranId = payment?.bank_tran_id || '-';
+    const amount = payment?.amount || appointment?.paid_amount || 0;
+    const cardBrand = payment?.card_brand || payment?.card_type || '-';
+    const patientName = patient?.full_name || '-';
+    const uhid = patient?.uhid || '-';
+    const contact = patient?.mobile_no || '-';
+    const doctorName = doctor?.full_name ? `Dr. ${doctor.full_name.replace(/^Dr\.?\s*/i, '')}` : '-';
 
     const transDate = payment?.created_at
         ? new Date(payment.created_at).toLocaleString('en-US', {
@@ -39,17 +39,10 @@ export default function SSLCommerzPaymentSlip({
               hour: '2-digit',
               minute: '2-digit',
               second: '2-digit',
-              hour12: true
+              hour12: true,
+              timeZone: 'Asia/Dhaka'
           })
-        : new Date().toLocaleString('en-US', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              hour12: true
-          });
+        : '-';
 
     return (
         <div
@@ -175,7 +168,7 @@ export default function SSLCommerzPaymentSlip({
                         <div>
                             <span style={{ color: '#64748b', fontSize: '11px', display: 'block' }}>Doctor & Chamber</span>
                             <strong style={{ fontSize: '13px' }}>{doctorName}</strong>
-                            <div style={{ fontSize: '11.5px', color: '#475569' }}>{specialityName} (Room 304, Serial: #{appointment?.serial_no || '22'})</div>
+                            <div style={{ fontSize: '11.5px', color: '#475569' }}>{specialityName} (Room 304, Serial: #{appointment?.serial_no || '-'})</div>
                         </div>
                     </div>
                 </div>

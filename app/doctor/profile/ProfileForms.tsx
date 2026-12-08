@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { updateProfile, changePin } from './actions';
 
 export default function ProfileForms({ user, doctorDetails }: { user: any, doctorDetails: any }) {
@@ -52,10 +53,10 @@ export default function ProfileForms({ user, doctorDetails }: { user: any, docto
             </div>
 
             {/* Edit Profile Modal */}
-            {isEditModalOpen && (
-                <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+            {isEditModalOpen && createPortal(
+                <div className="modal d-block" role="dialog" aria-modal="true" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060, overflowY: 'auto' }}>
                     <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content">
+                        <div className="modal-content border-0 rounded-4 shadow">
                             <form action={handleUpdateProfile}>
                                 <div className="modal-header">
                                     <h5 className="modal-title">Edit Profile</h5>
@@ -68,10 +69,10 @@ export default function ProfileForms({ user, doctorDetails }: { user: any, docto
                                     </div>
                                     <div className="mb-3">
                                         <label className="form-label">Email</label>
-                                        <input type="email" name="email" className="form-control" defaultValue={user?.email} />
+                                        <input type="email" className="form-control" defaultValue={user?.email} readOnly aria-label="Sign-in email (cannot be changed here)" />
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label">Consultation Fee ($)</label>
+                                        <label className="form-label">Consultation Fee (BDT)</label>
                                         <input type="number" step="0.01" name="consultation_fee" className="form-control" defaultValue={doctorDetails?.consultation_fee} />
                                     </div>
                                 </div>
@@ -82,14 +83,14 @@ export default function ProfileForms({ user, doctorDetails }: { user: any, docto
                             </form>
                         </div>
                     </div>
-                </div>
+                </div>, document.body
             )}
 
             {/* Change PIN Modal */}
-            {isPinModalOpen && (
-                <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+            {isPinModalOpen && createPortal(
+                <div className="modal d-block" role="dialog" aria-modal="true" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060, overflowY: 'auto' }}>
                     <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content">
+                        <div className="modal-content border-0 rounded-4 shadow">
                             <form action={handleChangePin}>
                                 <div className="modal-header">
                                     <h5 className="modal-title">Change PIN</h5>
@@ -116,7 +117,7 @@ export default function ProfileForms({ user, doctorDetails }: { user: any, docto
                             </form>
                         </div>
                     </div>
-                </div>
+                </div>, document.body
             )}
         </>
     );

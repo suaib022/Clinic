@@ -20,10 +20,9 @@ import {
     pauseChamberSession,
     resumeChamberSession,
     endChamberSession,
-    getDocumentSignedUrl,
     enterFollowUpWithReport
 } from '../actions';
-
+import { ClearFilters } from '@/components/AutoFilterForm';
 interface Appointment {
     id: string;
     serial_no: number;
@@ -41,16 +40,6 @@ interface Appointment {
     consult_started_at: string | null;
     consult_ended_at: string | null;
     prescription_record_id?: string | null;
-    medical_records?: Array<{
-        id: string;
-        title: string;
-        description?: string | null;
-        file_path: string;
-        file_size?: number | null;
-        file_type?: string | null;
-        created_at?: string;
-        record_type?: string;
-    }> | null;
     lab_orders?: Array<{
         id: string;
         status: string;
@@ -107,7 +96,6 @@ export default function BookingsClient({
     const [priorityModal, setPriorityModal] = useState<string | null>(null);
     const [priorityReason, setPriorityReason] = useState('');
     const [detailAppt, setDetailAppt] = useState<Appointment | null>(null);
-    const [openingDocId, setOpeningDocId] = useState<string | null>(null);
     const [lastUpdated, setLastUpdated] = useState(new Date());
 
     // Chamber delay modal state
@@ -120,6 +108,10 @@ export default function BookingsClient({
     const [prescriptionFile, setPrescriptionFile] = useState<File | null>(null);
     const [prescriptionNotes, setPrescriptionNotes] = useState('');
     const [isUploadingPrescription, setIsUploadingPrescription] = useState(false);
+    const [recordTypeChoice, setRecordType] = useState('prescription');
+    // A prescription needs a consultation, so earlier visits default to a test report.
+    const canPrescribe = ['in_consultation', 'prescription_pending'].includes(prescriptionModalAppt?.status ?? '');
+    const recordType = !canPrescribe && recordTypeChoice === 'prescription' ? 'test_report' : recordTypeChoice;
 
     const handleEndConsultation = async (appt: Appointment) => {
         await doAction(() => endConsultation(appt.id));
@@ -140,6 +132,7 @@ export default function BookingsClient({
             formData.append('appointmentId', prescriptionModalAppt.id);
             formData.append('file', prescriptionFile);
             formData.append('notes', prescriptionNotes);
+            formData.append('recordType', recordType);
 
             const res = await uploadVisitPrescription(formData);
             if (res.success) {
@@ -279,16 +272,9 @@ export default function BookingsClient({
         const isRxPending = a.status === 'prescription_pending';
         const isCompleted = a.status === 'completed';
         const isConsultationDone = isRxPending || isCompleted || Boolean(a.consult_ended_at && a.status !== 'in_consultation');
-        // Compounders can only view prescriptions, not lab test reports (doctor-only restriction)
-        const apptDocs = (a.medical_records && a.medical_records.length > 0)
-            ? a.medical_records.filter(m => m.record_type !== 'test_report')
-            : [];
-        const labReports = (a.medical_records && a.medical_records.length > 0)
-            ? a.medical_records.filter(m => m.record_type === 'test_report')
-            : [];
         const readyLabOrders = (a.lab_orders || []).filter(o => o.status === 'report_ready');
         const hasReadyLabReport = readyLabOrders.length > 0;
-        const hasDocs = apptDocs.length > 0 || Boolean(a.prescription_record_id);
+        const hasDocs = Boolean(a.prescription_record_id);
 
         const cardBorderLeft = isCurrentlyInside
             ? '5px solid #1B2978'
@@ -449,7 +435,7 @@ export default function BookingsClient({
                             {hasDocs && (
                                 <span className="d-inline-flex align-items-center gap-1 ms-auto text-success fw-semibold bg-success bg-opacity-10 px-2 py-0.5 rounded-pill border border-success-subtle">
                                     <i className="bi bi-paperclip" />
-                                    <span>{apptDocs.length || 1} Document{apptDocs.length > 1 ? 's' : ''} Attached</span>
+                                    <span>Prescription uploaded</span>
                                 </span>
                             )}
                             {hasReadyLabReport && (
@@ -457,14 +443,7 @@ export default function BookingsClient({
                                     <i className="bi bi-file-earmark-check-fill text-success" />
                                     <span>Lab Report Ready ({readyLabOrders.map(o => o.test?.name).filter(Boolean).join(', ') || 'Ready'})</span>
                                 </span>
-                            )}
-                            {labReports.length > 0 && (
-                                <span className="d-inline-flex align-items-center gap-1 text-muted small bg-light px-2 py-0.5 rounded-pill border" title="Clinical laboratory reports are viewable by doctors and patients only">
-                                    <i className="bi bi-lock-fill text-secondary" />
-                                    <span>Lab Report Attached (Doctor View Only)</span>
-                                </span>
-                            )}
-                        </div>
+                            )}                        </div>
                     )}
 
                     {/* Actions row */}
@@ -550,49 +529,8 @@ export default function BookingsClient({
                                     </>
                                 )}
 
-                                {/* View Document(s) for Consultation Done / Completed Visits */}
-                                {hasDocs && (
-                                    <button
-                                        className="btn btn-sm btn-outline-success fw-semibold px-3 shadow-sm d-inline-flex align-items-center gap-1.5"
-                                        disabled={isPending || openingDocId === a.id}
-                                        onClick={async (e) => {
-                                            e.stopPropagation();
-                                            if (apptDocs.length === 1 && apptDocs[0].file_path) {
-                                                setOpeningDocId(a.id);
-                                                try {
-                                                    const res = await getDocumentSignedUrl(apptDocs[0].file_path);
-                                                    if (res.success && res.url) {
-                                                        window.open(res.url, '_blank', 'noopener,noreferrer');
-                                                    } else {
-                                                        setDetailAppt(a);
-                                                    }
-                                                } catch {
-                                                    setDetailAppt(a);
-                                                } finally {
-                                                    setOpeningDocId(null);
-                                                }
-                                            } else {
-                                                setDetailAppt(a);
-                                            }
-                                        }}
-                                        title={apptDocs.length === 1 ? `View ${apptDocs[0].title || 'Prescription'}` : 'View uploaded documents for this visit'}
-                                    >
-                                        {openingDocId === a.id ? (
-                                            <>
-                                                <span className="spinner-border spinner-border-sm text-success" role="status" />
-                                                <span>Opening...</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <i className="bi bi-file-earmark-check-fill text-success" />
-                                                <span>View Document{apptDocs.length > 1 ? `s (${apptDocs.length})` : ''}</span>
-                                            </>
-                                        )}
-                                    </button>
-                                )}
-
-                                {/* Completed -> Upload Further Documents */}
-                                {a.status === 'completed' && (
+                                {/* Upload-only access while the visit is open */}
+                                {['scheduled', 'checked_in', 'in_consultation', 'hold'].includes(a.status) && (
                                     <button
                                         className="btn btn-sm btn-outline-primary fw-semibold px-3 shadow-xs"
                                         disabled={isPending}
@@ -601,9 +539,9 @@ export default function BookingsClient({
                                             setPrescriptionFile(null);
                                             setPrescriptionNotes('');
                                         }}
-                                        title="Upload additional prescription or medical document for this patient"
+                                        title="Upload a report for this visit"
                                     >
-                                        <i className="bi bi-file-earmark-arrow-up me-1"></i>Upload Document
+                                        <i className="bi bi-file-earmark-arrow-up me-1"></i>Upload Report
                                     </button>
                                 )}
 
@@ -777,14 +715,23 @@ export default function BookingsClient({
                                         <button
                                             className="btn btn-success fw-bold px-3 shadow-xs"
                                             disabled={isPending}
-                                            onClick={() => setDelayModalOpen(true)}
+                                            onClick={() => {
+                                                // Starting is not announcing a delay.
+                                                setDelayMinutesInput('0');
+                                                setDelayReasonInput('');
+                                                setDelayModalOpen(true);
+                                            }}
                                         >
                                             <i className="bi bi-play-circle-fill me-1.5"></i>Start Chamber Today
                                         </button>
                                         <button
                                             className="btn btn-outline-warning text-dark fw-semibold"
                                             disabled={isPending}
-                                            onClick={() => setDelayModalOpen(true)}
+                                            onClick={() => {
+                                                setDelayMinutesInput('30');
+                                                setDelayReasonInput('Doctor delayed due to emergency');
+                                                setDelayModalOpen(true);
+                                            }}
                                         >
                                             <i className="bi bi-clock-history me-1"></i>Announce Delay
                                         </button>
@@ -1028,8 +975,8 @@ export default function BookingsClient({
             </ul>
 
             {/* Filter and Search Bar */}
-            <div className="row g-2 mb-3">
-                <div className="col-md-8">
+            <div className="filter-bar filter-plain row g-2 mb-3">
+                <div className="col">
                     <input
                         type="text"
                         className="form-control"
@@ -1054,6 +1001,7 @@ export default function BookingsClient({
                         <option value="cancelled">Cancelled</option>
                     </select>
                 </div>
+                <div className="col-auto"><ClearFilters active={!!(search || statusFilter !== 'ALL')} onClick={() => { setSearch(''); setStatusFilter('ALL'); }} /></div>
             </div>
 
             {/* Appointment List */}
@@ -1176,9 +1124,7 @@ export default function BookingsClient({
                                 <div className="modal-header text-white" style={{ backgroundColor: '#1B2978' }}>
                                     <h5 className="modal-title fw-bold">
                                         <i className="bi bi-file-earmark-arrow-up me-2"></i>
-                                        {prescriptionModalAppt.status === 'completed'
-                                            ? `Upload Document (Serial #${prescriptionModalAppt.serial_no})`
-                                            : `Upload Prescription (Serial #${prescriptionModalAppt.serial_no})`}
+                                        Upload Document (Serial #{prescriptionModalAppt.serial_no})
                                     </h5>
                                     <button 
                                         type="button" 
@@ -1192,15 +1138,23 @@ export default function BookingsClient({
                                         <div className="fw-bold fs-6 text-dark">{prescriptionModalAppt.patient?.full_name}</div>
                                         <div className="text-muted small">
                                             UHID: <strong>{prescriptionModalAppt.patient?.uhid || 'N/A'}</strong> · Serial: <strong>#{prescriptionModalAppt.serial_no}</strong>
-                                            {prescriptionModalAppt.status === 'completed' && (
-                                                <span className="badge bg-success ms-2">Visit Completed</span>
-                                            )}
                                         </div>
                                     </div>
 
                                     <div className="mb-3">
+                                        <label className="form-label fw-bold" htmlFor="upload-type">Document type</label>
+                                        <select id="upload-type" className="form-select" value={recordType} disabled={isUploadingPrescription} onChange={(e) => setRecordType(e.target.value)}>
+                                            {canPrescribe && <option value="prescription">Prescription (completes the visit)</option>}
+                                            <option value="test_report">Test report</option>
+                                            <option value="imaging">Imaging</option>
+                                            <option value="discharge_summary">Discharge summary</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="mb-3">
                                         <label className="form-label fw-bold">
-                                            {prescriptionModalAppt.status === 'completed' ? 'Document File' : 'Prescription Document'} <span className="text-danger">*</span>
+                                            File <span className="text-danger">*</span>
                                         </label>
                                         <input
                                             type="file"
@@ -1221,14 +1175,12 @@ export default function BookingsClient({
 
                                     <div className="mb-3">
                                         <label className="form-label fw-bold">
-                                            {prescriptionModalAppt.status === 'completed' ? 'Document Title / Notes (Optional):' : 'Clinical Notes / Medication Summary (Optional):'}
+                                            Title / notes (optional):
                                         </label>
                                         <textarea
                                             className="form-control"
                                             rows={2}
-                                            placeholder={prescriptionModalAppt.status === 'completed' 
-                                                ? "e.g. Lab report, follow-up prescription, discharge summary"
-                                                : "e.g. 5-day antibiotic course prescribed, follow-up in 2 weeks"}
+                                            placeholder="e.g. CBC report, 5-day antibiotic course"
                                             value={prescriptionNotes}
                                             disabled={isUploadingPrescription}
                                             onChange={(e) => setPrescriptionNotes(e.target.value)}
@@ -1238,11 +1190,9 @@ export default function BookingsClient({
                                     <div className="alert alert-info py-2 px-3 small mb-0 d-flex align-items-center gap-2">
                                         <i className="bi bi-info-circle-fill fs-5"></i>
                                         <div>
-                                            {prescriptionModalAppt.status === 'completed' ? (
-                                                <>This document will be added to the patient&apos;s records and immediately accessible in their Medical Records Vault.</>
-                                            ) : (
-                                                <>Uploading this prescription will mark the visit as <strong>Completed</strong>. The patient can instantly access and download it in their Medical Records Vault.</>
-                                            )}
+                                            {recordType === 'prescription'
+                                                ? 'Uploading the prescription completes the visit. After that you cannot upload anything more for this patient.'
+                                                : 'The visit stays open. The patient is told that a document was added. You cannot view it afterwards.'}
                                         </div>
                                     </div>
                                 </div>
@@ -1285,7 +1235,7 @@ export default function BookingsClient({
                                         ) : (
                                             <>
                                                 <i className="bi bi-check-circle-fill me-1"></i>
-                                                {prescriptionModalAppt.status === 'completed' ? 'Upload Document' : 'Upload & Complete Visit'}
+                                                {recordType === 'prescription' ? 'Upload & Complete Visit' : 'Upload'}
                                             </>
                                         )}
                                     </button>

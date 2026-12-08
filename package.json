@@ -17,12 +17,9 @@
     "flowq:sweep": "tsx packages/flowq/cli/sweep.ts"
   },
   "dependencies": {
-    "@base-ui/react": "^1.8.0",
     "@elevenlabs/client": "^1.33.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.2",
-    "class-variance-authority": "^0.7.1",
-    "cn": "^0.3.0",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
     "fflate": "^0.8.3",

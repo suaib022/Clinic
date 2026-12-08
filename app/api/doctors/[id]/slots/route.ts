@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
 import { generateSlots } from "@/lib/slots";
 
@@ -8,8 +8,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const dateStr = searchParams.get('date'); // YYYY-MM-DD
   if (!dateStr) return NextResponse.json({ error: 'Date is required' }, { status: 400 });
   
-  const supabase = await createClient();
-  const { slots, message } = await generateSlots(supabase, id, dateStr);
+  // Service role: under RLS a patient can't see others' bookings, so taken times looked free.
+  // Only times and availability leave this route.
+  const { slots, message } = await generateSlots(supabaseAdmin, id, dateStr);
   
   return NextResponse.json({ slots, message });
 }

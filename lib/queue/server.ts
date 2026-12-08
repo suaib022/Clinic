@@ -192,3 +192,23 @@ export async function listManagedDoctors(supabase: SupabaseClient, userId: strin
   }
   return [];
 }
+
+/** The database picks any unended session or visit, so one forgotten on an earlier day takes or blocks today's action.  The caller must already have checked that the user manages this doctor. */
+export async function closeEarlierDays(supabase: SupabaseClient, doctorId: string) {
+  const { error } = await supabaseAdmin.from('doctor_sessions')
+    .update({ status: 'ended', ended_at: new Date().toISOString() })
+    .eq('doctor_id', doctorId).lt('session_date', todayDhaka()).neq('status', 'ended');
+  if (error) console.error('[dss] closing old sessions failed', error.message);
+
+  const { data: stuck } = await supabase.from('appointments').select('id, consult_started_at, slot_minutes')
+    .eq('doctor_id', doctorId).eq('status', 'in_consultation').lt('appointment_date', todayDhaka());
+  for (const v of stuck ?? []) {
+    const { error: endError } = await supabase.rpc('end_consultation', { p_id: v.id });
+    if (endError) { console.error('[dss] closing an old visit failed', endError.message); continue; }
+    if (!v.consult_started_at) continue;
+    // Otherwise the visit would count as lasting until today and distort the wait estimates.
+    await supabaseAdmin.from('appointments')
+      .update({ consult_ended_at: new Date(Date.parse(v.consult_started_at) + (v.slot_minutes ?? 10) * 60_000).toISOString() })
+      .eq('id', v.id);
+  }
+}

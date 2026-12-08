@@ -1,8 +1,8 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
+import AvatarPicker from '@/components/AvatarPicker';
 
 export default async function PatientSettingsPage() {
     const cookieStore = await cookies();
@@ -21,7 +21,6 @@ export default async function PatientSettingsPage() {
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="patient" />
                 <div className="flex-grow-1 p-4 p-md-5">
                     <div className="container-fluid max-w-1200 mx-auto">
                         <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
@@ -32,9 +31,7 @@ export default async function PatientSettingsPage() {
                             <div className="col-md-4 mb-4">
                                 <div className="card border-0 shadow-sm rounded-0">
                                     <div className="card-body text-center p-4">
-                                        <div className="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3" style={{ width: 120, height: 120 }}>
-                                            <i className="bi bi-person text-secondary" style={{ fontSize: '4rem' }}></i>
-                                        </div>
+                                        <AvatarPicker src={userRecord?.avatar_url} name={userRecord?.full_name || 'Me'} />
                                         <h4 className="fw-bold mb-1">{userRecord?.full_name || 'No Name Set'}</h4>
                                         <p className="text-muted mb-0">{userRecord?.email}</p>
                                         <span className="badge mt-2" style={{ backgroundColor: '#3346B5' }}>Patient Account</span>

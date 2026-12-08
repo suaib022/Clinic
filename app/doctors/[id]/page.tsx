@@ -54,7 +54,7 @@ export default async function DoctorDetailPage({ params }: { params: Promise<{ i
                 <div className="col-lg-4 mb-5 mb-lg-0">
                   <div className="border p-2 text-center" style={{ backgroundColor: "#fff" }}>
                     <img 
-                      src={doctor.image_url || "/assets/img/health/default-doctor.webp"} 
+                      src={doctor.image_url || "/assets/img/doctors/male-1.svg"} 
                       alt={doctor.name} 
                       className="img-fluid"
                       style={{ width: "100%", maxWidth: "100%", objectFit: "contain" }} 

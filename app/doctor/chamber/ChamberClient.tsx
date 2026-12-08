@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
 import { createClient } from '@/lib/supabase/client';
 import UploadDocumentModal from '@/components/UploadDocumentModal';
+import PatientHistory from '@/components/records/PatientHistory';
+import type { HistoryVisit } from '@/lib/records/patientHistory';
 import { queueAction } from '@/lib/queue/actions';
 import { labAction, type TestType } from '@/lib/lab/actions';
 import type { StaffSnapshot } from '@/lib/queue/server';
@@ -66,6 +68,7 @@ interface ChamberClientProps {
     records: any[];
     labOrders: any[];
     allVisits: any[];
+    history: HistoryVisit[];
     health: HealthData;
     snapshot: StaffSnapshot | null;
     allTestTypes: TestType[];
@@ -79,6 +82,7 @@ export default function ChamberClient({
     records,
     labOrders,
     allVisits,
+    history,
     health,
     snapshot,
     allTestTypes,
@@ -549,7 +553,7 @@ export default function ChamberClient({
                             { key: 'meds', label: `Prescriptions & Meds (${health.medications.length})`, icon: 'bi-capsule' },
                             { key: 'orders', label: `Lab Orders (${labOrders.length})`, icon: 'bi-droplet-fill' },
                             { key: 'documents', label: `Medical Files (${records.length})`, icon: 'bi-folder2-open' },
-                            { key: 'history', label: `Visit History (${allVisits.length})`, icon: 'bi-clock-history' },
+                            { key: 'history', label: `Visit History (${history.length})`, icon: 'bi-clock-history' },
                             { key: 'profile', label: 'Full DB Profile', icon: 'bi-person-lines-fill' },
                         ].map((tab) => (
                             <button
@@ -1157,57 +1161,7 @@ export default function ChamberClient({
 
                             {/* TAB: VISIT HISTORY */}
                             {activeTab === 'history' && (
-                                <div className="card border-0 shadow-sm rounded-4 p-4 bg-white">
-                                    <h5 className="fw-bold mb-3" style={{ color: PRIMARY_COLOR }}>
-                                        <i className="bi bi-clock-history me-2" /> Complete Consultation & Visit History
-                                    </h5>
-                                    {allVisits.length === 0 ? (
-                                        <p className="text-muted small m-0">No past visits recorded.</p>
-                                    ) : (
-                                        <div className="table-responsive">
-                                            <table className="table table-hover align-middle mb-0">
-                                                <thead className="table-light small">
-                                                    <tr>
-                                                        <th>Date</th>
-                                                        <th>Serial #</th>
-                                                        <th>Consulting Doctor</th>
-                                                        <th>Visit Type</th>
-                                                        <th>Reason</th>
-                                                        <th>Status</th>
-                                                        <th>Payment</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {allVisits.map((v) => (
-                                                        <tr key={v.id} className={v.id === activeAppt.id ? 'table-primary' : ''}>
-                                                            <td className="fw-bold">{v.appointment_date}</td>
-                                                            <td>
-                                                                <span className="badge rounded-pill bg-secondary">#{v.serial_no}</span>
-                                                            </td>
-                                                            <td>Dr. {v.doctor?.full_name || 'Clinic Doctor'}</td>
-                                                            <td className="text-capitalize">{v.visit_type?.replace('_', ' ')}</td>
-                                                            <td className="text-capitalize">{v.visit_reason?.replace('_', ' ') || 'General'}</td>
-                                                            <td>
-                                                                <span
-                                                                    className={`badge rounded-pill ${
-                                                                        v.status === 'in_consultation'
-                                                                            ? 'bg-success'
-                                                                            : v.status === 'completed'
-                                                                            ? 'bg-primary'
-                                                                            : 'bg-secondary'
-                                                                    }`}
-                                                                >
-                                                                    {v.status?.replace('_', ' ')}
-                                                                </span>
-                                                            </td>
-                                                            <td className="small text-muted">{v.payment_status}</td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    )}
-                                </div>
+                                <PatientHistory visits={history} records={records} onView={(r) => handleViewDocument(r.file_path, r.title)} />
                             )}
 
                             {/* TAB: FULL DATABASE PROFILE */}

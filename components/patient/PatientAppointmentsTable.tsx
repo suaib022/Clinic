@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'next/navigation';
 import { format, parse } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import jsPDF from 'jspdf';
@@ -13,14 +14,11 @@ import {
     requestAppointmentRefund, 
     rebookCancelledAppointment 
 } from '@/app/patient/actions';
-import PrescriptionSlip from '@/components/slips/PrescriptionSlip';
 import StarRating from '@/components/feedback/StarRating';
 import VoiceInput from '@/components/feedback/VoiceInput';
 import BookingSlip from '@/components/slips/BookingSlip';
 import { 
-    FileText, 
     Download, 
-    Printer, 
     Eye, 
     Calendar, 
     Clock, 
@@ -34,7 +32,8 @@ import {
     X,
     Loader2
 } from 'lucide-react';
-
+import { ClearFilters } from '@/components/AutoFilterForm';
+import { formatTime } from '@/lib/format';
 export interface AppointmentRow {
     id: string;
     serial_no: number | null;
@@ -133,7 +132,7 @@ export default function PatientAppointmentsTable({
     const [rebookModalAppt, setRebookModalAppt] = useState<AppointmentRow | null>(null);
     const [rebookDoctorId, setRebookDoctorId] = useState<string>('');
     const [rebookDate, setRebookDate] = useState<string>('');
-    const [rebookTime, setRebookTime] = useState<string>('10:00:00');
+    const [rebookTime, setRebookTime] = useState<string>('');
     const [isProcessingRebook, setIsProcessingRebook] = useState<boolean>(false);
     const [rebookError, setRebookError] = useState<string | null>(null);
 
@@ -250,7 +249,7 @@ export default function PatientAppointmentsTable({
     }, [appointments, selectedPatientId, selectedTimeTab, searchQuery, patients]);
 
     // Download PDF Generator (jsPDF + html2canvas)
-    const handleDownloadSlipPdf = async (apt: AppointmentRow, type: 'booking' | 'prescription') => {
+    const handleDownloadSlipPdf = async (apt: AppointmentRow, type: 'booking') => {
         const key = `${apt.id}_${type}`;
         setGeneratingPdfKey(key);
         setActiveSlipTarget({ appt: apt, type });
@@ -259,7 +258,7 @@ export default function PatientAppointmentsTable({
         await new Promise(r => setTimeout(r, 200));
 
         try {
-            const containerId = type === 'booking' ? 'hidden-booking-slip' : 'hidden-prescription-slip';
+            const containerId = 'hidden-booking-slip';
             const element = document.getElementById(containerId);
             if (!element) {
                 // Fallback: redirect to dedicated slip route
@@ -284,9 +283,7 @@ export default function PatientAppointmentsTable({
             pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
             const p = patients.find(pat => pat.id === apt.patient_id);
             const uhid = p?.uhid || 'UHID';
-            const fileName = type === 'booking' 
-                ? `BookingSlip-${uhid}-Serial${apt.serial_no || '22'}.pdf`
-                : `Prescription-${uhid}-Serial${apt.serial_no || '22'}.pdf`;
+            const fileName = `BookingSlip-${uhid}-Serial${apt.serial_no || '-'}.pdf`;
 
             pdf.save(fileName);
         } catch (err) {
@@ -319,11 +316,28 @@ export default function PatientAppointmentsTable({
         }
     };
 
-    const tomorrowStr = React.useMemo(() => {
-        const d = new Date();
-        d.setDate(d.getDate() + 1);
-        return d.toISOString().split('T')[0];
-    }, []);
+    const tomorrowStr = React.useMemo(
+        () => format(new Date(toZonedTime(new Date(), 'Asia/Dhaka').getTime() + 86_400_000), 'yyyy-MM-dd'),
+        []
+    );
+
+    const [rebookSlots, setRebookSlots] = useState<{ time: string; start_time: string }[] | null>(null);
+    useEffect(() => {
+        if (!rebookModalAppt || !rebookDoctorId || !rebookDate) return;
+        let current = true;
+        setRebookSlots(null);
+        setRebookTime('');
+        fetch(`/api/doctors/${rebookDoctorId}/slots?date=${rebookDate}`)
+            .then(r => r.json())
+            .then(d => {
+                if (!current) return;
+                const free = (d.slots || []).filter((x: { available: boolean }) => x.available);
+                setRebookSlots(free);
+                setRebookTime(free[0]?.start_time || '');
+            })
+            .catch(() => current && setRebookSlots([]));
+        return () => { current = false; };
+    }, [rebookModalAppt, rebookDoctorId, rebookDate]);
 
     const handleOpenFeedback = (apt: AppointmentRow) => {
         setActiveFeedbackAppt(apt);
@@ -334,11 +348,18 @@ export default function PatientAppointmentsTable({
         setSubmitError(null);
     };
 
+    // "How was your experience?" notifications link here with ?review=<appointment id>.
+    const reviewId = useSearchParams().get('review');
+    useEffect(() => {
+        const apt = appointments.find(a => a.id === reviewId);
+        if (apt && getAppointmentFeedbackStatus(apt).canSubmit) handleOpenFeedback(apt);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- open once per link, not on every list change
+    }, [reviewId]);
+
     const handleOpenRebook = (apt: AppointmentRow) => {
         setRebookModalAppt(apt);
         setRebookDoctorId(apt.doctor_id || apt.doctors?.id || (availableDoctors[0]?.id || ''));
         setRebookDate(tomorrowStr);
-        setRebookTime('10:00:00');
         setRebookError(null);
     };
 
@@ -491,17 +512,17 @@ export default function PatientAppointmentsTable({
             )}
 
             {/* Filter Control Bar */}
-            <div className="bg-white p-3 p-md-4 mb-4 shadow-sm border rounded-0">
+            <div className="filter-bar bg-white p-3 p-md-4 mb-4 shadow-sm border rounded-0">
                 <div className="row g-3 align-items-center">
                     {/* Time Filtering Pills */}
-                    <div className="col-lg-6 col-md-12">
+                    <div className="col-12">
                         <div className="d-flex flex-wrap gap-2">
                             <button
                                 type="button"
-                                className={`btn btn-sm px-3 py-1.5 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 transition-all ${
+                                className={`border small px-3 py-1 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 transition-all ${
                                     selectedTimeTab === 'all'
                                         ? 'text-white shadow-sm'
-                                        : 'btn-outline-secondary bg-white text-secondary'
+                                        : 'bg-white text-secondary'
                                 }`}
                                 style={{ backgroundColor: selectedTimeTab === 'all' ? '#1B2978' : undefined, borderColor: selectedTimeTab === 'all' ? '#1B2978' : undefined }}
                                 onClick={() => setSelectedTimeTab('all')}
@@ -514,10 +535,10 @@ export default function PatientAppointmentsTable({
 
                             <button
                                 type="button"
-                                className={`btn btn-sm px-3 py-1.5 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 transition-all ${
+                                className={`border small px-3 py-1 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 transition-all ${
                                     selectedTimeTab === 'upcoming'
                                         ? 'text-white shadow-sm'
-                                        : 'btn-outline-secondary bg-white text-secondary'
+                                        : 'bg-white text-secondary'
                                 }`}
                                 style={{ backgroundColor: selectedTimeTab === 'upcoming' ? '#3346B5' : undefined, borderColor: selectedTimeTab === 'upcoming' ? '#3346B5' : undefined }}
                                 onClick={() => setSelectedTimeTab('upcoming')}
@@ -531,10 +552,10 @@ export default function PatientAppointmentsTable({
 
                             <button
                                 type="button"
-                                className={`btn btn-sm px-3 py-1.5 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 transition-all ${
+                                className={`border small px-3 py-1 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 transition-all ${
                                     selectedTimeTab === 'today'
                                         ? 'text-white shadow-sm'
-                                        : 'btn-outline-secondary bg-white text-secondary'
+                                        : 'bg-white text-secondary'
                                 }`}
                                 style={{ backgroundColor: selectedTimeTab === 'today' ? '#1B2978' : undefined, borderColor: selectedTimeTab === 'today' ? '#1B2978' : undefined }}
                                 onClick={() => setSelectedTimeTab('today')}
@@ -548,10 +569,10 @@ export default function PatientAppointmentsTable({
 
                             <button
                                 type="button"
-                                className={`btn btn-sm px-3 py-1.5 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 transition-all ${
+                                className={`border small px-3 py-1 fw-semibold rounded-pill d-inline-flex align-items-center gap-1.5 transition-all ${
                                     selectedTimeTab === 'prev'
                                         ? 'text-white shadow-sm'
-                                        : 'btn-outline-secondary bg-white text-secondary'
+                                        : 'bg-white text-secondary'
                                 }`}
                                 style={{ backgroundColor: selectedTimeTab === 'prev' ? '#5c636a' : undefined, borderColor: selectedTimeTab === 'prev' ? '#5c636a' : undefined }}
                                 onClick={() => setSelectedTimeTab('prev')}
@@ -565,8 +586,8 @@ export default function PatientAppointmentsTable({
                     </div>
 
                     {/* Patient Filter & Keyword Search */}
-                    <div className="col-lg-6 col-md-12">
-                        <div className="row g-2 justify-content-lg-end">
+                    <div className="col">
+                        <div className="row g-2 ">
                             {/* Patient Select */}
                             <div className="col-sm-6">
                                 <div className="input-group input-group-sm">
@@ -601,19 +622,11 @@ export default function PatientAppointmentsTable({
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                     />
-                                    {searchQuery && (
-                                        <button 
-                                            className="btn btn-outline-secondary border-secondary-subtle" 
-                                            type="button" 
-                                            onClick={() => setSearchQuery('')}
-                                        >
-                                            <X size={13} />
-                                        </button>
-                                    )}
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <div className="col-auto"><ClearFilters active={!!(searchQuery || selectedPatientId !== 'all')} onClick={() => { setSearchQuery(''); setSelectedPatientId('all'); }} /></div>
                 </div>
             </div>
 
@@ -642,7 +655,6 @@ export default function PatientAppointmentsTable({
                                         const fbStatus = getAppointmentFeedbackStatus(apt);
                                         const isCancelledByDoctor = apt.status === 'cancelled' && apt.cancelled_by_role === 'doctor';
                                         const isGeneratingBooking = generatingPdfKey === `${apt.id}_booking`;
-                                        const isGeneratingRx = generatingPdfKey === `${apt.id}_prescription`;
 
                                         return (
                                             <tr 
@@ -687,7 +699,7 @@ export default function PatientAppointmentsTable({
                                                     </div>
                                                     <div className="text-muted small">
                                                         <i className="bi bi-clock me-1 text-muted"></i>
-                                                        {apt.start_time}
+                                                        {formatTime(apt.start_time)}
                                                     </div>
                                                 </td>
 
@@ -699,7 +711,7 @@ export default function PatientAppointmentsTable({
                                                     </div>
                                                 </td>
 
-                                                {/* Download Slips Column (Booking Slip & Prescription) */}
+                                                {/* Download Slips Column (Booking Slip & Payment Slip) */}
                                                 <td className="py-3 text-center" onClick={(e) => e.stopPropagation()}>
                                                     <div className="d-flex flex-column gap-1.5 align-items-center justify-content-center">
                                                         {/* Booking Slip Download */}
@@ -722,25 +734,19 @@ export default function PatientAppointmentsTable({
                                                             <span>Booking Slip</span>
                                                         </button>
 
-                                                        {/* Prescription Slip Download */}
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1 text-white shadow-xs"
-                                                            style={{ backgroundColor: '#1B2978', fontSize: '11px', borderColor: '#1B2978' }}
-                                                            title="Download hospital prescription ticket PDF (sample-pres replica)"
-                                                            disabled={isGeneratingRx}
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleDownloadSlipPdf(apt, 'prescription');
-                                                            }}
-                                                        >
-                                                            {isGeneratingRx ? (
-                                                                <Loader2 size={12} className="animate-spin text-white" />
-                                                            ) : (
-                                                                <FileText size={12} />
-                                                            )}
-                                                            <span>Prescription</span>
-                                                        </button>
+                                                        {payments.some(pay => pay.appointment_id === apt.id && pay.status === 'completed') && (
+                                                            <a
+                                                                href={`/appointment/slips/payment?appointment_id=${apt.id}`}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="btn btn-sm btn-outline-dark py-1 px-2.5 d-inline-flex align-items-center gap-1 shadow-xs"
+                                                                style={{ fontSize: '11px' }}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                <CreditCard size={12} className="text-primary" />
+                                                                <span>Payment Slip</span>
+                                                            </a>
+                                                        )}
                                                     </div>
                                                 </td>
 
@@ -910,7 +916,6 @@ export default function PatientAppointmentsTable({
                 const docSpec = docSpecsMap[detailModalAppt.doctor_id || ''] || 'General Physician';
                 const isPaid = detailModalAppt.payment_status === 'paid';
                 const isGeneratingBooking = generatingPdfKey === `${detailModalAppt.id}_booking`;
-                const isGeneratingRx = generatingPdfKey === `${detailModalAppt.id}_prescription`;
 
                 return (
                     <div 
@@ -978,7 +983,7 @@ export default function PatientAppointmentsTable({
                                                     <strong className="text-dark">{detailModalAppt.appointment_date}</strong>
                                                     <span>at</span>
                                                     <Clock size={15} className="text-primary ms-1" />
-                                                    <strong className="text-dark">{detailModalAppt.start_time}</strong>
+                                                    <strong className="text-dark">{formatTime(detailModalAppt.start_time)}</strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -1032,7 +1037,7 @@ export default function PatientAppointmentsTable({
                                                     <div>
                                                         <div className="small text-muted">Hospital Chamber</div>
                                                         <div className="fw-semibold text-muted small">
-                                                            LABAID CARDIAC HOSPITAL · Room #304 (Level 3)
+                                                            Clinic, Dhaka
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1092,29 +1097,17 @@ export default function PatientAppointmentsTable({
                                             <span>Download Booking Slip</span>
                                         </button>
 
-                                        {/* Download Prescription */}
-                                        <button
-                                            type="button"
-                                            className="btn text-white d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold rounded-2"
-                                            style={{ backgroundColor: '#1B2978' }}
-                                            disabled={isGeneratingRx}
-                                            onClick={() => handleDownloadSlipPdf(detailModalAppt, 'prescription')}
-                                        >
-                                            {isGeneratingRx ? <Loader2 size={15} className="animate-spin text-white" /> : <FileText size={15} />}
-                                            <span>Download Prescription</span>
-                                        </button>
-
-                                        {/* External Printable Slip Link */}
-                                        <a
-                                            href={`/appointment/slips/prescription?appointment_id=${detailModalAppt.id}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="btn btn-outline-secondary d-inline-flex align-items-center gap-1.5 px-3 py-2 rounded-2"
-                                            title="Open full-page printable view in a new tab"
-                                        >
-                                            <Printer size={15} />
-                                            <span>Print View</span>
-                                        </a>
+                                        {payments.some(pay => pay.appointment_id === detailModalAppt.id && pay.status === 'completed') && (
+                                            <a
+                                                href={`/appointment/slips/payment?appointment_id=${detailModalAppt.id}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="btn btn-outline-dark d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold rounded-2"
+                                            >
+                                                <CreditCard size={15} className="text-primary" />
+                                                <span>Payment Slip</span>
+                                            </a>
+                                        )}
                                     </div>
 
                                     <button 
@@ -1134,8 +1127,7 @@ export default function PatientAppointmentsTable({
             {/* Hidden Slips Render Tree for jsPDF + html2canvas generation */}
             {activeSlipTarget && (
                 <div style={{ position: 'fixed', left: '-9999px', top: '-9999px', width: '794px', zIndex: -1 }}>
-                    {activeSlipTarget.type === 'booking' ? (
-                        <div id="hidden-booking-slip" style={{ width: '680px', backgroundColor: '#ffffff', padding: '16px' }}>
+                    <div id="hidden-booking-slip" style={{ width: '680px', backgroundColor: '#ffffff', padding: '16px' }}>
                             <BookingSlip
                                 appointment={activeSlipTarget.appt}
                                 patient={patients.find(p => p.id === activeSlipTarget.appt.patient_id)}
@@ -1144,17 +1136,6 @@ export default function PatientAppointmentsTable({
                                 payment={payments.find(pay => pay.appointment_id === activeSlipTarget.appt.id)}
                             />
                         </div>
-                    ) : (
-                        <div id="hidden-prescription-slip" style={{ width: '794px', backgroundColor: '#ffffff', padding: '16px' }}>
-                            <PrescriptionSlip
-                                appointment={activeSlipTarget.appt}
-                                patient={patients.find(p => p.id === activeSlipTarget.appt.patient_id)}
-                                doctor={activeSlipTarget.appt.doctors}
-                                specialityName={docSpecsMap[activeSlipTarget.appt.doctor_id || ''] || 'Medicine Specialist'}
-                                payment={payments.find(pay => pay.appointment_id === activeSlipTarget.appt.id)}
-                            />
-                        </div>
-                    )}
                 </div>
             )}
 
@@ -1566,14 +1547,19 @@ export default function PatientAppointmentsTable({
 
                                     <div className="mb-3">
                                         <label className="form-label fw-bold mb-1">Preferred Time <span className="text-danger">*</span></label>
-                                        <input
-                                            type="time"
-                                            className="form-control form-control-sm"
+                                        <select
+                                            className="form-select form-select-sm"
+                                            aria-label="Preferred Time"
                                             value={rebookTime}
-                                            disabled={isProcessingRebook}
+                                            disabled={isProcessingRebook || !rebookSlots?.length}
                                             onChange={(e) => setRebookTime(e.target.value)}
                                             required
-                                        />
+                                        >
+                                            {!rebookSlots?.length && (
+                                                <option value="">{rebookSlots ? 'No free time on this date' : 'Loading times…'}</option>
+                                            )}
+                                            {rebookSlots?.map(x => <option key={x.start_time} value={x.start_time}>{x.time}</option>)}
+                                        </select>
                                     </div>
                                 </div>
                                 <div className="modal-footer d-flex justify-content-between">
@@ -1588,7 +1574,7 @@ export default function PatientAppointmentsTable({
                                     <button 
                                         type="submit" 
                                         className="btn btn-primary fw-bold px-4"
-                                        disabled={isProcessingRebook || !rebookDoctorId || !rebookDate}
+                                        disabled={isProcessingRebook || !rebookDoctorId || !rebookDate || !rebookTime}
                                     >
                                         {isProcessingRebook ? (
                                             <>

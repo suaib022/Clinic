@@ -920,7 +920,7 @@ a.cl-pill-btn.cl-pill-btn-light:hover { background: #fff; color: var(--cl-navy);
 .admin-btn-primary { background: var(--cl-navy) !important; color: #fff !important; border: 1px solid var(--cl-navy) !important; border-radius: 10px; padding: 9px 16px; font-weight: 500; }
 .admin-btn-primary:hover { background: var(--cl-ink) !important; }
 .admin-btn-ghost { background: #fff !important; color: var(--cl-navy) !important; border: 1px solid var(--cl-line) !important; border-radius: 10px; padding: 9px 16px; font-weight: 500; }
-.admin-btn-ghost:hover { background: var(--cl-soft) !important; }
+.admin-btn-ghost:hover { background: var(--cl-soft) !important; color: var(--cl-navy) !important; border-color: var(--cl-navy) !important; }
 
 /* Stats */
 .admin-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -988,11 +988,6 @@ a.cl-pill-btn.cl-pill-btn-light:hover { background: #fff; color: var(--cl-navy);
 .admin-person-foot .btn { padding: 7px 14px; }
 .admin-person-note { font-size: 13px; color: var(--cl-text); min-width: 0; }
 
-/* Horizontal scroll slider for wide tables in admin pages (phones and narrow windows) */
-.admin-main .table-responsive, .admin-main .admin-table-wrap { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--cl-navy) var(--cl-soft); }
-.admin-main .table-responsive::-webkit-scrollbar { height: 8px; }
-.admin-main .table-responsive::-webkit-scrollbar-track { background: var(--cl-soft); border-radius: 999px; }
-.admin-main .table-responsive::-webkit-scrollbar-thumb { background: var(--cl-navy); border-radius: 999px; }
 .admin-main .admin-table-wrap > table { min-width: 620px; }
 .admin-sort { color: var(--cl-navy); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
 .admin-sort:hover { color: var(--cl-ink); }
@@ -1173,7 +1168,7 @@ a.cl-doctor-cta::after { content: ""; display: inline-block; width: 5px; height:
 
 /* Motion: soft blur-in reveal + smooth hover transitions */
 @keyframes cl-blur-in { from { opacity: 0; filter: blur(8px); transform: translateY(14px); } to { opacity: 1; filter: blur(0); transform: none; } }
-main > section, .admin-main > *, .cl-doctor-card, .admin-person, .admin-card { animation: cl-blur-in .8s var(--cl-ease) both; }
+main > section, .cl-doctor-card { animation: cl-blur-in .8s var(--cl-ease) both; }
 .cl-doctor-card:nth-child(2n), .admin-person:nth-child(2n) { animation-delay: .06s; }
 .cl-doctor-card:nth-child(3n), .admin-person:nth-child(3n) { animation-delay: .12s; }
 a, button, .btn, input, select, textarea { transition-timing-function: var(--cl-ease); }
@@ -1284,3 +1279,72 @@ h1.fw-bold, h2.fw-bold, h3.fw-bold, h4.fw-bold, h5.fw-bold, h6.fw-bold, .card-ti
 .header#header .branding { display: flex; align-items: center; }
 .header#header .branding > .container.cl-hdr { min-height: 84px; align-items: center; width: 100%; }
 @media (min-width: 1200px) { .header#header .navmenu, .cl-hdr-right { align-self: center; } .header#header .navmenu > ul > li > a { line-height: 1; } }
+
+/*--------------------------------------------------------------
+# Dashboard filter bars: stay on screen, apply themselves
+--------------------------------------------------------------*/
+/* Not on phones: the stacked fields would cover half the screen.
+   Right padding keeps the fields clear of the fixed notification bell. */
+@media (min-width: 768px) { .filter-bar { position: sticky; top: 0; z-index: 30; padding-right: 72px !important; } }
+.filter-plain { background: var(--cl-bg); padding-top: 12px; padding-bottom: 12px !important; }
+.filter-clear { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border: 1px solid var(--cl-line); border-radius: 10px; background: #fff; color: var(--cl-navy); }
+.filter-clear:hover { background: var(--cl-soft); border-color: var(--cl-navy); }
+/* compact enough that six fields share one row beside the sidebar */
+@media (min-width: 768px) {
+  .admin-toolbar.filter-bar { gap: 8px; font-size: 14px; }
+  .admin-toolbar .admin-search { flex: 1 1 150px; min-width: 150px; }
+  .admin-toolbar .admin-select { min-width: 0; width: 134px; padding-left: 10px; }
+  .admin-toolbar input.admin-select { padding-right: 8px; }
+  .admin-toolbar .admin-select[name="pageSize"] { width: 112px; }
+}
+
+/* Dashboard sidebar. Kept here, not in the component, so it is styled on first paint. */
+.nav-link.hover-bg-light:hover {
+    background-color: #EDF4FA;
+    color: #1B2978 !important;
+}
+/* Collapsed width = icon column plus equal padding, so icons never move while the width animates. */
+.dashboard-sidebar { width: 248px; padding: 12px; border-right: 1px solid #E3EAF3; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.dashboard-sidebar.is-collapsed { width: 61px; }
+.dashboard-sidebar.is-animated { transition: width .28s cubic-bezier(.4, 0, .2, 1); }
+.dashboard-sidebar.is-animated .sidebar-fade { transition: opacity .2s ease; }
+.dashboard-sidebar.is-collapsed .sidebar-fade { opacity: 0; }
+.sidebar-title { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; padding-left: 10px; }
+.sidebar-label { white-space: nowrap; overflow: hidden; }
+.sidebar-list { overflow-x: hidden; overflow-y: auto; min-height: 0; }
+.dashboard-sidebar .sidebar-list .nav-link { padding: 6px 10px; gap: 14px; font-size: 13.5px; }
+.dashboard-sidebar .sidebar-list .nav-link i { flex: 0 0 16px; font-size: 15px; text-align: center; }
+.dashboard-sidebar .sidebar-logout { padding: 7px 10px !important; gap: 14px; min-width: 0; overflow: hidden; }
+.dashboard-sidebar .sidebar-logout i { flex: 0 0 16px; }
+@media (prefers-reduced-motion: reduce) { .dashboard-sidebar.is-animated, .dashboard-sidebar.is-animated .sidebar-fade { transition: none; } }
+.sidebar-section { list-style: none; position: relative; padding: 10px 10px 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: #8C94B5; }
+/* collapsed: the heading becomes a divider of the same height */
+.dashboard-sidebar.is-collapsed .sidebar-section::after { content: ''; position: absolute; left: 8px; right: 8px; top: 50%; border-top: 1px solid #E3EAF3; }
+.sidebar-toggle { display: grid; place-items: center; width: 36px; height: 32px; flex: 0 0 36px; border: 0; border-radius: 8px; background: transparent; color: #1B2978; }
+.sidebar-toggle:hover { background: #EDF4FA; }
+.nav-link.hover-bg-light:hover { background-color: #EDF4FA; color: #1B2978 !important; }
+.nav-link.active-nav-link {
+    background-color: #1B2978;
+    color: #ffffff !important;
+    font-weight: 500 !important;
+}
+/* wide tables scroll inside the page instead of pushing it past the screen */
+main.main > .d-flex > .flex-grow-1 { min-width: 0; }
+
+select.admin-select { appearance: none; -webkit-appearance: none; padding-right: 32px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%231B2978' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='M3.5 6l4.5 4.5L12.5 6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; }
+.admin-row-btn { white-space: nowrap; height: 36px; display: inline-flex; align-items: center; }
+
+/* 1. Wide tables: a scrollbar that stays visible (macOS hides the default one until you scroll). */
+/* Capped height keeps the horizontal scrollbar of a long table on screen; its header stays with it. */
+main.main .table-responsive { overflow: auto; }
+@media (min-width: 768px) {
+  main.main .table-responsive { max-height: 75vh; }
+  main.main .table-responsive > table > thead th { position: sticky; top: 0; z-index: 2; }
+  main.main .table-responsive > table > thead:not([class]) th { background-color: #F7F8F7; }
+}
+main.main .table-responsive::-webkit-scrollbar { width: 10px; height: 10px; }
+main.main .table-responsive::-webkit-scrollbar-track { background: #EDF1F7; border-radius: 999px; }
+main.main .table-responsive::-webkit-scrollbar-thumb { background: #1B2978; border-radius: 999px; }
+@supports not selector(::-webkit-scrollbar) { main.main .table-responsive { scrollbar-width: thin; scrollbar-color: #1B2978 #EDF1F7; } }

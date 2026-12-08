@@ -1,11 +1,12 @@
 import React from 'react';
 import { createClient } from '@/lib/supabase/server';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
 import { getQueueSnapshot, syncEstimates, type StaffSnapshot } from '@/lib/queue/server';
 import { loadHealthData } from '@/lib/extraction/healthData';
 import { listTestTypes } from '@/lib/lab/actions';
 import ChamberClient from './ChamberClient';
+import { loadCompletedVisits, type HistoryVisit } from '@/lib/records/patientHistory';
+import PatientViewTracker from '@/components/PatientViewTracker';
 import { todayDhaka } from '@/lib/format';
 
 export const metadata = {
@@ -62,6 +63,7 @@ export default async function DoctorChamberPage(props: {
     let records: any[] = [];
     let labOrders: any[] = [];
     let allVisits: any[] = [];
+    let history: HistoryVisit[] = [];
     let health: any = { medications: [], notes: [], labs: [], insights: [] };
 
     if (activeAppt?.patient_id) {
@@ -109,6 +111,12 @@ export default async function DoctorChamberPage(props: {
 
         // Fetch health data (medications, notes, labs, insights)
         health = await loadHealthData(supabase, [patientId]);
+
+        // Other doctors' visits need the service role, so check this viewer first.
+        const { data: mayView } = role === 'doctor'
+            ? await supabase.rpc('doctor_active_patient', { p_doctor: user.id, p_patient: patientId })
+            : { data: role === 'admin' };
+        if (mayView) history = await loadCompletedVisits(patientId);
     }
 
     const allTestTypes = await listTestTypes();
@@ -116,9 +124,10 @@ export default async function DoctorChamberPage(props: {
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="doctor" />
                 <div className="flex-grow-1 p-3 p-md-4" style={{ minWidth: 0 }}>
+                    {patient && <PatientViewTracker patientId={patient.id} />}
                     <ChamberClient
+                        history={history}
                         doctorId={doctorId}
                         doctorName={doctorUser?.full_name || 'Attending Doctor'}
                         activeAppt={activeAppt}

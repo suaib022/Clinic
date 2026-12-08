@@ -1,6 +1,5 @@
 import React from 'react';
 import { createClient } from '@/lib/supabase/server';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
 import { todayDhaka, formatTime } from '@/lib/format';
 import { StatusBadge } from '@/components/appointments/StatusBadge';
@@ -25,7 +24,6 @@ export default async function CompounderDashboard() {
         return (
             <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
                 <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                    <DashboardSidebar role="compounder" />
                     <div className="flex-grow-1 p-4 p-md-5">
                         <div className="text-center py-5">
                             <i className="bi bi-info-circle display-1 text-muted"></i>
@@ -102,7 +100,6 @@ export default async function CompounderDashboard() {
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="compounder" />
                 <div className="flex-grow-1 p-4 p-md-5">
                     <div className="container-fluid" style={{ maxWidth: '1200px' }}>
                         <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>

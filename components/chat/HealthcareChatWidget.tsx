@@ -4,8 +4,10 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import {
     X,
+    Expand,
     Maximize2,
-    Minimize2,
+    Minus,
+    Shrink,
     Paperclip,
     FileText,
     Image as ImageIcon,
@@ -95,6 +97,7 @@ export default function HealthcareChatWidget() {
     const pathname = usePathname();
     const [isOpen, setIsOpen] = useState(false);
     const [isMinimized, setIsMinimized] = useState(false);
+    const [isLarge, setIsLarge] = useState(false);
     const [mode, setMode] = useState<'text' | 'voice'>('voice');
     const [isConnected, setIsConnected] = useState(false);
     const [connectionStatus, setConnectionStatus] = useState<'disconnected' | 'connecting' | 'connected'>('disconnected');
@@ -522,6 +525,11 @@ export default function HealthcareChatWidget() {
                     width: 310px !important;
                 }
 
+                .adaapt-chat-window.adaapt-large {
+                    width: 760px !important;
+                    height: calc(100vh - 40px) !important;
+                }
+
                 .adaapt-header {
                     background: #1B2978 !important;
                     padding: 14px 18px !important;
@@ -850,7 +858,7 @@ export default function HealthcareChatWidget() {
                 {/* 2. OPEN STATE CHAT MODAL (adaaapt.com layout) */}
                 {isOpen && (
                     <div
-                        className={`adaapt-chat-window${isMinimized ? ' adaapt-minimized' : ''}`}
+                        className={`adaapt-chat-window${isMinimized ? ' adaapt-minimized' : isLarge ? ' adaapt-large' : ''}`}
                     >
                         {/* Header */}
                         <div className="adaapt-header">
@@ -877,13 +885,25 @@ export default function HealthcareChatWidget() {
                             </div>
 
                             <div className="adaapt-header-actions">
+                                {!isMinimized && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsLarge(!isLarge)}
+                                        className="adaapt-header-icon-btn"
+                                        title={isLarge ? 'Normal size' : 'Larger window'}
+                                        aria-label={isLarge ? 'Normal size' : 'Larger window'}
+                                        aria-pressed={isLarge}
+                                    >
+                                        {isLarge ? <Shrink size={15} /> : <Expand size={15} />}
+                                    </button>
+                                )}
                                 <button
                                     type="button"
                                     onClick={() => setIsMinimized(!isMinimized)}
                                     className="adaapt-header-icon-btn"
                                     title={isMinimized ? 'Expand' : 'Minimize'}
                                 >
-                                    {isMinimized ? <Maximize2 size={15} /> : <Minimize2 size={15} />}
+                                    {isMinimized ? <Maximize2 size={15} /> : <Minus size={15} />}
                                 </button>
                                 <button
                                     type="button"
@@ -1035,10 +1055,10 @@ export default function HealthcareChatWidget() {
                                                     <div className="adaapt-options-cluster">
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleSendMessage('What do you triage?')}
+                                                            onClick={() => handleSendMessage('How do I book a visit?')}
                                                             className="adaapt-btn-white"
                                                         >
-                                                            What do you triage?
+                                                            How do I book a visit?
                                                         </button>
                                                         <button
                                                             type="button"

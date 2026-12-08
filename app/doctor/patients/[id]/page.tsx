@@ -1,10 +1,11 @@
 import React from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect, notFound } from 'next/navigation';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
 import PatientDetailClient from './PatientDetailClient';
 import { loadHealthData } from '@/lib/extraction/healthData';
+import { loadCompletedVisits } from '@/lib/records/patientHistory';
+import PatientViewTracker from '@/components/PatientViewTracker';
 
 export default async function DoctorPatientDetailPage(props: { params: Promise<{ id: string }> }) {
     const { user } = await requireRole(['doctor']);
@@ -22,11 +23,8 @@ export default async function DoctorPatientDetailPage(props: { params: Promise<{
         notFound();
     }
 
-    // 2. Audit open
-    await supabase.rpc('log_patient_access', {
-        p_patient_id: patientId,
-        p_action: 'Viewed comprehensive medical history'
-    });
+    // 2. Records and history are open only while an appointment with this doctor is
+    const { data: active } = await supabase.rpc('doctor_active_patient', { p_doctor: user.id, p_patient: patientId });
 
     // 3. Fetch patient info
     const { data: patient } = await supabase
@@ -60,23 +58,26 @@ export default async function DoctorPatientDetailPage(props: { params: Promise<{
         .order('document_date', { ascending: false })
         .order('created_at', { ascending: false });
 
-    // 5. Fetch doctor's past completed visits with this patient (for the upload "attach to visit" dropdown)
+    // 5. This doctor's open visits (for the upload "attach to visit" dropdown)
     const { data: myVisits } = await supabase
         .from('appointments')
-        .select('id, appointment_date, doctors:users!appointments_doctor_id_fkey(full_name)')
+        .select('id, patient_id, doctor_id, status, appointment_date, doctors:users!appointments_doctor_id_fkey(full_name)')
         .eq('patient_id', patientId)
         .eq('doctor_id', user.id)
-        .eq('status', 'completed')
+        .in('status', ['scheduled', 'checked_in', 'in_consultation', 'prescription_pending', 'hold'])
         .order('appointment_date', { ascending: false });
 
     const health = await loadHealthData(supabase, [patientId]);
+    const history = active ? await loadCompletedVisits(patientId) : [];
 
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="doctor" />
                 <div className="flex-grow-1 p-4 p-md-5">
+                    <PatientViewTracker patientId={patientId} />
                     <PatientDetailClient 
+                        active={!!active}
+                        history={history}
                         patient={patient} 
                         records={records || []} 
                         myVisits={myVisits || []} 

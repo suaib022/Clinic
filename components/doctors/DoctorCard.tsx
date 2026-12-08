@@ -15,13 +15,13 @@ export default function DoctorCard({ doc }: { doc: Doctor }) {
     <article className="cl-doctor-card">
       <a href={profileHref} className="cl-doctor-photo" aria-label={`View ${doc.name}`}>
         <img
-          src={doc.image_url || 'assets/img/health/default-doctor.webp'}
+          src={doc.image_url || '/assets/img/doctors/male-1.svg'}
           alt={doc.name}
           loading="lazy"
           onError={(e) => {
             const img = e.currentTarget;
             img.onerror = null;
-            img.src = 'assets/img/health/default-doctor.webp';
+            img.src = '/assets/img/doctors/male-1.svg';
           }}
         />
       </a>
