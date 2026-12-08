@@ -1,4 +1,4 @@
-const TICKER = ['24/7 Emergency Care', 'Same Day Reports', 'Specialist Doctors', 'Online Appointments', 'Home Sample Collection'];
+const TICKER = ['24/7 Emergency Care', 'Online Appointments', 'Specialist Doctors', 'Reports In Your Account', 'Live Queue'];
 
 export default function Footer() {
   const items = [...TICKER, ...TICKER, ...TICKER, ...TICKER];
@@ -16,8 +16,7 @@ export default function Footer() {
         <div className="cl-ftr-top">
           <a href="/" className="logo cl-ftr-logo"><span className="sitename">Clinic</span></a>
           <div className="cl-ftr-contact">
-            <a href="tel:+15559876543">+1 (555) 987-6543</a>
-            <a href="mailto:hello@clinic.com">hello@clinic.com</a>
+            <a href="tel:999">Emergency: 999</a>
           </div>
         </div>
 
@@ -46,13 +45,7 @@ export default function Footer() {
         </div>
 
         <div className="cl-ftr-social-row">
-          <div className="cl-ftr-social">
-            <a href="#" aria-label="Instagram"><i className="bi bi-instagram" /></a>
-            <a href="#" aria-label="YouTube"><i className="bi bi-youtube" /></a>
-            <a href="#" aria-label="WhatsApp"><i className="bi bi-whatsapp" /></a>
-            <a href="#" aria-label="Facebook"><i className="bi bi-facebook" /></a>
-          </div>
-          <address>123 Creative Boulevard, Design District, NY 10012</address>
+          <address>Dhaka, Bangladesh</address>
         </div>
 
         <div className="cl-ftr-bottom">

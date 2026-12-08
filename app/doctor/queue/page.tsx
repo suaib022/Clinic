@@ -1,4 +1,3 @@
-import DashboardSidebar from '@/components/DashboardSidebar';
 import QueueConsole from '@/components/queue/QueueConsole';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
@@ -21,7 +20,6 @@ export default async function DoctorQueuePage() {
   return (
     <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
       <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-        <DashboardSidebar role="doctor" />
         <div className="flex-grow-1 p-2 p-sm-3 p-md-4" style={{ minWidth: 0 }}>
           <div className="container-fluid px-1 px-sm-2" style={{ maxWidth: 1100 }}>
             <h2 className="mb-3 pb-2" style={{ color: '#1B2978', borderBottom: '1px solid #E3EAF3' }}>

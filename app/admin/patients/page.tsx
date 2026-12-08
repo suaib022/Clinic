@@ -25,7 +25,7 @@ export default async function AdminPatients(props: { searchParams: Promise<Recor
     const t = ilikeTerm(params.q);
     query = query.or(`full_name.ilike.${t},uhid.ilike.${t},mobile_no.ilike.${t},email.ilike.${t}`);
   }
-  if (gender) query = query.eq('gender', gender);
+  if (gender) query = query.ilike('gender', gender); // stored both as 'Male' and 'male'
   if (params.dateFrom) query = query.gte('created_at', `${params.dateFrom}T00:00:00+06:00`);
   if (params.dateTo) query = query.lte('created_at', `${params.dateTo}T23:59:59.999+06:00`);
 

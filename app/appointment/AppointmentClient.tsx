@@ -148,7 +148,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
           }
 
           // If online payment selected, initiate SSLCommerz payment immediately
-          if (paymentMethod === 'online' && data.appointment?.id) {
+          if (paymentMethod === 'online' && patientType !== 'NEW' && data.appointment?.id) {
               setPaymentRedirecting(true);
               const payRes = await fetch('/api/payment/initiate', {
                   method: 'POST',
@@ -503,7 +503,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                               <div className="row mb-3 align-items-center">
                                   <div className="col-md-3 text-end"><label className="small mb-0">DOB</label></div>
                                   <div className="col-md-4">
-                                      <input type="date" className="form-control rounded-0 border-secondary-subtle" max={new Date().toISOString().split('T')[0]} value={newPatientForm.dob} onChange={handleDobChange} />
+                                      <input type="date" className="form-control rounded-0 border-secondary-subtle" min="1900-01-01" max={new Date().toISOString().split('T')[0]} value={newPatientForm.dob} onChange={handleDobChange} />
                                   </div>
                                   <div className="col-md-5 d-flex align-items-center gap-2">
                                       <span className="small">Age</span>
@@ -596,7 +596,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                                   <div className="alert alert-success rounded-0 my-3 text-start">
                                       <p className="mb-1"><strong>Doctor:</strong> {doctors.find((d: any) => d.id === selectedDoctorId)?.full_name}</p>
                                       <p className="mb-1"><strong>Date:</strong> {selectedDate}</p>
-                                      <p className="mb-1"><strong>Time:</strong> {selectedSlot}</p>
+                                      <p className="mb-1"><strong>Time:</strong> {slots.find(sl => sl.start_time === selectedSlot)?.time || selectedSlot}</p>
                                       <p className="mb-1"><strong>Serial No:</strong> <span className="fs-5 fw-bold">{successData?.appointment?.serial_no || '-'}</span></p>
                                   </div>
 
@@ -690,7 +690,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                    </div>
                 </div>
                 <div className="card-body">
-                   <h6 className="cl-book-eyebrow mb-3"><i className="bi bi-hospital me-2"></i>LABAID CARDIAC HOSPITAL :</h6>
+                   <h6 className="cl-book-eyebrow mb-3"><i className="bi bi-hospital me-2"></i>VISITING HOURS :</h6>
                    {doctorDetails?.schedules && doctorDetails.schedules.length > 0 ? (
                        <ul className="list-unstyled mb-0 cl-book-schedule">
                           {doctorDetails.schedules.map((s: any, i: number) => {
@@ -720,7 +720,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
             <div className="row g-3 mb-4">
                <div className="col-md-6">
                   <label className="form-label small mb-1">Facility Name <span className="text-danger">*</span></label>
-                  <input type="text" className="form-control rounded-0 border-secondary-subtle" value="LABAID CARDIAC HOSPITAL" readOnly />
+                  <input type="text" className="form-control rounded-0 border-secondary-subtle" value="Clinic" readOnly />
                </div>
                <div className="col-md-6">
                   <label className="form-label small mb-1">Select Speciality <span className="text-danger">*</span></label>
@@ -801,10 +801,10 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                         ))}
                     </div>
                 ) : (
-                    <p className="cl-book-notice"><i className="bi bi-telephone me-2"></i>Please call at 10606 for appointment booking.</p>
+                    <p className="cl-book-notice"><i className="bi bi-calendar-x me-2"></i>No open slots. Please choose another date or doctor.</p>
                 )
             ) : (
-                <p className="cl-book-notice"><i className="bi bi-telephone me-2"></i>Please call at 10606 for appointment booking.</p>
+                <p className="cl-book-notice"><i className="bi bi-calendar-x me-2"></i>No open slots. Please choose another date or doctor.</p>
             )}
             
             {/* Bottom Actions */}

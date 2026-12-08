@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 // Shows a short message for status keys the pages already put in the URL, then removes them from the address bar.
 const MESSAGES: Record<string, string> = {
@@ -9,6 +10,7 @@ const MESSAGES: Record<string, string> = {
 
 export default function Toast() {
   const [msg, setMsg] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null);
+  const query = useSearchParams().toString();
   useEffect(() => {
     const url = new URL(window.location.href);
     let found: { text: string; tone: 'ok' | 'error' } | null = null;
@@ -19,9 +21,12 @@ export default function Toast() {
     ['error', ...Object.keys(MESSAGES)].forEach((k) => url.searchParams.delete(k));
     window.history.replaceState(null, '', url.pathname + (url.search ? url.search : ''));
     setMsg(found);
+  }, [query]);
+  useEffect(() => {
+    if (!msg) return;
     const t = setTimeout(() => setMsg(null), 5000);
     return () => clearTimeout(t);
-  }, []);
+  }, [msg]);
   if (!msg) return null;
   return (
     <div role="status" aria-live="polite" className={`admin-toast ${msg.tone}`}>

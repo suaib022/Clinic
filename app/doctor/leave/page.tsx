@@ -2,7 +2,6 @@ import React from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import LeaveForm from './LeaveForm';
 import { requireRole } from '@/lib/auth/requireRole';
 
@@ -12,7 +11,7 @@ export default async function DoctorLeavePage() {
     const { role } = await requireRole(['admin', 'doctor', 'compounder']);
     
     if (role !== 'doctor' || !staffSession) {
-        redirect('/doctor/login');
+        redirect('/login');
     }
 
     const supabase = await createClient();
@@ -26,7 +25,6 @@ export default async function DoctorLeavePage() {
   return (
     <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
       <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-        <DashboardSidebar role="doctor" />
         <div className="flex-grow-1 p-4 p-md-5">
           <div className="container-fluid max-w-1200 mx-auto">
             <h2 className="mb-4" style={{ color: '#1B2978' }}>Doctor: Leave & Break Requests</h2>

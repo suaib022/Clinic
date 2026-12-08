@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { labAction, labPendingReports, type PendingReport } from '@/lib/lab/actions';
 import type { LabLine } from '@/lib/lab/server';
 import { fmtTime } from '@/lib/queue/display';
+import LabOpenAccess from './LabOpenAccess';
 import LabReportUploadModal, { type ReportModalTarget } from './LabReportUploadModal';
 
 const newKey = () => (globalThis.crypto?.randomUUID?.() ?? `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -45,6 +46,7 @@ export default function LabReports({ initial, lines }: { initial: PendingReport[
   };
 
   return (
+    <>
     <div className="card border-0 shadow-sm p-3">
       {msg && <div role="status" className="alert alert-info py-2">{msg}</div>}
       {rows.length === 0 ? <div className="text-muted">No reports are waiting.</div> : (
@@ -110,5 +112,7 @@ export default function LabReports({ initial, lines }: { initial: PendingReport[
         />
       )}
     </div>
+    <LabOpenAccess refreshKey={rows} />
+    </>
   );
 }

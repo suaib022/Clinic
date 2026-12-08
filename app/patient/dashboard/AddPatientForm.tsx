@@ -79,7 +79,7 @@ export default function AddPatientForm() {
                 </div>
                 <div className="col-md-6">
                     <label className="form-label small fw-bold">Date of Birth</label>
-                    <input type="date" name="dob" className="form-control" required max={today} />
+                    <input type="date" name="dob" className="form-control" required min="1900-01-01" max={today} />
                 </div>
             </div>
 

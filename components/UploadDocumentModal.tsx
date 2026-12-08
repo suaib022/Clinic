@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { format } from 'date-fns';
+import { prescriptionUploadError } from '@/lib/records/uploadRules';
 import { startExtraction } from '@/lib/extraction/actions';
 
 type UploadFileState = {
@@ -34,7 +35,7 @@ export default function UploadDocumentModal({
     visits?: any[];
     defaultPatientId?: string;
     defaultVisitId?: string;
-    uploaderRole: 'patient' | 'doctor' | 'compounder';
+    uploaderRole: 'patient' | 'doctor';
     onSuccess?: () => void;
 }) {
     const supabase = createClient();
@@ -84,6 +85,13 @@ export default function UploadDocumentModal({
         updateFile(f.id, { status: 'uploading', progress: 10, error: '' });
         
         try {
+            const { data: userData } = await supabase.auth.getUser();
+            const visit = visits?.find(v => v.id === f.visit_id);
+            if (f.category === 'prescription') {
+                const refused = prescriptionUploadError({ role: uploaderRole, userId: userData.user?.id }, visit);
+                if (refused) throw new Error(refused);
+            }
+
             // 1. Upload to storage
             const fileExt = f.file.name.split('.').pop();
             const fileName = `${selectedPatientId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
@@ -100,10 +108,9 @@ export default function UploadDocumentModal({
             updateFile(f.id, { progress: 60 });
 
             // 2. Insert into DB
-            const { data: userData } = await supabase.auth.getUser();
             const { data: inserted, error: dbError } = await supabase.from('medical_records').insert({
                 patient_id: selectedPatientId,
-                doctor_id: visits?.find(v => v.id === f.visit_id)?.doctor_id || null,
+                doctor_id: visit?.doctor_id || null,
                 uploaded_by: userData.user?.id,
                 record_type: f.category,
                 title: f.title,
@@ -230,7 +237,7 @@ export default function UploadDocumentModal({
                                                 <select className="form-select form-select-sm" value={f.visit_id} onChange={e => updateFile(f.id, { visit_id: e.target.value })} disabled={f.status === 'success' || f.status === 'uploading'}>
                                                     <option value="">-- No specific visit --</option>
                                                     {visits?.filter(v => v.patient_id === selectedPatientId).map(v => (
-                                                        <option key={v.id} value={v.id}>{format(new Date(v.appointment_date), 'MMM d, yyyy')} - Dr. {v.doctors?.full_name}</option>
+                                                        <option key={v.id} value={v.id}>{format(new Date(v.appointment_date), 'MMM d, yyyy')} - Dr. {(v.doctors ?? v.doctor)?.full_name}</option>
                                                     ))}
                                                 </select>
                                             </div>

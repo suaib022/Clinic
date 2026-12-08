@@ -12,7 +12,7 @@ export type Slot = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function generateSlots(supabase: any, doctorId: string, dateStr: string): Promise<{ slots: Slot[], message: string, slotDuration: number }> {
   const targetDate = new Date(dateStr);
-  const dayOfWeek = targetDate.getDay();
+  const dayOfWeek = targetDate.getUTCDay(); // a date-only string parses as UTC midnight
   
   // 1. Get schedule
   const { data: schedule } = await supabase
@@ -71,14 +71,9 @@ export async function generateSlots(supabase: any, doctorId: string, dateStr: st
     const slotStartStr = format(currentSlot, 'HH:mm:ss');
     const slotDisplay = format(currentSlot, 'h:mm a');
     
-    // Check if in past
-    const currentSlotZoned = toZonedTime(currentSlot, 'Asia/Dhaka');
-    let isPast = false;
-    if (dateStr === format(nowInDhaka, 'yyyy-MM-dd')) {
-        if (isBefore(currentSlotZoned, nowInDhaka)) {
-             isPast = true;
-        }
-    }
+    // Compared as Dhaka wall-clock strings, so the server's own time zone does not matter.
+    const today = format(nowInDhaka, 'yyyy-MM-dd');
+    const isPast = dateStr < today || (dateStr === today && slotStartStr < format(nowInDhaka, 'HH:mm:ss'));
 
     // Check breaks
     let inBreak = false;

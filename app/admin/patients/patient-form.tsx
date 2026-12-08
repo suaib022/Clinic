@@ -11,11 +11,11 @@ export default function PatientFields({ values = {} }: { values?: P }) {
       <div className="col-md-6"><label htmlFor="father_name">Father&apos;s name</label><input id="father_name" name="father_name" maxLength={100} defaultValue={v('father_name')} className="admin-select w-100" /></div>
       <div className="col-md-4">
         <label htmlFor="gender">Gender *</label>
-        <select id="gender" name="gender" required defaultValue={v('gender')} className="admin-select w-100">
+        <select id="gender" name="gender" required defaultValue={v('gender').toLowerCase()} className="admin-select w-100">
           <option value="" disabled>Choose</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option>
         </select>
       </div>
-      <div className="col-md-4"><label htmlFor="dob">Date of birth *</label><input id="dob" type="date" name="dob" required max={new Date().toISOString().slice(0, 10)} defaultValue={v('dob')} className="admin-select w-100" /></div>
+      <div className="col-md-4"><label htmlFor="dob">Date of birth *</label><input id="dob" type="date" name="dob" required min="1900-01-01" max={new Date().toISOString().slice(0, 10)} defaultValue={v('dob')} className="admin-select w-100" /></div>
       <div className="col-md-4"><label htmlFor="mobile_no">Mobile *</label><input id="mobile_no" name="mobile_no" required placeholder="+8801712345678" defaultValue={v('mobile_no')} className="admin-select w-100" /></div>
       <div className="col-12"><label htmlFor="address">Address</label><input id="address" name="address" maxLength={200} defaultValue={v('address')} className="admin-select w-100" /></div>
       <div className="col-md-4"><label htmlFor="city">City</label><input id="city" name="city" maxLength={80} defaultValue={v('city')} className="admin-select w-100" /></div>

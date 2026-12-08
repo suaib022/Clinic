@@ -4,6 +4,8 @@ import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { requireRole } from '@/lib/auth/requireRole';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { createClient as createAnonClient } from '@supabase/supabase-js';
 
 export async function updateProfile(formData: FormData) {
     const cookieStore = await cookies();
@@ -13,28 +15,23 @@ export async function updateProfile(formData: FormData) {
         return { error: 'Not authenticated' };
     }
 
-    const fullName = formData.get('full_name') as string;
-    const email = formData.get('email') as string;
-    const consultationFee = formData.get('consultation_fee') as string;
+    const fullName = String(formData.get('full_name') ?? '').trim();
+    const consultationFee = String(formData.get('consultation_fee') ?? '').trim();
+    const fee = Number(consultationFee);
+    if (fullName.length < 2 || fullName.length > 100) return { error: 'Name must be 2–100 characters' };
+    if (consultationFee && (!Number.isFinite(fee) || fee < 0 || fee > 100000)) return { error: 'Fee must be between 0 and 100000' };
 
     const supabase = await createClient();
 
-    // Update users table
-    const { error: userError } = await supabase
-        .from('users')
-        .update({ full_name: fullName, email: email })
-        .eq('id', staffSession);
-
+    // The sign-in email lives in Supabase Auth and is not changed from this screen.
+    const { error: userError } = await supabase.from('users').update({ full_name: fullName }).eq('id', staffSession);
     if (userError) return { error: userError.message };
 
-    // Update doctors table
     if (consultationFee) {
-        const { error: doctorError } = await supabase
-            .from('doctors')
-            .update({ consultation_fee: parseFloat(consultationFee) })
-            .eq('id', staffSession);
-            
-        if (doctorError) return { error: doctorError.message };
+        // RLS silently ignores a doctor's update of their own row; the id is the signed-in user's.
+        const { data, error: doctorError } = await supabaseAdmin
+            .from('doctors').update({ consultation_fee: fee }).eq('id', staffSession).select('id');
+        if (doctorError || !data?.length) return { error: 'Could not save the fee' };
     }
 
     revalidatePath('/doctor/profile');
@@ -57,26 +54,22 @@ export async function changePin(formData: FormData) {
         return { error: 'New PINs do not match' };
     }
     
-    if (newPin.length < 4) {
-        return { error: 'PIN must be at least 4 characters long' };
+    if (newPin.length < 6) {
+        return { error: 'PIN must be at least 6 characters long' };
     }
 
+    // The PIN is the Supabase Auth password. Check the current one with a separate client so this session is untouched.
     const supabase = await createClient();
-
-    // Verify current PIN
-    const { data: isValid, error: verifyError } = await supabase
-        .rpc('verify_user_pin', { p_user_id: staffSession, p_pin: currentPin });
-        
-    if (verifyError || !isValid) {
+    const { data: { user } } = await supabase.auth.getUser();
+    const check = createAnonClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { error: verifyError } = await check.auth.signInWithPassword({ email: user!.email!, password: currentPin });
+    if (verifyError) {
         return { error: 'Current PIN is incorrect' };
     }
 
-    // Update PIN
-    const { data: isUpdated, error: updateError } = await supabase
-        .rpc('update_user_pin', { p_user_id: staffSession, p_new_pin: newPin });
-
-    if (updateError || !isUpdated) {
-        return { error: 'Failed to update PIN. Make sure you have run the update_user_pin RPC migration.' };
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPin });
+    if (updateError) {
+        return { error: updateError.message };
     }
 
     return { success: true };

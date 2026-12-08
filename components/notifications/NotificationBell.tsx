@@ -2,112 +2,16 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useNotifications, timeAgo, type AppNotification } from './useNotifications';
+import { useNotifications, timeAgo, exactTime, type AppNotification } from './useNotifications';
+import { getNotificationMeta } from './meta';
 
-interface NotificationMeta {
-  icon: string;
-  color: string;
-  bg: string;
-  badgeText: string;
-}
-
-function getNotificationMeta(type: string): NotificationMeta {
-  switch (type) {
-    case 'suggestion':
-    case 'queue_suggestion':
-      return {
-        icon: 'bi-lightbulb-fill',
-        color: '#d97706',
-        bg: '#fef3c7',
-        badgeText: 'Queue Suggestion',
-      };
-    case 'doctor_delay':
-      return {
-        icon: 'bi-clock-history',
-        color: '#b45309',
-        bg: '#fef3c7',
-        badgeText: 'Doctor Delay',
-      };
-    case 'session_paused':
-      return {
-        icon: 'bi-pause-circle-fill',
-        color: '#b45309',
-        bg: '#fef3c7',
-        badgeText: 'Doctor Break',
-      };
-    case 'session_resumed':
-      return {
-        icon: 'bi-play-circle-fill',
-        color: '#059669',
-        bg: '#d1fae5',
-        badgeText: 'Queue Resumed',
-      };
-    case 'no_show':
-      return {
-        icon: 'bi-person-x-fill',
-        color: '#dc2626',
-        bg: '#fee2e2',
-        badgeText: 'Marked Absent',
-      };
-    case 'checked_in':
-      return {
-        icon: 'bi-check-circle-fill',
-        color: '#1B2978',
-        bg: '#DDE6F7',
-        badgeText: 'Checked In',
-      };
-    case 'doctor_cancellation':
-      return {
-        icon: 'bi-calendar-x-fill',
-        color: '#dc2626',
-        bg: '#fee2e2',
-        badgeText: 'Cancelled',
-      };
-    case 'called':
-      return {
-        icon: 'bi-megaphone-fill',
-        color: '#059669',
-        bg: '#d1fae5',
-        badgeText: 'Chamber Call',
-      };
-    case 'next':
-    case 'near_turn':
-      return {
-        icon: 'bi-hourglass-split',
-        color: '#2563eb',
-        bg: '#dbeafe',
-        badgeText: 'Queue Turn',
-      };
-    case 'session_started':
-      return {
-        icon: 'bi-door-open-fill',
-        color: '#1B2978',
-        bg: '#DDE6F7',
-        badgeText: 'Session Started',
-      };
-    case 'eta_changed':
-      return {
-        icon: 'bi-clock-history',
-        color: '#4f46e5',
-        bg: '#e0e7ff',
-        badgeText: 'Time Update',
-      };
-    default:
-      return {
-        icon: 'bi-bell-fill',
-        color: '#1B2978',
-        bg: '#EDF4FA',
-        badgeText: 'Update',
-      };
-  }
-}
 
 /**
  * Modern Notification Bell & Dropdown Bar (Large Sizing)
  * Designed with category iconography, unread filters, and smooth micro-interactions.
  */
 export default function NotificationBell({ userId }: { userId: string }) {
-  const { items, unread, loading, error, markRead, markAllRead } = useNotifications(userId, 10);
+  const { items, unread, loading, error, markRead, markAllRead, markSeen } = useNotifications(userId, 10);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<'all' | 'unread'>('all');
   const ref = useRef<HTMLDivElement>(null);
@@ -148,6 +52,10 @@ export default function NotificationBell({ userId }: { userId: string }) {
     }
     return items;
   }, [items, tab]);
+
+  useEffect(() => {
+    if (open) void markSeen(displayedItems);
+  }, [open, displayedItems, markSeen]);
 
   return (
     <div ref={ref} className="position-relative dss-notification-wrapper">
@@ -209,6 +117,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
             borderRadius: '18px',
             backgroundColor: '#ffffff',
             boxShadow: '0 24px 50px -10px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08)',
+            maxHeight: 'calc(100vh - 90px)',
             transformOrigin: 'top right',
             animation: 'dssDropdownFade 0.2s ease-out forwards',
             overflow: 'hidden',
@@ -256,7 +165,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
           >
             <button
               type="button"
-              className={`btn px-3.5 py-1.5 rounded-pill transition-all ${tab === 'all' ? 'fw-bold text-white shadow-xs' : 'text-muted fw-semibold'}`}
+              className={`px-3.5 py-1.5 rounded-pill transition-all ${tab === 'all' ? 'fw-bold text-white shadow-xs' : 'text-muted fw-semibold'}`}
               style={{
                 fontSize: '13px',
                 backgroundColor: tab === 'all' ? '#1B2978' : 'transparent',
@@ -268,7 +177,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
             </button>
             <button
               type="button"
-              className={`btn px-3.5 py-1.5 rounded-pill transition-all ${tab === 'unread' ? 'fw-bold text-white shadow-xs' : 'text-muted fw-semibold'}`}
+              className={`px-3.5 py-1.5 rounded-pill transition-all ${tab === 'unread' ? 'fw-bold text-white shadow-xs' : 'text-muted fw-semibold'}`}
               style={{
                 fontSize: '13px',
                 backgroundColor: tab === 'unread' ? '#1B2978' : 'transparent',
@@ -293,7 +202,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
           </div>
 
           {/* Scrollable Notification Bars List */}
-          <div style={{ maxHeight: '460px', overflowY: 'auto' }}>
+          <div style={{ maxHeight: '460px', minHeight: 0, flex: '1 1 auto', overflowY: 'auto' }}>
             {loading && (
               <div className="py-5 text-center text-muted small">
                 <div
@@ -390,7 +299,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
                         className="text-muted text-nowrap flex-shrink-0"
                         style={{ fontSize: '12px' }}
                       >
-                        {timeAgo(n.created_at)}
+                        <time dateTime={n.created_at} title={exactTime(n.created_at)}>{timeAgo(n.created_at)}</time>
                       </span>
                     </div>
 
@@ -408,6 +317,10 @@ export default function NotificationBell({ userId }: { userId: string }) {
                     >
                       {n.body}
                     </p>
+                    <div className="text-muted mb-1" style={{ fontSize: '11.5px' }}>
+                      Sent {exactTime(n.created_at)}
+                      {n.read_at ? ` · Read ${exactTime(n.read_at)}` : n.seen_at ? ` · Seen ${exactTime(n.seen_at)}` : ''}
+                    </div>
 
                     <div className="d-flex align-items-center justify-content-between">
                       <span

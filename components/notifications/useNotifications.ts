@@ -9,6 +9,7 @@ export interface AppNotification {
   title: string;
   body: string;
   link: string | null;
+  seen_at: string | null;
   read_at: string | null;
   created_at: string;
 }
@@ -32,8 +33,10 @@ export function useNotifications(userId: string | null, pageSize = 15) {
   const load = useCallback(async () => {
     if (!userId) return;
     const supabase = sb();
+    // Closes profile views whose "left the page" signal was lost, so their notification arrives.
+    await supabase.rpc('flush_stale_access_views');
     const [list, count] = await Promise.all([
-      supabase.from('notifications').select('id, type, title, body, link, read_at, created_at')
+      supabase.from('notifications').select('id, type, title, body, link, seen_at, read_at, created_at')
         .order('created_at', { ascending: false }).limit(limit),
       supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null),
     ]);
@@ -57,20 +60,31 @@ export function useNotifications(userId: string | null, pageSize = 15) {
     };
   }, [userId, load]);
 
+  // The database replaces these timestamps with its own clock; the value sent only says "set it".
   const markRead = useCallback(async (id: string) => {
-    setItems((xs) => xs.map((x) => (x.id === id && !x.read_at ? { ...x, read_at: new Date().toISOString() } : x)));
-    setUnread((u) => Math.max(0, u - (items.find((x) => x.id === id && !x.read_at) ? 1 : 0)));
     await sb().from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id).is('read_at', null);
-  }, [items]);
+    await load();
+  }, [load]);
 
   const markAllRead = useCallback(async () => {
-    const now = new Date().toISOString();
-    setItems((xs) => xs.map((x) => (x.read_at ? x : { ...x, read_at: now })));
-    setUnread(0);
-    await sb().from('notifications').update({ read_at: now }).is('read_at', null);
-  }, []);
+    await sb().from('notifications').update({ read_at: new Date().toISOString() }).is('read_at', null);
+    await load();
+  }, [load]);
 
-  return { items, unread, loading, error, live, markRead, markAllRead, reload: load, loadMore: () => setLimit((l) => l + pageSize), limit };
+  /** Call with the rows actually on screen. */
+  const markSeen = useCallback(async (shown: AppNotification[]) => {
+    const ids = shown.filter((x) => !x.seen_at).map((x) => x.id);
+    if (!ids.length) return;
+    await sb().from('notifications').update({ seen_at: new Date().toISOString() }).in('id', ids).is('seen_at', null);
+    await load();
+  }, [load]);
+
+  return { items, unread, loading, error, live, markRead, markAllRead, markSeen, reload: load, loadMore: () => setLimit((l) => l + pageSize), limit };
+}
+
+/** Exact clinic time, e.g. "8 Dec 2026, 3:05 pm". */
+export function exactTime(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(Date.parse(iso));
 }
 
 export function timeAgo(iso: string, now = Date.now()): string {

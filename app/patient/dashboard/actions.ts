@@ -1,4 +1,6 @@
 "use server";
+import { dobError } from '@/lib/timeRules';
+import { todayDhaka } from '@/lib/format';
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireRole } from "@/lib/auth/requireRole";
@@ -22,9 +24,9 @@ export async function addPatientToAccount(formData: FormData) {
     throw new Error('Please enter a valid Bangladeshi mobile number starting with +8801');
   }
 
-  const today = new Date().toISOString().split('T')[0];
-  if (dob >= today) {
-    throw new Error('Date of birth must be a past date');
+  const badDob = dobError(dob, todayDhaka());
+  if (badDob) {
+    throw new Error(badDob);
   }
 
   const generatedUhid = `UHID${Math.floor(10000000 + Math.random() * 90000000)}`;

@@ -3,9 +3,10 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/auth/requireRole';
 import { updateAppointmentStatus } from './actions';
-import { APPOINTMENT_STATUSES, getStatusLabel } from '@/lib/appointmentStatus';
+import { APPOINTMENT_STATUSES, getStatusLabel, adminNextStatuses } from '@/lib/appointmentStatus';
 import { AdminPage, TableToolbar, DataTableCard, Pagination, EmptyState, SortLink, StatusBadge } from '@/components/admin/ui';
 import { parseListParams, ilikeTerm } from '@/lib/admin/listParams';
+import { todayDhaka } from '@/lib/format';
 
 export default async function AdminAppointments(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { role } = await requireRole(['admin', 'doctor', 'compounder']);
@@ -43,6 +44,9 @@ export default async function AdminAppointments(props: { searchParams: Promise<R
   const { data: rows, count, error } = await query.range(params.from, params.to);
 
   const extra = { doctor: doctorId };
+  const today = todayDhaka();
+  // Keeps filters and page after saving a row.
+  const back = new URLSearchParams(Object.entries(sp).filter(([k, v]) => typeof v === 'string' && !['updated', 'error', 'booked', 'rescheduled'].includes(k)) as [string, string][]).toString();
 
   return (
     <AdminPage
@@ -89,17 +93,24 @@ export default async function AdminAppointments(props: { searchParams: Promise<R
                 </td>
                 <td>{a.doctor?.full_name ?? '—'}</td>
                 <td><StatusBadge status={a.status} /></td>
-                <td className="text-end">
+                <td>
+                  <div className="d-flex justify-content-end align-items-center gap-2">
                   {['scheduled', 'confirmed', 'pending'].includes(String(a.status)) && (
-                    <a className="btn btn-sm admin-btn-ghost me-2" href={`/admin/appointments/${a.id}/reschedule`}>Reschedule</a>
+                    <a className="btn btn-sm admin-btn-ghost admin-row-btn" href={`/admin/appointments/${a.id}/reschedule`}>Reschedule</a>
                   )}
-                  <form action={updateAppointmentStatus} className="admin-inline-form">
-                    <input type="hidden" name="id" value={a.id} />
-                    <select name="status" defaultValue={a.status} className="admin-select admin-select-sm" aria-label="New status">
-                      {APPOINTMENT_STATUSES.map((s) => <option key={s} value={s}>{getStatusLabel(s)}</option>)}
-                    </select>
-                    <button type="submit" className="btn btn-sm admin-btn-primary">Save</button>
-                  </form>
+                  {adminNextStatuses(a.status, a.appointment_date === today).length > 0 && (
+                    <form action={updateAppointmentStatus} className="admin-inline-form flex-nowrap">
+                      <input type="hidden" name="id" value={a.id} />
+                      <input type="hidden" name="back" value={back} />
+                      {/* key: reset the choice when the row's status changes */}
+                      <select key={a.status} name="status" defaultValue="" required className="admin-select admin-select-sm" aria-label="New status">
+                        <option value="" disabled>Change to…</option>
+                        {adminNextStatuses(a.status, a.appointment_date === today).map((s) => <option key={s} value={s}>{getStatusLabel(s)}</option>)}
+                      </select>
+                      <button type="submit" className="btn btn-sm admin-btn-primary admin-row-btn">Save</button>
+                    </form>
+                  )}
+                  </div>
                 </td>
               </tr>
             ))}

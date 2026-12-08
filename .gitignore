@@ -66,3 +66,7 @@ out/
 # Local demo credentials and patient lists (never commit)
 /pass.md
 /test-patients.md
+
+# Academic project reports and generated PDFs
+/report/
+/project-report/

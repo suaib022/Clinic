@@ -4,7 +4,8 @@ import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/auth/requireRole';
 import { AdminPage, StatCard, StatusBadge, DataTableCard, EmptyState } from '@/components/admin/ui';
-
+import AutoFilterForm from '@/components/AutoFilterForm';
+import PatientViewTracker from '@/components/PatientViewTracker';
 export default async function AdminPatientDetail(props: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { role } = await requireRole(['admin', 'doctor', 'compounder']);
   if (role !== 'admin') redirect('/login');
@@ -53,8 +54,17 @@ export default async function AdminPatientDetail(props: { params: Promise<{ id: 
     <AdminPage
       title={patient.full_name ?? 'Patient'}
       subtitle={patient.uhid ?? "No UHID"}
-      actions={<a className="btn admin-btn-ghost" href="/admin/patients">Back to patients</a>}
+      actions={<div className="d-flex gap-2">
+        <a className="btn admin-btn-ghost" href="/admin/patients">Back to patients</a>
+        <a className="btn admin-btn-primary" href={`/admin/patients/${patient.id}/edit`}>Edit patient</a>
+      </div>}
     >
+      {flashPin && flashUhid === patient.uhid && (
+        <div className="admin-alert ok">
+          Sign-in PIN for {flashUhid}: <strong className="num">{flashPin}</strong>. Shown only now. Give it to the patient securely.
+        </div>
+      )}
+      <PatientViewTracker patientId={patient.id} />
       <div className="admin-stat-grid">
         <StatCard label="Appointments" value={appts?.length ?? 0} icon="bi-calendar-check" tone="blue" hint="All time" />
         <StatCard label="Completed" value={(appts ?? []).filter((a: any) => a.status === 'completed').length} icon="bi-check2-circle" tone="green" />
@@ -66,11 +76,10 @@ export default async function AdminPatientDetail(props: { params: Promise<{ id: 
       <section className="admin-card admin-card-pad mb-4">
         <div className="admin-card-head">
           <h2>Financial report</h2>
-          <form method="get" className="admin-inline-form">
+          <AutoFilterForm className="admin-inline-form" active={!!(sp.dateFrom || sp.dateTo)}>
             <input type="date" name="dateFrom" defaultValue={sp.dateFrom ?? ''} className="admin-select admin-select-sm" aria-label="From" />
             <input type="date" name="dateTo" defaultValue={sp.dateTo ?? ''} className="admin-select admin-select-sm" aria-label="To" />
-            <button className="btn btn-sm admin-btn-primary" type="submit">Apply</button>
-          </form>
+          </AutoFilterForm>
         </div>
         {(pays ?? []).length ? (
           <div className="table-responsive admin-table-wrap mt-3">

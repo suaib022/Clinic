@@ -3,7 +3,7 @@ import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
 import { todayDhaka } from '@/lib/format';
 import { z } from 'zod';
-
+import AutoFilterForm from '@/components/AutoFilterForm';
 export const metadata = { title: 'Queue Reports' };
 
 const Q = z.object({
@@ -40,15 +40,14 @@ export default async function QueueReportsPage({ searchParams }: { searchParams:
     <AdminFrame>
           <div className="container-fluid" style={{ maxWidth: 1300 }}>
             <h2 className="mb-4 pb-3" style={{ color: '#1B2978', borderBottom: '1px solid #E3EAF3' }}><i className="bi bi-graph-up me-2" aria-hidden="true"></i>Queue Reports</h2>
-            <form className="row g-2 align-items-end mb-4" method="get">
+            <AutoFilterForm className="filter-bar filter-plain row g-2 align-items-end mb-4" active={!!(q.success && (q.data.from || q.data.to || doctor || speciality))}>
               <div className="col-6 col-md-2"><label className="form-label small" htmlFor="from">From</label><input id="from" name="from" type="date" className="form-control" defaultValue={from} /></div>
               <div className="col-6 col-md-2"><label className="form-label small" htmlFor="to">To</label><input id="to" name="to" type="date" className="form-control" defaultValue={to} /></div>
               <div className="col-12 col-md-3"><label className="form-label small" htmlFor="doctor">Doctor</label>
                 <select id="doctor" name="doctor" className="form-select" defaultValue={doctor ?? ''}><option value="">All doctors</option>{(doctors ?? []).map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}</select></div>
               <div className="col-12 col-md-3"><label className="form-label small" htmlFor="speciality">Department</label>
                 <select id="speciality" name="speciality" className="form-select" defaultValue={speciality ?? ''}><option value="">All departments</option>{(specs ?? []).map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}</select></div>
-              <div className="col-12 col-md-2"><button type="submit" className="btn w-100">Show</button></div>
-            </form>
+            </AutoFilterForm>
             {error && <div className="alert alert-danger">Could not load the report.</div>}
             <div className="table-responsive card border-0 shadow-sm">
               <table className="table table-sm align-middle mb-0 small">

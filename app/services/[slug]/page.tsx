@@ -46,21 +46,21 @@ export default async function ServiceDetail({ params }: { params: Promise<{ slug
               <h3>What we treat</h3><ul>{s.treat.map((t) => <li key={t}>{t}</li>)}</ul>
               <h3>What to expect</h3><p>{s.expect}</p>
               <h3>Our approach</h3><p>{s.approach}</p>
-              <h3>Technology and facilities</h3><p>{s.tech}</p>
+              <h3>Related care</h3><p>{s.tech}</p>
               <h3>Who should visit</h3><ul>{s.who.map((t) => <li key={t}>{t}</li>)}</ul>
-              <h3>Insurance and costs</h3><p>{s.insurance}</p>
+              <h3>Fees and payment</h3><p>Each doctor&apos;s consultation fee is shown when you book. Pay online through SSLCommerz or in cash at the hospital counter. Ask at reception about test and procedure prices.</p>
               <DotLink href="/services" solid={false}>All services</DotLink>
             </article>
 
             <aside className="md-side">
               <h3>Plan your visit</h3>
               <div className="md-info"><span className="md-ico"><i className="bi bi-clock" /></span><div><small>Opening hours</small><b>{s.hours}</b></div></div>
-              <div className="md-info"><span className="md-ico"><i className="bi bi-telephone" /></span><div><small>Call us</small><b>{SITE.phone}</b></div></div>
-              <div className="md-info"><span className="md-ico"><i className="bi bi-envelope" /></span><div><small>Email us</small><b>{SITE.email}</b></div></div>
+              <div className="md-info"><span className="md-ico"><i className="bi bi-geo-alt" /></span><div><small>Location</small><b>{SITE.address}</b></div></div>
+              <div className="md-info"><span className="md-ico"><i className="bi bi-telephone" /></span><div><small>Emergency</small><b>{SITE.emergency}</b></div></div>
               <a href="/appointment" className="md-btn is-block"><span>Book appointment</span><i aria-hidden="true" /></a>
               {lead && (
                 <article className="md-doc md-doc-side">
-                  <a href={`/doctors/${lead.id}`} className="md-doc-img"><img src={lead.image_url || '/assets/img/person/person-m-3.webp'} alt={lead.name} /></a>
+                  <a href={`/doctors/${lead.id}`} className="md-doc-img"><img src={lead.image_url || '/assets/img/doctors/male-1.svg'} alt={lead.name} /></a>
                   <div className="md-doc-body">
                     {lead.designation && <span className="md-tag">{lead.designation}</span>}
                     <h4>{lead.name}</h4>
@@ -77,7 +77,7 @@ export default async function ServiceDetail({ params }: { params: Promise<{ slug
           <section className="md-sec md-sec-mist">
             <div className="md-wrap md-lead-doc">
               <article className="md-doc">
-                <a href={`/doctors/${lead.id}`} className="md-doc-img"><img src={lead.image_url || '/assets/img/person/person-m-3.webp'} alt={lead.name} /></a>
+                <a href={`/doctors/${lead.id}`} className="md-doc-img"><img src={lead.image_url || '/assets/img/doctors/male-1.svg'} alt={lead.name} /></a>
                 <div className="md-doc-body">
                   {lead.designation && <span className="md-tag">{lead.designation}</span>}
                   <h4>{lead.name}</h4>
@@ -86,8 +86,8 @@ export default async function ServiceDetail({ params }: { params: Promise<{ slug
                 </div>
               </article>
               <div>
-                <Eyebrow>Lead specialist</Eyebrow>
-                <h2>Meet the specialist who leads this department</h2>
+                <Eyebrow>Our specialist</Eyebrow>
+                <h2>Meet a specialist from this department</h2>
                 <p>{lead.name} is part of our {s.name.toLowerCase()} team. Book a visit to discuss your care directly with a specialist.</p>
                 <div className="md-actions"><DotLink href={`/doctors/${lead.id}`}>Book with this team</DotLink><DotLink href="/doctors" solid={false}>All doctors</DotLink></div>
               </div>
@@ -97,7 +97,7 @@ export default async function ServiceDetail({ params }: { params: Promise<{ slug
 
         <section className="md-sec">
           <div className="md-wrap">
-            <SectionHead eyebrow="Why choose us" title={<>What sets this<br />department apart</>} text="Three things patients notice first when they are treated here." />
+            <SectionHead eyebrow="Why choose us" title={<>What sets this<br />department apart</>} text="What you can count on when you visit." />
             <div className="md-features">
               {s.why.map((w) => (
                 <div key={w.title} className="md-feature">

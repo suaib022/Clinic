@@ -2,6 +2,7 @@
 
 import React from 'react';
 import BarcodeSvg from './BarcodeSvg';
+import { formatTime } from '@/lib/format';
 import { Calendar, Clock, MapPin, User, Stethoscope, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export interface BookingSlipProps {
@@ -19,15 +20,16 @@ export default function BookingSlip({
     specialityName = 'Medicine Specialist',
     payment
 }: BookingSlipProps) {
-    const serialNo = appointment?.serial_no || '22';
-    const patientName = patient?.full_name || 'Safi';
-    const uhid = patient?.uhid || 'UHID61569802';
-    const contact = patient?.mobile_no || '+8801867271008';
-    const doctorName = doctor?.full_name ? `Dr. ${doctor.full_name.replace(/^Dr\.?\s*/i, '')}` : 'Dr. Abed Hussain Khan';
+    const serialNo = appointment?.serial_no || '-';
+    const patientName = patient?.full_name || '-';
+    const uhid = patient?.uhid || '-';
+    const contact = patient?.mobile_no || '-';
+    const doctorName = doctor?.full_name ? `Dr. ${doctor.full_name.replace(/^Dr\.?\s*/i, '')}` : '-';
     const apptDate = appointment?.appointment_date || new Date().toISOString().split('T')[0];
-    const slotTime = appointment?.start_time || '12:30 PM';
+    const slotTime = appointment?.start_time ? formatTime(appointment.start_time) : '-';
+    const paid = appointment?.payment_status === 'paid';
     const bookingRef = appointment?.id ? `APT-${appointment.id.slice(0, 8).toUpperCase()}` : `APT-2026-881290`;
-    const feeAmount = appointment?.paid_amount || payment?.amount || '1100';
+    const feeAmount = appointment?.paid_amount || payment?.amount || '-';
 
     return (
         <div
@@ -127,12 +129,12 @@ export default function BookingSlip({
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ color: '#475569' }}>Fee: BDT {feeAmount}</span>
-                            <span style={{ backgroundColor: '#dcfce7', color: '#15803d', border: '1px solid #86efac', fontWeight: 700, fontSize: '11px', padding: '2px 6px', borderRadius: '4px' }}>
-                                PAID ONLINE
+                            <span style={{ backgroundColor: paid ? '#dcfce7' : '#fef3c7', color: paid ? '#15803d' : '#92400e', border: paid ? '1px solid #86efac' : '1px solid #fcd34d', fontWeight: 700, fontSize: '11px', padding: '2px 6px', borderRadius: '4px' }}>
+                                {!paid ? 'UNPAID' : payment?.status === 'completed' ? 'PAID ONLINE' : 'PAID'}
                             </span>
                         </div>
                         <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px', fontFamily: 'monospace' }}>
-                            Trx: {payment?.tran_id || 'CLINIC_VERIFIED'}
+                            Trx: {payment?.tran_id || '-'}
                         </div>
                     </div>
                 </div>

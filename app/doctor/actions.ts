@@ -2,6 +2,10 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { todayDhaka, nowTimeDhaka } from '@/lib/format';
+import { leaveError } from '@/lib/timeRules';
+import { notifyLeaveRequest } from '@/lib/notifyAdmins';
 import { requireRole } from '@/lib/auth/requireRole';
 
 export interface CancelScheduleInput {
@@ -12,8 +16,7 @@ export interface CancelScheduleInput {
 
 export async function cancelDoctorSchedule(input: CancelScheduleInput) {
     try {
-        const { user } = await requireRole(['doctor', 'admin']);
-        const supabase = await createClient();
+        const { user } = await requireRole(['doctor']);
 
         if (!input.startDate || !input.endDate) {
             return { success: false, error: 'Start date and end date are required' };
@@ -22,12 +25,20 @@ export async function cancelDoctorSchedule(input: CancelScheduleInput) {
             return { success: false, error: 'Cancellation reason is required' };
         }
 
+        const { data: existing, error: readError } = await supabaseAdmin
+            .from('doctor_leave_requests')
+            .select('type, start_date, end_date, start_time, end_time')
+            .eq('doctor_id', user.id).in('status', ['pending', 'approved']).gte('end_date', todayDhaka());
+        if (readError) return { success: false, error: 'Could not check your existing requests' };
+        const problem = leaveError({ type: 'full_day', start_date: input.startDate, end_date: input.endDate }, existing ?? [], todayDhaka(), nowTimeDhaka());
+        if (problem) return { success: false, error: problem };
+
         const formattedReason = input.reason.trim().startsWith('Schedule Cancelled:')
             ? input.reason.trim()
             : `Schedule Cancelled: ${input.reason.trim()}`;
 
-        // Insert pending cancellation request awaiting admin approval
-        const { data, error } = await supabase
+        // Pending until an admin approves. Service role: RLS has no insert policy for doctors.
+        const { data, error } = await supabaseAdmin
             .from('doctor_leave_requests')
             .insert({
                 doctor_id: user.id,
@@ -45,6 +56,7 @@ export async function cancelDoctorSchedule(input: CancelScheduleInput) {
             return { success: false, error: error.message };
         }
 
+        await notifyLeaveRequest(data);
         revalidatePath('/doctor/schedule');
         revalidatePath('/doctor/leave');
         revalidatePath('/doctor/appointments');

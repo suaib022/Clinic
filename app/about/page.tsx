@@ -8,7 +8,7 @@ export const metadata = { title: 'About Us' };
 
 export default async function AboutPage() {
   const supabase = await createClient();
-  const { data: doctors } = await supabase.from('legacy_doctors').select('*').limit(6);
+  const { data: doctors } = await supabase.from('legacy_doctors').select('*').limit(8);
 
   return (
     <div className="about-page md-page">
@@ -23,13 +23,13 @@ export default async function AboutPage() {
 
         <section className="md-sec">
           <div className="md-wrap">
-            <SectionHead eyebrow="Our story" title={<>A hospital shaped by<br />the people it serves.</>} text="What began as a small clinic is now a full service hospital, still run with the same personal attention." />
+            <SectionHead eyebrow="Our story" title={<>A hospital shaped by<br />the people it serves.</>} text="A multi speciality hospital in Dhaka for outpatient, inpatient and emergency care." />
             <div className="md-story">
               <img src="/assets/img/health/facilities-9.webp" alt="Our hospital" loading="lazy" />
               <div>
                 <h3>Medicine practiced with time, clarity, and respect.</h3>
-                <p>We opened with a simple promise: every patient should understand their diagnosis and feel heard. That promise still shapes how we schedule visits, train our staff, and design our wards.</p>
-                <p>Today dozens of specialists work under one roof, supported by on site imaging, a modern laboratory, and an emergency unit that never closes.</p>
+                <p>We want every patient to understand their diagnosis and feel heard. Online booking, a visible queue and records you can read yourself are part of that.</p>
+                <p>Specialists in medicine, surgery, women and child health, heart, brain, kidney and more are supported by laboratory, imaging, intensive care and a 24 hour emergency department.</p>
                 <DotLink href="/services">Explore services</DotLink>
               </div>
             </div>
@@ -46,7 +46,7 @@ export default async function AboutPage() {
 
         <section className="md-sec md-sec-dark">
           <div className="md-wrap">
-            <SectionHead light eyebrow="Our values" title="What guides every decision" text="Four commitments that every doctor, nurse, and staff member here shares." />
+            <SectionHead light eyebrow="Our values" title="What guides every decision" text="Four commitments we ask of every doctor, nurse and staff member." />
             <div className="md-values">
               {VALUES.map((v) => (
                 <div key={v.title} className="md-feature">
@@ -61,7 +61,7 @@ export default async function AboutPage() {
 
         <section id="doctors" className="md-sec md-sec-mist">
           <div className="md-wrap">
-            <SectionHead eyebrow="Our doctors" title="Meet the people behind your care" text="Senior specialists who combine advanced training with genuine attention to every patient, from the first visit to full recovery." />
+            <SectionHead eyebrow="Our doctors" title="Meet the people behind your care" text="Specialists across our departments. Open a profile to see degrees and book a visit." />
             <div className="md-docs">
               {(doctors ?? []).map((d: any) => <DoctorCard key={d.id} doc={d} />)}
             </div>

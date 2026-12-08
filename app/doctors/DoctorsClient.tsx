@@ -193,7 +193,7 @@ export default function DoctorsClient({
                   {currentDoctors.length > 0 && (
                     <div className="row gy-4">
                       {currentDoctors.map((doc, idx) => (
-                        <div key={doc.id} className="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay={100 + (idx % 3) * 100}>
+                        <div key={doc.id} className="col-xl-3 col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay={100 + (idx % 3) * 100}>
                           <DoctorCard doc={doc} />
                         </div>
                       ))}
@@ -208,7 +208,7 @@ export default function DoctorsClient({
             {activeDepartment === "All Departments" && currentDoctors.length > 0 && (
               <div className="row gy-4">
                 {currentDoctors.map((doc, idx) => (
-                  <div key={doc.id} className="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay={100 + (idx % 3) * 100}>
+                  <div key={doc.id} className="col-xl-3 col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay={100 + (idx % 3) * 100}>
                     <DoctorCard doc={doc} />
                   </div>
                 ))}

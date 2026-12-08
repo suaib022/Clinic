@@ -24,8 +24,8 @@ export default function ServicesPage() {
         </section>
 
         <StepsSection light />
-        <FaqSection title="Questions before your visit" text="Clear answers about appointments, insurance, and what to bring." />
-        <CtaBanner title="Not sure which department you need?" text="Tell us your symptoms and our care team will guide you to the right specialist." />
+        <FaqSection title="Questions before your visit" text="Clear answers about appointments, payment and what to bring." />
+        <CtaBanner title="Not sure which department you need?" text="A general medicine doctor is a good first visit and can refer you to the right specialist." />
       </main>
       <Footer />
     </div>

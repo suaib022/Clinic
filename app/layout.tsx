@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import ScriptLoader from "@/components/ScriptLoader";
-import HealthcareChatWidget from "@/components/chat/HealthcareChatWidget";
 import MotionInit from "@/components/site/MotionInit";
 import { AuthProvider } from "@/components/AuthProvider";
+import DashboardFrame from "@/components/DashboardFrame";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Clinic Bootstrap Template",
-  description: "Excellence in Healthcare",
+  title: "Clinic | Doctors and Appointments in Dhaka",
+  description: "Book doctor appointments online, follow the queue and keep your prescriptions and lab reports in one place.",
 };
 
 export default function RootLayout({
@@ -41,7 +41,7 @@ export default function RootLayout({
       </head>
       <body className="index-page" suppressHydrationWarning>
         <AuthProvider>
-          {children}
+          <DashboardFrame>{children}</DashboardFrame>
         </AuthProvider>
 
         {/* Scroll Top */}
@@ -49,8 +49,6 @@ export default function RootLayout({
 
         <ScriptLoader />
         <MotionInit />
-
-        <HealthcareChatWidget />
       </body>
     </html>
   );

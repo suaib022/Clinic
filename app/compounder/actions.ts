@@ -1,18 +1,24 @@
 'use server';
+import { statusRpc, rpcProblem } from '@/lib/appointmentStatus';
+import { todayDhaka } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
+import { prescriptionUploadError } from '@/lib/records/uploadRules';
 import { requireRole } from '@/lib/auth/requireRole';
+import { closeEarlierDays } from '@/lib/queue/server';
 import { after } from 'next/server';
 import { processRecord } from '@/lib/extraction/processRecord';
+import { delayError } from '@/lib/timeRules';
 
 // ──── APPOINTMENT ACTIONS ────
 
 export async function checkInAppointment(appointmentId: string) {
     const { user } = await requireRole(['compounder']);
     const supabase = await createClient();
-    const { error } = await supabase.rpc('check_in_appointment', { p_id: appointmentId });
-    if (error) return { success: false, error: friendlyError(error.message) };
+    const call = statusRpc('scheduled', 'checked_in', appointmentId, true)!;
+    const problem = rpcProblem(await supabase.rpc(call.fn, call.args));
+    if (problem) return { success: false, error: friendlyError(problem) };
     revalidatePath('/compounder');
     return { success: true };
 }
@@ -29,8 +35,10 @@ export async function undoCheckIn(appointmentId: string) {
 export async function markNoShow(appointmentId: string, reason: string) {
     const { user } = await requireRole(['compounder']);
     const supabase = await createClient();
-    const { error } = await supabase.rpc('mark_no_show', { p_id: appointmentId, p_reason: reason || 'Patient did not arrive' });
-    if (error) return { success: false, error: friendlyError(error.message) };
+    const { data: appt } = await supabase.from('appointments').select('appointment_date').eq('id', appointmentId).maybeSingle();
+    const call = statusRpc('scheduled', 'no_show', appointmentId, appt?.appointment_date === todayDhaka())!;
+    const problem = rpcProblem(await supabase.rpc(call.fn, { ...call.args, p_reason: reason || 'Patient did not arrive' }));
+    if (problem) return { success: false, error: friendlyError(problem) };
     revalidatePath('/compounder');
     return { success: true };
 }
@@ -86,7 +94,7 @@ export async function completeConsultation(appointmentId: string) {
 }
 
 export async function uploadVisitPrescription(formData: FormData) {
-    const { user } = await requireRole(['compounder', 'doctor', 'admin']);
+    const { user, role } = await requireRole(['compounder', 'doctor']);
     const appointmentId = formData.get('appointmentId') as string;
     const file = formData.get('file') as File;
     const notes = (formData.get('notes') as string) || '';
@@ -119,6 +127,25 @@ export async function uploadVisitPrescription(formData: FormData) {
             return { success: false, error: 'Appointment not found' };
         }
 
+        const { data: compounder } = role === 'compounder'
+            ? await supabaseAdmin.from('compounders').select('assigned_doctor_id').eq('id', user.id).maybeSingle()
+            : { data: null };
+        const refused = prescriptionUploadError({ role, userId: user.id, assignedDoctorId: compounder?.assigned_doctor_id }, appt);
+        if (refused) {
+            return { success: false, error: refused };
+        }
+        const { data: open } = await supabaseAdmin.rpc('visit_is_active', { p_status: appt.status, p_date: appt.appointment_date });
+        if (!open) return { success: false, error: 'This visit is closed, so staff can no longer upload to it.' };
+
+        const recordType = String(formData.get('recordType') || 'prescription');
+        if (!['prescription', 'test_report', 'imaging', 'discharge_summary', 'other'].includes(recordType)) {
+            return { success: false, error: 'Unknown document type' };
+        }
+        const completesVisit = recordType === 'prescription';
+        if (completesVisit && !['in_consultation', 'prescription_pending'].includes(appt.status)) {
+            return { success: false, error: 'A prescription can be uploaded once the consultation has started.' };
+        }
+
         // 2. Upload file to Supabase storage
         const fileExt = file.name.split('.').pop() || 'pdf';
         const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
@@ -138,11 +165,10 @@ export async function uploadVisitPrescription(formData: FormData) {
 
         // 3. Create medical_records entry
         const doctorName = (appt.doctor as any)?.full_name || 'Consultant';
+        const typeName = recordType.replace('_', ' ').replace(/^./, (c) => c.toUpperCase());
         const docTitle = notes.trim()
             ? (notes.length > 60 ? `${notes.slice(0, 60)}...` : notes)
-            : (appt.status === 'completed'
-                ? `Medical Document - Dr. ${doctorName} (${appt.appointment_date})`
-                : `Prescription - Dr. ${doctorName} (${appt.appointment_date})`);
+            : `${typeName} - Dr. ${doctorName} (${appt.appointment_date})`;
 
         const { data: record, error: recordErr } = await supabaseAdmin
             .from('medical_records')
@@ -151,11 +177,9 @@ export async function uploadVisitPrescription(formData: FormData) {
                 doctor_id: appt.doctor_id,
                 appointment_id: appt.id,
                 uploaded_by: user.id,
-                record_type: 'prescription',
+                record_type: recordType,
                 title: docTitle,
-                description: notes.trim() || (appt.status === 'completed'
-                    ? `Additional document uploaded for Serial #${appt.serial_no}`
-                    : `Prescription uploaded for Serial #${appt.serial_no}`),
+                description: notes.trim() || `${typeName} uploaded for Serial #${appt.serial_no}`,
                 file_path: fileName,
                 document_date: appt.appointment_date,
                 file_size: file.size,
@@ -169,14 +193,15 @@ export async function uploadVisitPrescription(formData: FormData) {
         }
         after(() => processRecord(record.id));
 
-        // 4. Update appointment to 'completed' with prescription_record_id via RPC
-        const { error: rpcErr } = await supabaseAdmin.rpc('complete_prescription_upload', {
-            p_appointment_id: appt.id,
-            p_record_id: record.id
-        });
-
-        if (rpcErr) {
-            return { success: false, error: `Failed to finalize appointment: ${rpcErr.message}` };
+        // 4. A prescription closes the visit (and with it, staff access)
+        if (completesVisit) {
+            const { error: rpcErr } = await supabaseAdmin.rpc('complete_prescription_upload', {
+                p_appointment_id: appt.id,
+                p_record_id: record.id
+            });
+            if (rpcErr) {
+                return { success: false, error: `Failed to finalize appointment: ${rpcErr.message}` };
+            }
         }
 
         // 5. Revalidate paths
@@ -187,134 +212,67 @@ export async function uploadVisitPrescription(formData: FormData) {
         revalidatePath('/patient/appointments');
         revalidatePath('/patient/dashboard');
 
-        const isCompletedAlready = appt.status === 'completed';
-        return { 
-            success: true, 
+        return {
+            success: true,
             recordId: record.id,
-            message: isCompletedAlready
-                ? `Document uploaded successfully for Serial #${appt.serial_no}.`
-                : `Prescription uploaded successfully. Serial #${appt.serial_no} is now marked Complete.` 
+            message: completesVisit
+                ? `Prescription uploaded. Serial #${appt.serial_no} is now marked Complete.`
+                : `${typeName} uploaded for Serial #${appt.serial_no}.`
         };
     } catch (err: any) {
         return { success: false, error: err.message || 'Prescription upload failed' };
     }
 }
 
+const NO_VIEW = 'Compounders can upload documents but cannot view them.';
+const VISIT_OVER = 'Records are visible only while the patient has an active appointment with you.';
+
+/** Why this staff member may not read the patient's documents, or null. */
+async function viewRefusal(userId: string, role: string, patientId?: string | null) {
+    if (role === 'compounder') return NO_VIEW;
+    if (role === 'admin') return null;
+    const { data } = await supabaseAdmin.rpc('doctor_active_patient', { p_doctor: userId, p_patient: patientId });
+    return data ? null : VISIT_OVER;
+}
+
 export async function getAppointmentDocuments(appointmentId: string) {
-    const { role } = await requireRole(['compounder', 'doctor', 'admin']);
+    const { user, role } = await requireRole(['compounder', 'doctor', 'admin']);
     if (!appointmentId) return { success: false, error: 'Appointment ID required', documents: [] };
 
-    try {
-        const { data: records, error } = await supabaseAdmin
-            .from('medical_records')
-            .select('id, title, description, record_type, file_path, file_size, file_type, created_at, document_date')
-            .eq('appointment_id', appointmentId)
-            .eq('is_deleted', false)
-            .order('created_at', { ascending: false });
+    const { data: appt } = await supabaseAdmin.from('appointments').select('patient_id').eq('id', appointmentId).single();
+    const refused = await viewRefusal(user.id, role, appt?.patient_id);
+    if (refused) return { success: false, error: refused, documents: [] };
 
-        if (error) {
-            return { success: false, error: error.message, documents: [] };
-        }
+    const { data, error } = await supabaseAdmin
+        .from('medical_records')
+        .select('id, title, description, record_type, file_path, file_size, file_type, created_at, document_date')
+        .eq('appointment_id', appointmentId)
+        .eq('is_deleted', false)
+        .order('created_at', { ascending: false });
+    if (error) return { success: false, error: error.message, documents: [] };
+    return { success: true, documents: data || [] };
+}
 
-        let docs = records || [];
+async function signedUrl(filePath: string, options?: { download: string | boolean }) {
+    const { user, role } = await requireRole(['compounder', 'doctor', 'admin']);
+    if (!filePath) return { success: false, error: 'File path required' };
 
-        // Also check if appointment has a prescription_record_id not included in docs
-        const { data: appt } = await supabaseAdmin
-            .from('appointments')
-            .select('prescription_record_id')
-            .eq('id', appointmentId)
-            .single();
+    const { data: record } = await supabaseAdmin.from('medical_records').select('patient_id').eq('file_path', filePath).maybeSingle();
+    if (!record) return { success: false, error: 'Document not found' };
+    const refused = await viewRefusal(user.id, role, record.patient_id);
+    if (refused) return { success: false, error: refused };
 
-        if (appt?.prescription_record_id && !docs.some(d => d.id === appt.prescription_record_id)) {
-            const { data: rxDoc } = await supabaseAdmin
-                .from('medical_records')
-                .select('id, title, description, record_type, file_path, file_size, file_type, created_at, document_date')
-                .eq('id', appt.prescription_record_id)
-                .eq('is_deleted', false)
-                .single();
-            if (rxDoc) {
-                docs = [rxDoc, ...docs];
-            }
-        }
-
-        // CLINICAL PRIVACY RESTRICTION: Doctors and admins can see all documents (including lab reports).
-        // Compounders must NOT be able to see laboratory test reports.
-        if (role === 'compounder') {
-            docs = docs.filter(d => d.record_type !== 'test_report');
-        }
-
-        return { success: true, documents: docs };
-    } catch (err: any) {
-        return { success: false, error: err.message || 'Failed to fetch documents', documents: [] };
-    }
+    const { data, error } = await supabaseAdmin.storage.from('medical_documents').createSignedUrl(filePath, 3600, options);
+    if (error || !data?.signedUrl) return { success: false, error: error?.message || 'Failed to generate access URL' };
+    return { success: true, url: data.signedUrl };
 }
 
 export async function getDocumentSignedUrl(filePath: string) {
-    const { role } = await requireRole(['compounder', 'doctor', 'admin']);
-    if (!filePath) return { success: false, error: 'File path required' };
-
-    // Compounders cannot view laboratory test reports (doctors and patients only)
-    if (role === 'compounder') {
-        const { data: rec } = await supabaseAdmin
-            .from('medical_records')
-            .select('record_type')
-            .eq('file_path', filePath)
-            .single();
-        if (rec?.record_type === 'test_report') {
-            return {
-                success: false,
-                error: 'Compounders are not permitted to view clinical laboratory reports. Only doctors and patients may view lab test reports.',
-            };
-        }
-    }
-
-    try {
-        const { data, error } = await supabaseAdmin.storage
-            .from('medical_documents')
-            .createSignedUrl(filePath, 3600);
-
-        if (error || !data?.signedUrl) {
-            return { success: false, error: error?.message || 'Failed to generate access URL' };
-        }
-
-        return { success: true, url: data.signedUrl };
-    } catch (err: any) {
-        return { success: false, error: err.message || 'Failed to generate access URL' };
-    }
+    return signedUrl(filePath);
 }
 
 export async function getDocumentDownloadUrl(filePath: string, fileName?: string) {
-    const { role } = await requireRole(['compounder', 'doctor', 'admin']);
-    if (!filePath) return { success: false, error: 'File path required' };
-
-    if (role === 'compounder') {
-        const { data: rec } = await supabaseAdmin
-            .from('medical_records')
-            .select('record_type')
-            .eq('file_path', filePath)
-            .single();
-        if (rec?.record_type === 'test_report') {
-            return {
-                success: false,
-                error: 'Compounders are not permitted to download clinical laboratory reports.',
-            };
-        }
-    }
-
-    try {
-        const cleanName = fileName ? fileName.replace(/[^a-zA-Z0-9._-]/g, '_') : undefined;
-        const { data, error } = await supabaseAdmin.storage
-            .from('medical_documents')
-            .createSignedUrl(filePath, 3600, cleanName ? { download: cleanName } : { download: true });
-
-        if (error || !data?.signedUrl) {
-            return { success: false, error: error?.message || 'Failed to generate download URL' };
-        }
-
-        return { success: true, url: data.signedUrl };
-    } catch (err: any) {
-        return { success: false, error: err.message || 'Failed to generate download URL' };
-    }
+    return signedUrl(filePath, { download: fileName ? fileName.replace(/[^a-zA-Z0-9._-]/g, '_') : true });
 }
 
 import { compounderEnterFollowUp } from '@/lib/lab/followUpActions';
@@ -327,6 +285,8 @@ export async function enterFollowUpWithReport(appointmentId: string) {
 
 export async function startChamberSession(scheduledStart?: string, delayReason?: string, delayMinutes?: number) {
     const { user } = await requireRole(['compounder']);
+    const badDelay = delayError(delayMinutes ?? 0);
+    if (badDelay) return { success: false, error: badDelay };
     const supabase = await createClient();
     const { data: compounder } = await supabase
         .from('compounders')
@@ -338,6 +298,7 @@ export async function startChamberSession(scheduledStart?: string, delayReason?:
         return { success: false, error: 'No doctor assigned to this compounder account.' };
     }
 
+    await closeEarlierDays(supabase, compounder.assigned_doctor_id);
     const { error } = await supabase.rpc('start_doctor_session', {
         p_doctor_id: compounder.assigned_doctor_id,
         p_scheduled_start: scheduledStart || null,
@@ -352,6 +313,8 @@ export async function startChamberSession(scheduledStart?: string, delayReason?:
 
 export async function recordChamberDelay(delayMinutes: number, reason: string) {
     const { user } = await requireRole(['compounder']);
+    const badDelay = delayError(delayMinutes);
+    if (badDelay) return { success: false, error: badDelay };
     const supabase = await createClient();
     const { data: compounder } = await supabase
         .from('compounders')
@@ -385,6 +348,7 @@ export async function pauseChamberSession(reason: string) {
 
     if (!compounder?.assigned_doctor_id) return { success: false, error: 'No doctor assigned.' };
 
+    await closeEarlierDays(supabase, compounder.assigned_doctor_id);
     const { error } = await supabase.rpc('pause_doctor_session', {
         p_doctor_id: compounder.assigned_doctor_id,
         p_reason: reason || 'Break'
@@ -406,6 +370,7 @@ export async function resumeChamberSession() {
 
     if (!compounder?.assigned_doctor_id) return { success: false, error: 'No doctor assigned.' };
 
+    await closeEarlierDays(supabase, compounder.assigned_doctor_id);
     const { error } = await supabase.rpc('resume_doctor_session', {
         p_doctor_id: compounder.assigned_doctor_id
     });
@@ -426,6 +391,7 @@ export async function endChamberSession() {
 
     if (!compounder?.assigned_doctor_id) return { success: false, error: 'No doctor assigned.' };
 
+    await closeEarlierDays(supabase, compounder.assigned_doctor_id);
     const { error } = await supabase.rpc('end_doctor_session', {
         p_doctor_id: compounder.assigned_doctor_id
     });
@@ -548,7 +514,8 @@ export async function registerNewPatient(
             mobile_no: normalizedMobile,
             gender,
             title,
-            uhid: newUhid
+            uhid: newUhid,
+            email // sign-in by UHID or mobile looks the account up by this
         })
         .select('id, uhid')
         .single();
@@ -563,27 +530,6 @@ export async function registerNewPatient(
         pin,
         email
     };
-}
-
-// ──── UPLOAD (existing Module 2) ────
-
-export async function uploadMedicalRecord(formData: FormData) {
-    const { user: { id: compounderId } } = await requireRole(['compounder']);
-    const supabase = await createClient();
-    const { data: compounder } = await supabase.from('compounders').select('assigned_doctor_id').eq('id', compounderId).single();
-    
-    const patient_id = formData.get('patient_id') as string;
-    const record_type = formData.get('record_type') as string;
-    const title = formData.get('title') as string;
-    const doctor_id = compounder?.assigned_doctor_id;
-    const file_path = `uploads/${Date.now()}_dummy.pdf`;
-
-    await supabase.from('medical_records').insert({
-        patient_id, doctor_id, uploaded_by: compounderId, record_type, title, file_path
-    });
-    await supabase.rpc('log_patient_access', { p_patient_id: patient_id, p_action: 'Uploaded medical record' });
-    revalidatePath('/compounder/upload');
-    return { success: true };
 }
 
 // ──── HELPERS ────

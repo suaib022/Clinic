@@ -1,6 +1,5 @@
 import React from 'react';
 import { createClient } from '@/lib/supabase/server';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
 import { todayDhaka } from '@/lib/format';
 import BookingsClient from './BookingsClient';
@@ -28,7 +27,6 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         return (
             <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
                 <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                    <DashboardSidebar role="compounder" />
                     <div className="flex-grow-1 p-4 p-md-5">
                         <div className="text-center py-5">
                             <i className="bi bi-info-circle display-1 text-muted"></i>
@@ -41,14 +39,13 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         );
     }
 
-    // Explicit field list for compounder (C13) - including consultation timestamps for queue DSS and uploaded documents
+    // Explicit field list for compounder (C13) - including consultation timestamps. No document data: compounders only upload.
     const selectFields = `
         id, serial_no, appointment_date, start_time, end_time, status, visit_type,
         visit_source, is_priority, priority_reason, checked_in_at, scheduled_start,
         consult_started_at, consult_ended_at, prescription_record_id,
         created_by_user_id, status_changed_by, created_at,
         patient:patients!inner(full_name, uhid, mobile:mobile_no, gender),
-        medical_records:medical_records!medical_records_appointment_id_fkey(id, title, description, file_path, file_size, file_type, created_at, record_type),
         lab_orders:lab_orders(id, status, test:lab_test_types(name))
     `;
 
@@ -134,7 +131,6 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="compounder" />
                 <div className="flex-grow-1 p-4 p-md-5">
                     <BookingsClient
                         todayAppts={(todayAppts as any) || []}

@@ -1,12 +1,13 @@
+import { todayDhaka } from '@/lib/format';
 import React from 'react';
 import { redirect, notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/auth/requireRole';
 import { AdminPage, StatCard, StatusBadge, DataTableCard, EmptyState } from '@/components/admin/ui';
-import { updateDoctorFee, addDoctorSchedule, deleteDoctorSchedule } from '../actions';
+import { updateDoctorFee, deleteDoctorSchedule } from '../actions';
+import ScheduleForm from './schedule-form';
+import { DAYS } from '@/lib/timeRules';
 import SubmitButton from '@/components/admin/SubmitButton';
-
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export default async function AdminDoctorDetail(props: { params: Promise<{ id: string }> }) {
   const { role } = await requireRole(['admin', 'doctor', 'compounder']);
@@ -22,7 +23,7 @@ export default async function AdminDoctorDetail(props: { params: Promise<{ id: s
   if (!doc) notFound();
   const info: any = Array.isArray((doc as any).doctors) ? (doc as any).doctors[0] : (doc as any).doctors;
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayDhaka();
   const [{ data: schedules }, { data: leaves }, { data: appts }, { count: upcoming }] = await Promise.all([
     supabase.from('doctor_schedules').select('id, day_of_week, start_time, end_time, slot_duration_minutes, is_active').eq('doctor_id', id).order('day_of_week'),
     supabase.from('doctor_leave_requests').select('id, type, start_date, end_date, status, reason').eq('doctor_id', id).order('start_date', { ascending: false }).limit(20),
@@ -77,20 +78,7 @@ export default async function AdminDoctorDetail(props: { params: Promise<{ id: s
                 ))}
               </ul>
             ) : <EmptyState icon="bi-clock" title="No schedule set" />}
-            <form action={addDoctorSchedule} className="admin-form mt-3">
-              <input type="hidden" name="doctor_id" value={id} />
-              <label htmlFor="day_of_week">Add a day</label>
-              <select id="day_of_week" name="day_of_week" required defaultValue="" className="admin-select w-100 mb-2">
-                <option value="" disabled>Day</option>
-                {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-              </select>
-              <div className="d-flex gap-2 mb-2">
-                <input name="start_time" type="time" required aria-label="Start time" className="admin-select w-100" />
-                <input name="end_time" type="time" required aria-label="End time" className="admin-select w-100" />
-              </div>
-              <input name="slot_duration_minutes" type="number" min={5} max={60} step={1} defaultValue={10} required aria-label="Slot minutes" className="admin-select w-100 mb-2" />
-              <SubmitButton className="btn admin-btn-primary w-100" pendingLabel="Adding…">Add to schedule</SubmitButton>
-            </form>
+            <ScheduleForm doctorId={id} takenDays={(schedules ?? []).map((s) => s.day_of_week)} />
           </section>
         </div>
 

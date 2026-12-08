@@ -71,6 +71,9 @@ export interface LabVisionAnalysisResult {
 
 /** Fetches full clinical and appointment context for a lab order */
 export async function getLabOrderFullContext(orderId: string): Promise<LabOrderContext | null> {
+  // Exported from a 'use server' file, so anyone can call it: check who is asking.
+  const viewer = await getApiUser();
+  if (!viewer || !['technician', 'admin'].includes(viewer.role)) return null;
   const db = supabaseAdmin;
 
   const { data: order, error } = await db
@@ -330,6 +333,8 @@ export async function publishLabReport(
     const db = supabaseAdmin;
     const ctx = await getLabOrderFullContext(input.orderId);
     if (!ctx) return { ok: false, message: 'Lab order could not be found.' };
+    const { data: open } = await db.rpc('lab_upload_open', { p_patient: ctx.patient_id });
+    if (!open) return { ok: false, message: 'Your upload access for this patient has ended.' };
 
     const buffer = Buffer.from(input.fileBase64, 'base64');
     const safeExt = input.fileName.split('.').pop() || 'png';

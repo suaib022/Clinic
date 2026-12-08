@@ -1,6 +1,6 @@
 'use server';
 import { z } from 'zod';
-import { getApiUser, getQueueSnapshot, syncEstimates, QueueAccessError, type StaffSnapshot } from './server';
+import { getApiUser, getQueueSnapshot, syncEstimates, listManagedDoctors, closeEarlierDays, QueueAccessError, type StaffSnapshot } from './server';
 
 /**
  * All queue changes from the staff screens go through here → the dss_* database functions
@@ -85,6 +85,9 @@ export async function queueAction(input: QueueActionInput): Promise<QueueActionR
   if (u.role === 'patient') return { ok: false, code: 'forbidden', message: 'Not allowed.' };
 
   const a = parsed.data;
+  if ('doctorId' in a && (await listManagedDoctors(u.supabase, u.userId, u.role)).some((d) => d.id === a.doctorId)) {
+    await closeEarlierDays(u.supabase, a.doctorId);
+  }
   const [fn, args] = rpcFor(a);
   const { data, error } = await u.supabase.rpc(fn, args);
   const res = (data ?? {}) as { ok?: boolean; code?: string; message?: string; duplicate?: boolean };

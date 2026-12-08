@@ -1,5 +1,6 @@
 'use client';
 
+import { formatTime } from '@/lib/format';
 import React, { useState, useMemo } from 'react';
 import { format, parseISO } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
@@ -10,15 +11,12 @@ import {
     User, 
     Search, 
     X, 
-    FileText, 
-    Download, 
-    Printer, 
     Eye,
     Phone,
     Star,
     Filter
 } from 'lucide-react';
-
+import { ClearFilters } from '@/components/AutoFilterForm';
 export interface DoctorAppointmentItem {
     id: string;
     serial_no: number | null;
@@ -184,10 +182,10 @@ export default function DoctorAllAppointmentsClient({
             `}</style>
 
             {/* Filter Control Bar */}
-            <div className="bg-white p-3 p-md-4 mb-4 shadow-sm border rounded-0">
+            <div className="filter-bar bg-white p-3 p-md-4 mb-4 shadow-sm border rounded-0">
                 <div className="row g-3 align-items-center">
                     {/* Time Tab Buttons */}
-                    <div className="col-lg-6 col-md-12">
+                    <div className="col-12">
                         <div className="d-flex flex-wrap gap-2">
                             <button
                                 type="button"
@@ -246,8 +244,8 @@ export default function DoctorAllAppointmentsClient({
                     </div>
 
                     {/* Status Dropdown & Search Input */}
-                    <div className="col-lg-6 col-md-12">
-                        <div className="row g-2 justify-content-lg-end">
+                    <div className="col">
+                        <div className="row g-2 ">
                             {/* Status Filter */}
                             <div className="col-sm-5">
                                 <div className="input-group input-group-sm">
@@ -283,19 +281,11 @@ export default function DoctorAllAppointmentsClient({
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                     />
-                                    {searchQuery && (
-                                        <button 
-                                            className="btn btn-outline-secondary border-secondary-subtle" 
-                                            type="button" 
-                                            onClick={() => setSearchQuery('')}
-                                        >
-                                            <X size={12} />
-                                        </button>
-                                    )}
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <div className="col-auto"><ClearFilters active={!!(searchQuery || statusFilter !== 'all')} onClick={() => { setSearchQuery(''); setStatusFilter('all'); }} /></div>
                 </div>
             </div>
 
@@ -317,7 +307,6 @@ export default function DoctorAllAppointmentsClient({
                                         <th className="py-3" style={{ color: '#1B2978' }}>Date & Slot</th>
                                         <th className="py-3" style={{ color: '#1B2978' }}>Visit Type</th>
                                         <th className="py-3 text-center" style={{ color: '#1B2978' }}>Rating & Feedback</th>
-                                        <th className="py-3 text-center" style={{ color: '#1B2978' }}>Download Slips</th>
                                         <th className="px-4 py-3 text-end" style={{ color: '#1B2978' }}>Status & Action</th>
                                     </tr>
                                 </thead>
@@ -364,7 +353,7 @@ export default function DoctorAllAppointmentsClient({
                                                     </div>
                                                     <div className="text-muted small">
                                                         <Clock size={12} className="inline me-1 text-muted" />
-                                                        {apt.start_time || 'N/A'}
+                                                        {apt.start_time ? formatTime(apt.start_time) : 'N/A'}
                                                     </div>
                                                 </td>
 
@@ -396,34 +385,6 @@ export default function DoctorAllAppointmentsClient({
                                                     )}
                                                 </td>
 
-                                                {/* Download Slips */}
-                                                <td className="py-3 text-center" onClick={(e) => e.stopPropagation()}>
-                                                    <div className="d-flex flex-column gap-1.5 align-items-center justify-content-center">
-                                                        <a
-                                                            href={`/appointment/slips/booking?appointment_id=${apt.id}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="btn btn-sm btn-outline-dark py-1 px-2.5 d-inline-flex align-items-center gap-1 shadow-xs"
-                                                            style={{ fontSize: '11px' }}
-                                                            title="Download booking slip"
-                                                        >
-                                                            <Download size={12} className="text-primary" />
-                                                            <span>Booking Slip</span>
-                                                        </a>
-
-                                                        <a
-                                                            href={`/appointment/slips/prescription?appointment_id=${apt.id}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="btn btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1 text-white shadow-xs"
-                                                            style={{ backgroundColor: '#1B2978', fontSize: '11px', borderColor: '#1B2978' }}
-                                                            title="Download prescription ticket"
-                                                        >
-                                                            <FileText size={12} />
-                                                            <span>Prescription</span>
-                                                        </a>
-                                                    </div>
-                                                </td>
 
                                                 {/* Status & Action */}
                                                 <td className="px-4 py-3 text-end" onClick={(e) => e.stopPropagation()}>
@@ -490,7 +451,7 @@ export default function DoctorAllAppointmentsClient({
                                                 Appointment Details
                                             </h5>
                                             <small className="text-white-50">
-                                                {detailModalAppt.appointment_date} · {detailModalAppt.start_time}
+                                                {detailModalAppt.appointment_date} · {detailModalAppt.start_time ? formatTime(detailModalAppt.start_time) : '—'}
                                             </small>
                                         </div>
                                     </div>
@@ -592,39 +553,7 @@ export default function DoctorAllAppointmentsClient({
                                 </div>
 
                                 {/* Modal Footer */}
-                                <div className="modal-footer bg-white p-3 d-flex justify-content-between flex-wrap gap-2">
-                                    <div className="d-flex gap-2 flex-wrap">
-                                        <a
-                                            href={`/appointment/slips/booking?appointment_id=${detailModalAppt.id}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="btn btn-outline-dark d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold rounded-2"
-                                        >
-                                            <Download size={15} className="text-primary" />
-                                            <span>Booking Slip</span>
-                                        </a>
-
-                                        <a
-                                            href={`/appointment/slips/prescription?appointment_id=${detailModalAppt.id}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="btn text-white d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold rounded-2"
-                                            style={{ backgroundColor: '#1B2978' }}
-                                        >
-                                            <FileText size={15} />
-                                            <span>Prescription Ticket</span>
-                                        </a>
-
-                                        <a
-                                            href={`/appointment/slips/prescription?appointment_id=${detailModalAppt.id}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="btn btn-outline-secondary d-inline-flex align-items-center gap-1.5 px-3 py-2 rounded-2"
-                                        >
-                                            <Printer size={15} />
-                                            <span>Print View</span>
-                                        </a>
-                                    </div>
+                                <div className="modal-footer bg-white p-3 d-flex justify-content-end">
 
                                     <button 
                                         type="button" 

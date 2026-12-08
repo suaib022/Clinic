@@ -47,7 +47,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Exclude login routes
-  const isAuthRoute = pathname === '/login' || pathname === '/signup' || pathname === '/admin/login' || pathname === '/doctor/login' || pathname === '/patient/login';
+  const isAuthRoute = pathname === '/login' || pathname === '/signup';
 
   if (user && isAuthRoute) {
     const url = request.nextUrl.clone()
@@ -57,10 +57,10 @@ export async function proxy(request: NextRequest) {
 
   // Protection maps
   const protectedRoutes = [
-    { prefix: '/admin', roles: ['admin'], loginUrl: '/admin/login' },
-    { prefix: '/doctor', roles: ['doctor'], loginUrl: '/doctor/login' },
+    { prefix: '/admin', roles: ['admin'], loginUrl: '/login' },
+    { prefix: '/doctor', roles: ['doctor'], loginUrl: '/login' },
     { prefix: '/compounder', roles: ['compounder'], loginUrl: '/login' },
-    { prefix: '/patient', roles: ['patient'], loginUrl: '/patient/login' },
+    { prefix: '/patient', roles: ['patient'], loginUrl: '/login' },
     { prefix: '/lab', roles: ['technician'], loginUrl: '/login' },
   ];
 
