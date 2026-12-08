@@ -152,3 +152,11 @@
   border-color: #b02a37 !important;
   color: #fff !important;
 }
+
+/* Filter and search boxes sit side by side, so selects and inputs share one height. */
+.input-group.input-group-sm > .input-group-text,
+.input-group.input-group-sm > .form-control,
+.input-group.input-group-sm > .form-select {
+  height: 42px;
+  padding-block: 0;
+}

@@ -1,4 +1,6 @@
 'use server';
+import { dobError } from '@/lib/timeRules';
+import { todayDhaka } from '@/lib/format';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
@@ -27,7 +29,8 @@ function readPatient(formData: FormData) {
 function check(p: ReturnType<typeof readPatient>): string | null {
   if (p.full_name.length < 2 || p.full_name.length > 100) return 'Full name must be 2–100 characters';
   if (!GENDERS.includes(p.gender)) return 'Choose a gender';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.dob) || p.dob >= new Date().toISOString().slice(0, 10)) return 'Date of birth must be a past date';
+  const badDob = dobError(p.dob, todayDhaka());
+  if (badDob) return badDob;
   if (!MOBILE.test(p.mobile_no)) return 'Mobile number must look like +8801712345678';
   return null;
 }

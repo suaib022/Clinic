@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import AutoRefresh from '@/components/queue/AutoRefresh';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
@@ -13,7 +12,7 @@ import LogView from './LogView';
 import { addDays, checkRange } from '@/lib/flowlab/dateRange';
 import { loadFlowEvents } from '@/lib/flowlab/logSource';
 import { buildProcessMap, type ProcessMap } from '@/lib/flowlab/processMap';
-
+import AutoFilterForm from '@/components/AutoFilterForm';
 export const metadata = { title: 'Flow Lab' };
 
 const TABS = [
@@ -69,7 +68,6 @@ export default async function FlowLabPage({ searchParams }: { searchParams: Prom
     <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
       {tab === 'live' && <AutoRefresh seconds={15} />}
       <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-        <DashboardSidebar role="admin" />
         <div className="flex-grow-1 p-3 p-md-5" style={{ minWidth: 0 }}>
           <div className="container-fluid" style={{ maxWidth: 1200 }}>
             <h2 className="mb-2" style={{ color: '#1B2978' }}><i className="bi bi-diagram-3 me-2" aria-hidden="true"></i>Flow Lab</h2>
@@ -88,12 +86,11 @@ export default async function FlowLabPage({ searchParams }: { searchParams: Prom
             {tab === 'sim' && <Simulator />}
             {tab === 'log' && (
               <>
-                <form method="get" className="d-flex align-items-end gap-2 mb-3 flex-wrap">
+                <AutoFilterForm className="filter-bar filter-plain d-flex align-items-end gap-2 mb-3 flex-wrap">
                   <input type="hidden" name="tab" value="log" />
                   <div><label className="form-label small mb-1" htmlFor="from">From</label><input id="from" name="from" type="date" className="form-control" defaultValue={from} required /></div>
                   <div><label className="form-label small mb-1" htmlFor="to">To</label><input id="to" name="to" type="date" className="form-control" defaultValue={to} required /></div>
-                  <button type="submit" className="btn btn-outline-primary">Show</button>
-                </form>
+                </AutoFilterForm>
                 {rangeError && <div className="alert alert-warning">{rangeError}</div>}
                 {error && <div className="alert alert-warning">{error}</div>}
                 {map && <LogView map={map} from={from} to={to} rows={logRows} />}
@@ -101,7 +98,7 @@ export default async function FlowLabPage({ searchParams }: { searchParams: Prom
             )}
             {tab === 'live' && (
               <>
-                <form method="get" className="d-flex align-items-end gap-2 mb-3 flex-wrap">
+                <AutoFilterForm className="filter-bar filter-plain d-flex align-items-end gap-2 mb-3 flex-wrap">
                   <input type="hidden" name="tab" value="live" />
                   <div>
                     <label className="form-label small mb-1" htmlFor="doctor">Doctor</label>
@@ -109,8 +106,7 @@ export default async function FlowLabPage({ searchParams }: { searchParams: Prom
                       {doctors.map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}
                     </select>
                   </div>
-                  <button type="submit" className="btn btn-outline-primary">Show</button>
-                </form>
+                </AutoFilterForm>
                 {error && <div className="alert alert-warning">{error}</div>}
                 {!doctorId && <div className="alert alert-info">No doctors found.</div>}
                 {comparison && <LiveCompare c={comparison} doctorName={doctorName} />}

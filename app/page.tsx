@@ -7,7 +7,7 @@ import { FEATURES, SCOPE, SCREENINGS, SERVICES, STATS, TESTIMONIALS } from "@/li
 
 export default async function IndexPage() {
   const supabase = await createClient();
-  const { data: doctors } = await supabase.from('legacy_doctors').select('*').limit(6);
+  const { data: doctors } = await supabase.from('legacy_doctors').select('*').limit(8);
   // Real, aggregate-only ratings from the public RPC. Doctors with no reviews show no rating block.
   const { data: ratingRows } = await supabase.rpc('public_doctor_ratings');
   const ratingByDoctor = new Map((ratingRows ?? []).map((r: any) => [r.doctor_user_id, r]));
@@ -20,24 +20,17 @@ export default async function IndexPage() {
       <main className="main">
         {/* Hero */}
         <section className="md-hero">
-          <img className="md-hero-photo" src="/assets/img/health/hero-doctor.jpg" alt="" />
+          <img className="md-hero-photo" src="/assets/img/health/hero-lounge.jpg" alt="" />
           <div className="md-wrap md-hero-grid">
             <div className="md-hero-copy">
               <Eyebrow>Trusted hospital care</Eyebrow>
               <h1>Complete care for you and your family.</h1>
-              <p>Specialist doctors, modern diagnostics, and 24/7 emergency care, all under one roof.</p>
-              <DotLink href="/appointment">Book appointment</DotLink>
+              <p>Specialist doctors, laboratory and imaging, and 24/7 emergency care in Dhaka, with online appointment booking.</p>
+              <DotLink href="/appointment" light>Book appointment</DotLink>
             </div>
             <aside className="md-hero-card">
-              <div className="md-hero-card-top">
-                <span className="md-stars" aria-hidden="true">{'★★★★★'}</span>
-                <b>4.9</b>
-              </div>
-              <p>Clear answers, no waiting, and a team that truly listened to me.</p>
-              <div className="md-hero-card-who">
-                <img src="/assets/img/person/person-f-11.webp" alt="" />
-                <div><strong>Jessica Miller</strong><span>Patient</span></div>
-              </div>
+              <div className="md-hero-card-top" style={{ justifyContent: 'flex-start', gap: 10 }}><i className="bi bi-calendar-check" aria-hidden="true" /><b>Book online</b></div>
+              <p>Choose your doctor and time, get your serial number, and follow the queue on the day.</p>
             </aside>
           </div>
         </section>
@@ -45,13 +38,13 @@ export default async function IndexPage() {
         {/* About / philosophy */}
         <section className="md-sec">
           <div className="md-wrap">
-            <SectionHead eyebrow="Our philosophy" title={<>Trusted care for every<br />stage of life.</>} text="At the heart of our hospital is a commitment to precision and comfort. We treat the whole person, with a focus on long term health." />
+            <SectionHead eyebrow="Our philosophy" title={<>Trusted care for every<br />stage of life.</>} text="We treat the whole person, explain things clearly, and keep your history together for the long term." />
             <div className="md-about">
               <figure className="md-about-big">
                 <img src="/assets/img/health/laboratory-3.webp" alt="Diagnostic suite" loading="lazy" />
                 <figcaption>
-                  <h4>Precise imaging, clear answers</h4>
-                  <p>Our diagnostic suites pair high resolution MRI and CT with specialists who review every scan in person, so you leave with answers you can act on.</p>
+                  <h4>Tests and answers together</h4>
+                  <p>Laboratory and imaging reports are attached to your visit, so your doctor reads them alongside your history.</p>
                 </figcaption>
               </figure>
               <figure className="md-about-side">
@@ -65,8 +58,8 @@ export default async function IndexPage() {
         <section className="md-sec md-numbers">
           <div className="md-wrap md-numbers-grid">
             <div>
-              <Eyebrow>Our impact in numbers</Eyebrow>
-              <h2>Care you<br />can measure.</h2>
+              <Eyebrow>At a glance</Eyebrow>
+              <h2>Our hospital<br />in brief.</h2>
             </div>
             <div className="md-stats">
               {STATS.map((s) => (
@@ -81,14 +74,14 @@ export default async function IndexPage() {
           <div className="md-banner-shade" />
           <div className="md-wrap md-banner-in">
             <Eyebrow>Clinical and compassionate care</Eyebrow>
-            <p>Every treatment we provide balances clinical precision with genuine compassion. By finding the root cause early, we protect your long term health and peace of mind.</p>
+            <p>Good care is careful and kind. Finding the cause early protects your health and your peace of mind.</p>
           </div>
         </section>
 
         {/* Features */}
         <section className="md-sec">
           <div className="md-wrap">
-            <p className="md-lead">From your first consultation to follow up care at home, we keep every visit smooth, transparent, and free of stress.</p>
+            <p className="md-lead">From booking to follow up, we try to keep every visit simple and clear.</p>
             <div className="md-features">
               {FEATURES.map((f) => (
                 <div key={f.title} className="md-feature">
@@ -134,7 +127,7 @@ export default async function IndexPage() {
         {/* Services */}
         <section className="md-sec md-sec-dark">
           <div className="md-wrap">
-            <SectionHead light eyebrow="Services" title={<>Exceptional care<br />for every need</>} text="A full range of specialist departments where medical expertise and modern technology come together for your health." />
+            <SectionHead light eyebrow="Services" title={<>Exceptional care<br />for every need</>} text="Specialist departments for adults and children, with laboratory, imaging and emergency support." />
             <ServiceGrid />
           </div>
         </section>
@@ -142,7 +135,7 @@ export default async function IndexPage() {
         {/* Screening */}
         <section className="md-sec">
           <div className="md-wrap">
-            <SectionHead eyebrow="What we screen" title={<>Precise screening<br />for early answers</>} text="Four core screening programs, each run on site and reviewed by a specialist, so you get clear answers fast." />
+            <SectionHead eyebrow="What we screen" title={<>Early checks<br />matter</>} text="Common reasons to visit before you feel unwell." />
             <div className="md-screens">
               {SCREENINGS.map((s) => (
                 <div key={s.n} className="md-screen">
@@ -159,7 +152,7 @@ export default async function IndexPage() {
         {/* Doctors (real data) */}
         <section className="md-sec md-sec-mist">
           <div className="md-wrap">
-            <SectionHead eyebrow="Our doctors" title="Expert hands. Caring minds." text="Senior specialists who combine advanced training with genuine attention to every patient, from the first visit to full recovery." />
+            <SectionHead eyebrow="Our doctors" title="Expert hands. Caring minds." text="Specialists across our departments. Open a profile to see degrees and book a visit." />
             <div className="md-docs">
               {(doctors ?? []).map((doc: any) => {
                 const rr: any = ratingByDoctor.get(doc.user_id);
@@ -167,7 +160,7 @@ export default async function IndexPage() {
                 return (
                   <article key={doc.id} className="md-doc">
                     <a href={`/doctors/${doc.id}`} className="md-doc-img">
-                      <img src={doc.image_url || '/assets/img/person/person-m-3.webp'} alt={doc.name} loading="lazy" />
+                      <img src={doc.image_url || '/assets/img/doctors/male-1.svg'} alt={doc.name} loading="lazy" />
                     </a>
                     <div className="md-doc-body">
                       {doc.designation && <span className="md-tag">{doc.designation}</span>}
@@ -189,7 +182,7 @@ export default async function IndexPage() {
         {/* Testimonials */}
         <section className="md-sec md-sec-ink">
           <div className="md-wrap">
-            <SectionHead light eyebrow="Testimonials" title={<>Trusted care.<br />Shared experiences.</>} text="Real stories from patients and families treated at our hospital." />
+            <SectionHead light eyebrow="Patient experience" title={<>What a visit<br />can feel like.</>} text="Illustrative examples of the experience we aim for." />
           </div>
           <div className="md-quotes">
             <div className="md-quotes-track">
@@ -197,7 +190,7 @@ export default async function IndexPage() {
                 <figure key={i} className="md-quote">
                   <i className="bi bi-quote" />
                   <blockquote>{t.quote}</blockquote>
-                  <figcaption><img src={t.img} alt="" /><div><strong>{t.name}</strong><span>{t.role}</span></div></figcaption>
+                  <figcaption><div><strong>{t.name}</strong><span>{t.role}</span></div></figcaption>
                 </figure>
               ))}
             </div>

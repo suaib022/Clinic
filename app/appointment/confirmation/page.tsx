@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { loadSlip } from '@/lib/slipData';
+import SlipUnavailable from '@/components/slips/SlipUnavailable';
 import SlipsActionCenter from '@/components/slips/SlipsActionCenter';
 import { CheckCircle2, Calendar, Clock, User, Stethoscope, CreditCard, ArrowRight, Home } from 'lucide-react';
 import { formatDate, formatTime } from '@/lib/format';
@@ -16,76 +17,12 @@ export default async function ConfirmationPage({
     searchParams: Promise<{ appointment_id?: string; tran_id?: string }>;
 }) {
     const params = await searchParams;
-    let appointmentId = params.appointment_id;
     const tranId = params.tran_id;
-
-    if (!appointmentId && tranId) {
-        const { data: p } = await supabaseAdmin
-            .from('payments')
-            .select('appointment_id')
-            .eq('tran_id', tranId)
-            .single();
-        if (p?.appointment_id) {
-            appointmentId = p.appointment_id;
-        }
-    }
-
-    let appointment: any = null;
-    let patient: any = null;
-    let doctor: any = null;
-    let specialityName: string = '';
-    let payment: any = null;
-
-    if (appointmentId) {
-        const { data: appt } = await supabaseAdmin
-            .from('appointments')
-            .select('*')
-            .eq('id', appointmentId)
-            .single();
-
-        appointment = appt;
-
-        if (appt) {
-            // Fetch patient
-            if (appt.patient_id) {
-                const { data: pt } = await supabaseAdmin
-                    .from('patients')
-                    .select('*')
-                    .eq('id', appt.patient_id)
-                    .single();
-                patient = pt;
-            }
-
-            // Fetch doctor
-            if (appt.doctor_id) {
-                const { data: doc } = await supabaseAdmin
-                    .from('users')
-                    .select('id, full_name, avatar_url')
-                    .eq('id', appt.doctor_id)
-                    .single();
-                doctor = doc;
-
-                // Speciality
-                const { data: specs } = await supabaseAdmin
-                    .from('doctor_specialities')
-                    .select('specialities(name)')
-                    .eq('doctor_id', appt.doctor_id);
-                if (specs && specs.length > 0) {
-                    specialityName = specs.map((s: any) => s.specialities?.name).filter(Boolean).join(', ');
-                }
-            }
-
-            // Fetch payment
-            const { data: pay } = await supabaseAdmin
-                .from('payments')
-                .select('*')
-                .eq('appointment_id', appt.id)
-                .order('created_at', { ascending: false })
-                .limit(1)
-                .single();
-            payment = pay;
-        }
-    }
+    const data = await loadSlip(params.appointment_id, tranId);
+    if (!data) return <SlipUnavailable title="Sign in to see your booking" />;
+    const { viewer, appointment, patient, doctor, specialityName, payment } = data;
+    const paid = appointment.payment_status === 'paid';
+    const amount = appointment.paid_amount || payment?.amount;
 
     return (
         <main className="min-vh-100 py-5" style={{ backgroundColor: '#f4f7f9' }}>
@@ -104,9 +41,9 @@ export default async function ConfirmationPage({
                         <div className="d-inline-flex p-3 rounded-circle bg-white text-success mb-3 shadow-sm">
                             <CheckCircle2 size={48} color="#1B2978" />
                         </div>
-                        <h2 className="fw-bold mb-2">Appointment Confirmed & Paid</h2>
+                        <h2 className="fw-bold mb-2">{paid ? 'Appointment Confirmed & Paid' : 'Appointment Booked'}</h2>
                         <p className="lead mb-0 text-white-50 fs-6">
-                            Your payment has been received and consultation slot is successfully booked.
+                            {paid ? 'Your payment has been received and consultation slot is successfully booked.' : 'Your consultation slot is booked. Payment is still due.'}
                         </p>
                     </div>
 
@@ -180,17 +117,17 @@ export default async function ConfirmationPage({
                                     <div className="d-flex justify-content-between align-items-center mb-1">
                                         <span className="text-muted small">Amount Paid:</span>
                                         <span className="fw-bold text-success fs-6">
-                                            BDT {appointment?.paid_amount || payment?.amount || '1,200.00'}
+                                            {paid && amount ? `BDT ${amount}` : '-'}
                                         </span>
                                     </div>
                                     <div className="d-flex justify-content-between align-items-center mb-1 text-muted small">
                                         <span>Payment Status:</span>
-                                        <span className="badge bg-success py-1 px-2">PAID</span>
+                                        <span className={`badge py-1 px-2 ${paid ? 'bg-success' : 'bg-warning text-dark'}`}>{paid ? 'PAID' : 'UNPAID'}</span>
                                     </div>
                                     <div className="d-flex justify-content-between align-items-center text-muted small">
                                         <span>Method:</span>
                                         <span className="fw-semibold text-dark">
-                                            {payment?.card_brand || payment?.card_type || 'Online Gateway (SSLCommerz)'}
+                                            {payment?.card_brand || payment?.card_type || '-'}
                                         </span>
                                     </div>
                                     {payment?.tran_id && (
@@ -203,7 +140,7 @@ export default async function ConfirmationPage({
                             </div>
                         </div>
 
-                        {/* Slip Actions & Downloads: Booking Slip, Payment Slip & Prescription PDF */}
+                        {/* Slip Actions: Booking Slip & Payment Slip */}
                         <div className="no-print pt-3 border-top d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
                             <SlipsActionCenter
                                 appointment={appointment}
@@ -214,9 +151,9 @@ export default async function ConfirmationPage({
                                 tranId={tranId}
                             />
                             <div className="d-flex gap-2 justify-content-center justify-content-sm-start">
-                                <Link href="/patient/appointments" className="btn btn-outline-primary d-inline-flex align-items-center gap-1">
+                                <Link href={viewer === 'admin' ? '/admin/billing' : '/patient/appointments'} className="btn btn-outline-primary d-inline-flex align-items-center gap-1">
                                     <ArrowRight size={16} />
-                                    <span>My Appointments</span>
+                                    <span>{viewer === 'admin' ? 'Billing' : 'My Appointments'}</span>
                                 </Link>
                                 <Link href="/" className="btn btn-success d-inline-flex align-items-center gap-1 text-white" style={{ backgroundColor: '#1B2978', borderColor: '#1B2978' }}>
                                     <Home size={16} />

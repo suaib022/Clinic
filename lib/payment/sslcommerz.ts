@@ -275,11 +275,3 @@ export async function handlePaymentCancel(payload: Record<string, any>) {
         tran_id: tran_id
     };
 }
-
-export const sslcommerz = {
-    initiatePayment,
-    validatePayment,
-    handlePaymentSuccess,
-    handlePaymentFailure,
-    handlePaymentCancel
-};

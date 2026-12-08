@@ -1,8 +1,9 @@
 import React from 'react';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { loadSlip } from '@/lib/slipData';
+import SlipUnavailable from '@/components/slips/SlipUnavailable';
 import SSLCommerzPaymentSlip from '@/components/slips/SSLCommerzPaymentSlip';
 import Link from 'next/link';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import PrintButton from '@/components/PrintButton';
 
 export const metadata = {
@@ -16,70 +17,9 @@ export default async function PaymentSlipPage({
     searchParams: Promise<{ appointment_id?: string; tran_id?: string }>;
 }) {
     const params = await searchParams;
-    let appointmentId = params.appointment_id;
-    const tranId = params.tran_id;
-
-    if (!appointmentId && tranId) {
-        const { data: p } = await supabaseAdmin
-            .from('payments')
-            .select('appointment_id')
-            .eq('tran_id', tranId)
-            .single();
-        if (p?.appointment_id) {
-            appointmentId = p.appointment_id;
-        }
-    }
-
-    if (!appointmentId) {
-        return (
-            <div className="container py-5 text-center">
-                <h3>Appointment or Transaction reference required.</h3>
-                <Link href="/" className="btn btn-primary mt-3">Back to Home</Link>
-            </div>
-        );
-    }
-
-    const { data: appointment } = await supabaseAdmin
-        .from('appointments')
-        .select('*')
-        .eq('id', appointmentId)
-        .single();
-
-    if (!appointment) {
-        return (
-            <div className="container py-5 text-center">
-                <h3>Appointment not found.</h3>
-                <Link href="/" className="btn btn-primary mt-3">Back to Home</Link>
-            </div>
-        );
-    }
-
-    const { data: patient } = await supabaseAdmin
-        .from('patients')
-        .select('*')
-        .eq('id', appointment.patient_id)
-        .single();
-
-    const { data: doctor } = await supabaseAdmin
-        .from('users')
-        .select('id, full_name, avatar_url')
-        .eq('id', appointment.doctor_id)
-        .single();
-
-    const { data: specs } = await supabaseAdmin
-        .from('doctor_specialities')
-        .select('specialities(name)')
-        .eq('doctor_id', appointment.doctor_id);
-
-    const specialityName = specs?.map((s: any) => s.specialities?.name).filter(Boolean).join(', ') || 'Medicine Specialist';
-
-    const { data: payment } = await supabaseAdmin
-        .from('payments')
-        .select('*')
-        .eq('appointment_id', appointment.id)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
+    const data = await loadSlip(params.appointment_id, params.tran_id);
+    if (!data || data.payment?.status !== 'completed') return <SlipUnavailable />;
+    const { back, appointment, patient, doctor, specialityName, payment } = data;
 
     return (
         <div style={{ backgroundColor: '#f1f5f9', minHeight: '100vh', padding: '24px 12px' }}>
@@ -94,9 +34,9 @@ export default async function PaymentSlipPage({
 
             {/* Action Bar */}
             <div className="no-print mx-auto mb-4 d-flex justify-content-between align-items-center" style={{ maxWidth: '680px' }}>
-                <Link href={`/appointment/confirmation?appointment_id=${appointment.id}`} className="btn btn-outline-secondary d-inline-flex align-items-center gap-1.5">
+                <Link href={back.href} className="btn btn-outline-secondary d-inline-flex align-items-center gap-1.5">
                     <ArrowLeft size={16} />
-                    <span>Back to Confirmation</span>
+                    <span>{back.label}</span>
                 </Link>
 
                 <div className="d-flex gap-2">
@@ -111,7 +51,7 @@ export default async function PaymentSlipPage({
                 doctor={doctor}
                 specialityName={specialityName}
                 payment={payment}
-                tranId={tranId}
+                tranId={payment?.tran_id}
             />
         </div>
     );

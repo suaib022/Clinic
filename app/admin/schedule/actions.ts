@@ -2,7 +2,9 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { requireRole } from '@/lib/auth/requireRole';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
+import { todayDhaka } from '@/lib/format';
 
 export async function approveLeaveRequest(requestId: string) {
     try {
@@ -20,6 +22,31 @@ export async function approveLeaveRequest(requestId: string) {
             return { success: false, error: fetchErr?.message || 'Request not found' };
         }
 
+        if (request.end_date < todayDhaka()) {
+            return { success: false, error: 'These dates have already passed. Reject the request instead.' };
+        }
+
+        // A partial-day break must not cancel the whole day: slot generation already blocks those hours,
+        // and bookings already inside them are left for staff to move.
+        if (request.type === 'partial_day') {
+            const { data, error } = await supabaseAdmin.from('doctor_leave_requests')
+                .update({ status: 'approved', reviewed_by: user.id, reviewed_at: new Date().toISOString() })
+                .eq('id', requestId).eq('status', 'pending').select('id');
+            if (error || !data?.length) return { success: false, error: error?.message || 'Request is no longer pending' };
+            const { count } = await supabase.from('appointments').select('id', { count: 'exact', head: true })
+                .eq('doctor_id', request.doctor_id)
+                .gte('appointment_date', request.start_date).lte('appointment_date', request.end_date)
+                .gte('start_time', request.start_time).lt('start_time', request.end_time)
+                .in('status', ['scheduled', 'checked_in', 'hold']);
+            revalidatePath('/admin/schedule');
+            revalidatePath('/doctor/schedule');
+            revalidatePath('/doctor/leave');
+            return {
+                success: true,
+                message: count ? `Break approved. ${count} booking(s) fall inside it — please reschedule them.` : 'Break approved.'
+            };
+        }
+
         const cleanReason = (request.reason || 'Administrative Leave').replace(/^Schedule Cancelled:\s*/i, '');
 
         // 2. Execute cancellation of appointments and slot closing via doctor_cancel_schedule
@@ -31,12 +58,13 @@ export async function approveLeaveRequest(requestId: string) {
         });
 
         if (rpcErr) {
+            // Approving anyway would leave bookings active and patients not told.
             console.error('RPC doctor_cancel_schedule error:', rpcErr);
-            // Even if RPC encounters an issue, update status directly
+            return { success: false, error: rpcErr.message };
         }
 
-        // 3. Mark the leave request approved
-        const { error: updateErr } = await supabase
+        // 3. Mark the leave request approved (service role: RLS silently ignores the admin's update)
+        const { error: updateErr } = await supabaseAdmin
             .from('doctor_leave_requests')
             .update({
                 status: 'approved',
@@ -56,12 +84,13 @@ export async function approveLeaveRequest(requestId: string) {
             .eq('doctor_id', request.doctor_id)
             .eq('start_date', request.start_date)
             .eq('end_date', request.end_date)
+            .eq('status', 'approved') // only the row the RPC added; keep pending and rejected history
             .neq('id', requestId)
             .order('created_at', { ascending: false });
 
         if (duplicates && duplicates.length > 0) {
             const dupIds = duplicates.map(d => d.id);
-            await supabase.from('doctor_leave_requests').delete().in('id', dupIds);
+            await supabaseAdmin.from('doctor_leave_requests').delete().in('id', dupIds);
         }
 
         revalidatePath('/admin/schedule');
@@ -84,9 +113,7 @@ export async function approveLeaveRequest(requestId: string) {
 export async function rejectLeaveRequest(requestId: string, reason?: string) {
     try {
         const { user } = await requireRole(['admin']);
-        const supabase = await createClient();
-
-        const { error } = await supabase
+        const { error } = await supabaseAdmin
             .from('doctor_leave_requests')
             .update({
                 status: 'rejected',

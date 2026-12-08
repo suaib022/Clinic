@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -30,11 +31,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     .eq('is_active', true)
     .order('day_of_week');
     
+  // Same lookup and fallback as /api/payment/initiate, so the price shown is the price charged.
+  const { data: fee } = await supabaseAdmin.from('doctors').select('consultation_fee').eq('id', id).maybeSingle();
+
   return NextResponse.json({
     ...doc,
     speciality: specialityNames,
     speciality_id: speciality_id,
     schedules: schedules || [],
-    consultation_fee: 1200 // Mocking fee for now as requested
+    consultation_fee: Number(fee?.consultation_fee || 1200)
   });
 }

@@ -23,11 +23,12 @@ export default function SidebarLogoutButton() {
         <button 
             onClick={handleLogout} 
             disabled={isPending} 
-            className="btn btn-light w-100 text-start d-flex align-items-center text-danger p-3 rounded-3 hover-bg-light-danger fw-medium" 
-            style={{ gap: '12px' }}
+            className="sidebar-logout btn btn-sm btn-light w-100 d-flex align-items-center text-start text-danger rounded-3 fw-medium"
+            title="Logout"
+            aria-label="Logout"
         >
-            <i className="bi bi-box-arrow-right fs-5"></i>
-            <span>{isPending ? 'Logging out...' : 'Logout'}</span>
+            <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
+            <span className="sidebar-label sidebar-fade">{isPending ? 'Logging out...' : 'Logout'}</span>
         </button>
     )
 }

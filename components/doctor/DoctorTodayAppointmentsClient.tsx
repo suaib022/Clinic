@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { formatTime } from '@/lib/format';
+import { formatTime, formatTimeOnly } from '@/lib/format';
+
+// The visit is over once the patient leaves the room, even if the prescription isn't uploaded yet.
+const SEEN = ['completed', 'prescription_pending'];
 import { getStatusBadgeColor, getStatusLabel } from '@/lib/appointmentStatus';
 import { 
     Calendar, 
@@ -9,9 +12,6 @@ import {
     User, 
     Search, 
     X, 
-    FileText, 
-    Download, 
-    Printer, 
     Eye,
     CheckCircle2,
     AlertCircle,
@@ -19,7 +19,7 @@ import {
     ShieldCheck
 } from 'lucide-react';
 import Link from 'next/link';
-
+import { ClearFilters } from '@/components/AutoFilterForm';
 export interface TodayAppointment {
     id: string;
     serial_no: number | null;
@@ -81,7 +81,7 @@ export default function DoctorTodayAppointmentsClient({
             waiting: appointments.filter(a => a.status === 'checked_in').length,
             in_room: appointments.filter(a => a.status === 'in_consultation').length,
             scheduled: appointments.filter(a => a.status === 'scheduled').length,
-            completed: appointments.filter(a => a.status === 'completed').length,
+            completed: appointments.filter(a => SEEN.includes(a.status)).length,
         };
     }, [appointments]);
 
@@ -92,7 +92,7 @@ export default function DoctorTodayAppointmentsClient({
             if (selectedTab === 'waiting' && apt.status !== 'checked_in') return false;
             if (selectedTab === 'in_room' && apt.status !== 'in_consultation') return false;
             if (selectedTab === 'scheduled' && apt.status !== 'scheduled') return false;
-            if (selectedTab === 'completed' && apt.status !== 'completed') return false;
+            if (selectedTab === 'completed' && !SEEN.includes(apt.status)) return false;
 
             // Search query filter
             if (searchQuery.trim()) {
@@ -167,11 +167,11 @@ export default function DoctorTodayAppointmentsClient({
                                     chamberStatus === 'paused' ? 'bg-warning text-dark' : 'bg-secondary'
                                 } px-3 py-1.5 fs-6`}>
                                     {chamberStatus === 'open' ? 'ACTIVE / OPEN' :
-                                     chamberStatus === 'paused' ? 'PAUSED' : 'NOT STARTED'}
+                                     chamberStatus === 'paused' ? 'PAUSED' : chamberStatus === 'ended' ? 'ENDED' : 'NOT STARTED'}
                                 </span>
                             </h5>
                             <small className="text-muted">
-                                {session?.started_at ? `Started at ${session.started_at.slice(11, 16)}` : 'Chamber not yet started by staff'}
+                                {session?.started_at ? `Started at ${formatTimeOnly(session.started_at)}` : 'Chamber not yet started by staff'}
                                 {session && session.delay_minutes && session.delay_minutes > 0 ? (
                                     <span className="text-danger ms-2 fw-semibold">
                                         · Delay: {session.delay_minutes} min ({session.delay_reason || 'Emergency delay'})
@@ -208,10 +208,10 @@ export default function DoctorTodayAppointmentsClient({
             </div>
 
             {/* Filter & Search Bar */}
-            <div className="bg-white p-3 p-md-4 mb-4 shadow-sm border rounded-0">
+            <div className="filter-bar bg-white p-3 p-md-4 mb-4 shadow-sm border rounded-0">
                 <div className="row g-3 align-items-center">
                     {/* Status Tabs */}
-                    <div className="col-lg-8 col-md-12">
+                    <div className="col-12">
                         <div className="d-flex flex-wrap gap-2">
                             <button
                                 type="button"
@@ -281,7 +281,7 @@ export default function DoctorTodayAppointmentsClient({
                     </div>
 
                     {/* Search Input */}
-                    <div className="col-lg-4 col-md-12">
+                    <div className="col">
                         <div className="input-group input-group-sm">
                             <span className="input-group-text bg-light text-muted border-secondary-subtle">
                                 <Search size={14} />
@@ -293,17 +293,9 @@ export default function DoctorTodayAppointmentsClient({
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
-                            {searchQuery && (
-                                <button 
-                                    className="btn btn-outline-secondary border-secondary-subtle" 
-                                    type="button" 
-                                    onClick={() => setSearchQuery('')}
-                                >
-                                    <X size={13} />
-                                </button>
-                            )}
                         </div>
                     </div>
+                    <div className="col-auto"><ClearFilters active={!!searchQuery} onClick={() => { setSearchQuery(''); }} /></div>
                 </div>
             </div>
 
@@ -324,7 +316,6 @@ export default function DoctorTodayAppointmentsClient({
                                         <th className="py-3" style={{ color: '#1B2978' }}>Patient Details</th>
                                         <th className="py-3" style={{ color: '#1B2978' }}>Slot & Arrival</th>
                                         <th className="py-3" style={{ color: '#1B2978' }}>Visit Type</th>
-                                        <th className="py-3 text-center" style={{ color: '#1B2978' }}>Download Slips</th>
                                         <th className="px-4 py-3 text-end" style={{ color: '#1B2978' }}>Status & Action</th>
                                     </tr>
                                 </thead>
@@ -381,7 +372,7 @@ export default function DoctorTodayAppointmentsClient({
                                                     <div className="small">
                                                         {apt.checked_in_at ? (
                                                             <span className="text-success fw-semibold">
-                                                                <CheckCircle2 size={12} className="inline me-0.5" /> Arrived {apt.checked_in_at.slice(11, 16)}
+                                                                <CheckCircle2 size={12} className="inline me-0.5" /> Arrived {formatTimeOnly(apt.checked_in_at)}
                                                             </span>
                                                         ) : (
                                                             <span className="text-muted">Not checked in</span>
@@ -399,34 +390,6 @@ export default function DoctorTodayAppointmentsClient({
                                                     </span>
                                                 </td>
 
-                                                {/* Download Slips */}
-                                                <td className="py-3 text-center" onClick={(e) => e.stopPropagation()}>
-                                                    <div className="d-flex flex-column gap-1.5 align-items-center justify-content-center">
-                                                        <a
-                                                            href={`/appointment/slips/booking?appointment_id=${apt.id}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="btn btn-sm btn-outline-dark py-1 px-2.5 d-inline-flex align-items-center gap-1 shadow-xs"
-                                                            style={{ fontSize: '11px' }}
-                                                            title="Open or print booking slip"
-                                                        >
-                                                            <Download size={12} className="text-primary" />
-                                                            <span>Booking Slip</span>
-                                                        </a>
-
-                                                        <a
-                                                            href={`/appointment/slips/prescription?appointment_id=${apt.id}`}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="btn btn-sm py-1 px-2.5 d-inline-flex align-items-center gap-1 text-white shadow-xs"
-                                                            style={{ backgroundColor: '#1B2978', fontSize: '11px', borderColor: '#1B2978' }}
-                                                            title="Open official prescription ticket"
-                                                        >
-                                                            <FileText size={12} />
-                                                            <span>Prescription</span>
-                                                        </a>
-                                                    </div>
-                                                </td>
 
                                                 {/* Status & Action */}
                                                 <td className="px-4 py-3 text-end" onClick={(e) => e.stopPropagation()}>
@@ -556,7 +519,7 @@ export default function DoctorTodayAppointmentsClient({
                                                     <span className="text-muted">Arrival: </span>
                                                     <span className="text-dark">
                                                         {detailModalAppt.checked_in_at 
-                                                            ? `Checked in at ${detailModalAppt.checked_in_at.slice(11, 16)}` 
+                                                            ? `Checked in at ${formatTimeOnly(detailModalAppt.checked_in_at)}` 
                                                             : 'Not yet arrived in waiting lobby'}
                                                     </span>
                                                 </div>
@@ -571,39 +534,7 @@ export default function DoctorTodayAppointmentsClient({
                             </div>
 
                             {/* Modal Footer */}
-                            <div className="modal-footer bg-white p-3 d-flex justify-content-between flex-wrap gap-2">
-                                <div className="d-flex gap-2 flex-wrap">
-                                    <a
-                                        href={`/appointment/slips/booking?appointment_id=${detailModalAppt.id}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="btn btn-outline-dark d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold rounded-2"
-                                    >
-                                        <Download size={15} className="text-primary" />
-                                        <span>Booking Slip</span>
-                                    </a>
-
-                                    <a
-                                        href={`/appointment/slips/prescription?appointment_id=${detailModalAppt.id}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="btn text-white d-inline-flex align-items-center gap-1.5 px-3 py-2 fw-semibold rounded-2"
-                                        style={{ backgroundColor: '#1B2978' }}
-                                    >
-                                        <FileText size={15} />
-                                        <span>Prescription Ticket</span>
-                                    </a>
-
-                                    <a
-                                        href={`/appointment/slips/prescription?appointment_id=${detailModalAppt.id}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="btn btn-outline-secondary d-inline-flex align-items-center gap-1.5 px-3 py-2 rounded-2"
-                                    >
-                                        <Printer size={15} />
-                                        <span>Print View</span>
-                                    </a>
-                                </div>
+                            <div className="modal-footer bg-white p-3 d-flex justify-content-end">
 
                                 <button 
                                     type="button" 

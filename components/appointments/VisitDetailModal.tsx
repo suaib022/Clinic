@@ -102,7 +102,7 @@ export default function VisitDetailModal({ appt, onClose, doctorName, speciality
         if (res.success && res.documents) {
           setDocuments(res.documents);
         } else if (res.error) {
-          console.warn('Could not load appointment documents:', res.error);
+          setActionError(res.error);
         }
       })
       .catch((err) => {
@@ -513,7 +513,7 @@ export default function VisitDetailModal({ appt, onClose, doctorName, speciality
                     {documents.length}
                   </span>
                 </div>
-                {onOpenUpload && (
+                {onOpenUpload && ['scheduled', 'checked_in', 'in_consultation', 'prescription_pending', 'hold'].includes(status) && (
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-success fw-semibold d-inline-flex align-items-center gap-1 shadow-xs"
@@ -535,7 +535,7 @@ export default function VisitDetailModal({ appt, onClose, doctorName, speciality
                 <div className="text-center py-4 px-3 rounded-3 bg-light border border-dashed">
                   <i className="bi bi-file-earmark-text text-muted fs-2 d-block mb-1" />
                   <p className="text-muted small mb-2">No prescriptions or documents uploaded for this visit yet.</p>
-                  {onOpenUpload && (status === 'prescription_pending' || status === 'completed') && (
+                  {onOpenUpload && ['scheduled', 'checked_in', 'in_consultation', 'prescription_pending', 'hold'].includes(status) && (
                     <button
                       type="button"
                       className="btn btn-sm btn-success fw-bold px-3 shadow-xs"
@@ -650,7 +650,7 @@ export default function VisitDetailModal({ appt, onClose, doctorName, speciality
               Appt ID: <code className="text-muted" style={{ fontSize: '0.75rem' }}>{appt.id?.slice(0, 8)}...</code>
             </span>
             <div className="d-flex align-items-center gap-2">
-              {onOpenUpload && (status === 'prescription_pending' || status === 'completed') && (
+              {onOpenUpload && ['scheduled', 'checked_in', 'in_consultation', 'prescription_pending', 'hold'].includes(status) && (
                 <button
                   type="button"
                   className="btn btn-sm btn-outline-success fw-semibold d-inline-flex align-items-center gap-1"

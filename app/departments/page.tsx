@@ -5,7 +5,8 @@ import Link from "next/link";
 
 export default async function DepartmentsPage() {
   const supabase = await createClient();
-  const { data: specialities } = await supabase.from('specialities').select('*').order('name');
+  // Same table the doctors page filters by, so every card opens a real list.
+  const { data: departments } = await supabase.from('departments').select('id, name, overview').order('name');
 
   const getIcon = (name: string) => {
     const n = name.toLowerCase();
@@ -41,18 +42,8 @@ export default async function DepartmentsPage() {
               </div>
             </div>
 
-            <div className="row mb-4">
-               <div className="col-md-6">
-                 <input type="text" className="form-control rounded-0" placeholder="Search For Department..." />
-               </div>
-               <div className="col-md-6 text-end">
-                  <span className="text-muted small me-2">Sorted By Popularity</span>
-                  <button className="btn text-white rounded-0" style={{ backgroundColor: '#fd7e14' }}>Sort</button>
-               </div>
-            </div>
-
             <div className="row g-4">
-              {specialities && specialities.map((dept: any) => (
+              {(departments ?? []).map((dept) => (
                 <div className="col-lg-3 col-md-4 col-sm-6" key={dept.id}>
                   <Link href={`/doctors?dept=${encodeURIComponent(dept.name)}`} className="text-decoration-none">
                     <div className="card h-100 border-0 shadow-sm rounded-0 department-card" style={{ transition: 'transform 0.2s', cursor: 'pointer' }}>
@@ -62,7 +53,7 @@ export default async function DepartmentsPage() {
                         </div>
                         <h6 className="card-title fw-bold" style={{ color: '#1B2978' }}>{dept.name}</h6>
                         <p className="small text-muted mb-0 mt-3" style={{ fontSize: '13px' }}>
-                          We provide specialized care and consultation for {dept.name.toLowerCase()} related issues.
+                          {dept.overview?.split('. ')[0].replace(/\.$/, '')}.
                         </p>
                       </div>
                     </div>

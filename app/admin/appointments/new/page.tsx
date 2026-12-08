@@ -9,7 +9,7 @@ import { UUID, DATE } from '@/lib/admin/booking';
 import { adminBookAction } from '../booking-actions';
 import SlotPicker from '../slot-picker';
 import { todayDhaka } from '@/lib/format';
-
+import AutoFilterForm from '@/components/AutoFilterForm';
 export default async function AdminNewAppointment(props: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { role } = await requireRole(['admin']);
   if (role !== 'admin') redirect('/login');
@@ -34,12 +34,11 @@ export default async function AdminNewAppointment(props: { searchParams: Promise
         <div className="col-lg-5">
           <section className="admin-card admin-card-pad mb-4">
             <h2 className="admin-section-title">1. Find the patient</h2>
-            <form method="get" className="admin-toolbar mb-3">
+            <AutoFilterForm className="admin-toolbar mb-3" active={!!q}>
               <input type="hidden" name="doctor" value={doctorId} />
               <input type="hidden" name="date" value={date} />
               <div className="admin-search flex-grow-1"><i className="bi bi-search" aria-hidden="true" /><input name="q" defaultValue={q} placeholder="Name, UHID or phone" aria-label="Search patients" /></div>
-              <button className="btn admin-btn-primary" type="submit">Search</button>
-            </form>
+            </AutoFilterForm>
             {patient && <p className="admin-alert ok mb-3">Selected: <strong>{patient.full_name}</strong> · {patient.uhid}</p>}
             {q && (patients ?? []).length === 0 && <EmptyState icon="bi-person-x" title="No patient matches" />}
             <ul className="admin-list">

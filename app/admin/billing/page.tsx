@@ -77,6 +77,7 @@ export default async function AdminBilling(props: { searchParams: Promise<Record
               <th>Method</th>
               <th className="text-end"><SortLink label="Amount" column="amount" params={params} basePath={basePath} /></th>
               <th>Status</th>
+              <th>Slips</th>
             </tr>
           </thead>
           <tbody>
@@ -91,6 +92,10 @@ export default async function AdminBilling(props: { searchParams: Promise<Record
                   <td className="text-capitalize">{[r.payment_method, r.card_brand].filter(Boolean).join(' · ') || '—'}</td>
                   <td className="text-end num fw-medium">{money(Number(r.amount))}</td>
                   <td><StatusBadge status={r.status} /></td>
+                  <td className="text-nowrap small">
+                    {r.appointment_id && <a href={`/appointment/slips/booking?appointment_id=${r.appointment_id}`} target="_blank" rel="noopener noreferrer">Booking</a>}
+                    {r.appointment_id && r.status === 'completed' && <a className="ms-2" href={`/appointment/slips/payment?appointment_id=${r.appointment_id}`} target="_blank" rel="noopener noreferrer">Receipt</a>}
+                  </td>
                 </tr>
               );
             })}

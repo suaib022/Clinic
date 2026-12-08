@@ -502,6 +502,8 @@ export default function LabReportUploadModal({ report, onClose, onSuccess, onDir
             </div>
 
             {analysis && (
+              <>
+              <span className="small text-muted">If this is the last open test and there is no active appointment, your upload access ends once published.</span>
               <button
                 type="button"
                 className="btn btn-success px-4 py-2 rounded-pill fw-semibold shadow-sm d-inline-flex align-items-center gap-2"
@@ -520,6 +522,7 @@ export default function LabReportUploadModal({ report, onClose, onSuccess, onDir
                   </>
                 )}
               </button>
+              </>
             )}
           </div>
 

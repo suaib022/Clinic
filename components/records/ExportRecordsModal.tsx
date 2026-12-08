@@ -112,11 +112,11 @@ export default function ExportRecordsModal({ isOpen, onClose, patients, defaultP
                         <div className="row g-2 mb-3">
                             <div className="col-6">
                                 <label htmlFor="export-from" className="form-label fw-medium small">From (optional)</label>
-                                <input id="export-from" type="date" className="form-control form-control-sm" value={from} onChange={e => setFrom(e.target.value)} disabled={busy} />
+                                <input id="export-from" type="date" className="form-control form-control-sm" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} disabled={busy} />
                             </div>
                             <div className="col-6">
                                 <label htmlFor="export-to" className="form-label fw-medium small">To (optional)</label>
-                                <input id="export-to" type="date" className="form-control form-control-sm" value={to} onChange={e => setTo(e.target.value)} disabled={busy} />
+                                <input id="export-to" type="date" className="form-control form-control-sm" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} disabled={busy} />
                             </div>
                         </div>
 

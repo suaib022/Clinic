@@ -6,10 +6,10 @@ import { AdminPage, StatCard, StatusBadge, EmptyState } from '@/components/admin
 import { BarChart, ProgressBar } from '@/components/admin/charts';
 import { todayDhaka } from '@/lib/format';
 import { RANGES, resolveRange, dhakaDayStart, dhakaDayEnd } from '@/lib/admin/dateRange';
-
+import AutoFilterForm from '@/components/AutoFilterForm';
 export default async function AdminDashboard(props: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { role } = await requireRole(['admin', 'doctor', 'compounder']);
-  if (role !== 'admin') redirect('/doctor/login');
+  if (role !== 'admin') redirect('/login');
 
   const sp = await props.searchParams;
   const range = resolveRange(sp.range || '7d', sp.dateFrom || '', sp.dateTo || '');
@@ -101,14 +101,13 @@ export default async function AdminDashboard(props: { searchParams: Promise<Reco
       </div>
 
       {/* Date range */}
-      <form method="get" className="admin-toolbar mb-3" action="/admin/dashboard">
-        <select name="range" defaultValue={range.key} className="admin-select" aria-label="Date range">
+      <AutoFilterForm className="admin-toolbar filter-bar mb-3" action="/admin/dashboard" active={range.key !== '7d'}>
+        <select name="range" defaultValue={range.key} data-empty="7d" className="admin-select" aria-label="Date range">
           {RANGES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </select>
         <input type="date" name="dateFrom" defaultValue={range.key === 'custom' ? range.start : ''} className="admin-select" aria-label="From" />
         <input type="date" name="dateTo" defaultValue={range.key === 'custom' ? range.end : ''} className="admin-select" aria-label="To" />
-        <button className="btn admin-btn-primary" type="submit">Apply</button>
-      </form>
+      </AutoFilterForm>
 
       {/* Quick actions */}
       <div className="admin-quick">

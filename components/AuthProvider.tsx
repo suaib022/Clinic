@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import type { User, Session } from '@supabase/supabase-js'
 
@@ -26,14 +27,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // We use the browser client which automatically handles token refresh and cookie management
   const supabase = createClient()
 
+  const pathname = usePathname()
+
+  // Login and logout run on the server, which only changes the cookies: re-read them after every navigation.
   useEffect(() => {
-    // 1. Fetch the initial session on load
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
       setUser(session?.user ?? null)
       setIsLoading(false)
     })
+  }, [supabase, pathname])
 
+  useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
       setUser(session?.user ?? null)

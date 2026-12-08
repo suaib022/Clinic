@@ -1,108 +1,12 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { useNotifications, timeAgo, type AppNotification } from './useNotifications';
+import { useNotifications, timeAgo, exactTime, type AppNotification } from './useNotifications';
+import { getNotificationMeta } from './meta';
 
-interface NotificationMeta {
-  icon: string;
-  color: string;
-  bg: string;
-  badgeText: string;
-}
-
-function getNotificationMeta(type: string): NotificationMeta {
-  switch (type) {
-    case 'suggestion':
-    case 'queue_suggestion':
-      return {
-        icon: 'bi-lightbulb-fill',
-        color: '#d97706',
-        bg: '#fef3c7',
-        badgeText: 'Queue Suggestion',
-      };
-    case 'doctor_delay':
-      return {
-        icon: 'bi-clock-history',
-        color: '#b45309',
-        bg: '#fef3c7',
-        badgeText: 'Doctor Delay',
-      };
-    case 'session_paused':
-      return {
-        icon: 'bi-pause-circle-fill',
-        color: '#b45309',
-        bg: '#fef3c7',
-        badgeText: 'Doctor Break',
-      };
-    case 'session_resumed':
-      return {
-        icon: 'bi-play-circle-fill',
-        color: '#059669',
-        bg: '#d1fae5',
-        badgeText: 'Queue Resumed',
-      };
-    case 'no_show':
-      return {
-        icon: 'bi-person-x-fill',
-        color: '#dc2626',
-        bg: '#fee2e2',
-        badgeText: 'Marked Absent',
-      };
-    case 'checked_in':
-      return {
-        icon: 'bi-check-circle-fill',
-        color: '#1B2978',
-        bg: '#DDE6F7',
-        badgeText: 'Checked In',
-      };
-    case 'doctor_cancellation':
-      return {
-        icon: 'bi-calendar-x-fill',
-        color: '#dc2626',
-        bg: '#fee2e2',
-        badgeText: 'Cancelled',
-      };
-    case 'called':
-      return {
-        icon: 'bi-megaphone-fill',
-        color: '#059669',
-        bg: '#d1fae5',
-        badgeText: 'Chamber Call',
-      };
-    case 'next':
-    case 'near_turn':
-      return {
-        icon: 'bi-hourglass-split',
-        color: '#2563eb',
-        bg: '#dbeafe',
-        badgeText: 'Queue Turn',
-      };
-    case 'session_started':
-      return {
-        icon: 'bi-door-open-fill',
-        color: '#1B2978',
-        bg: '#DDE6F7',
-        badgeText: 'Session Started',
-      };
-    case 'eta_changed':
-      return {
-        icon: 'bi-clock-history',
-        color: '#4f46e5',
-        bg: '#e0e7ff',
-        badgeText: 'Time Update',
-      };
-    default:
-      return {
-        icon: 'bi-bell-fill',
-        color: '#1B2978',
-        bg: '#EDF4FA',
-        badgeText: 'Update',
-      };
-  }
-}
 
 export default function NotificationsList({ userId }: { userId: string }) {
-  const { items, unread, loading, error, live, markRead, markAllRead, loadMore, limit } = useNotifications(userId, 25);
+  const { items, unread, loading, error, live, markRead, markAllRead, markSeen, loadMore, limit } = useNotifications(userId, 25);
   const [tab, setTab] = useState<'all' | 'unread'>('all');
 
   const displayedItems = useMemo(() => {
@@ -111,6 +15,10 @@ export default function NotificationsList({ userId }: { userId: string }) {
     }
     return items;
   }, [items, tab]);
+
+  useEffect(() => {
+    void markSeen(displayedItems);
+  }, [displayedItems, markSeen]);
 
   return (
     <div className="card border-0 shadow-sm rounded-4 overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
@@ -162,7 +70,7 @@ export default function NotificationsList({ userId }: { userId: string }) {
       >
         <button
           type="button"
-          className={`btn px-4 py-2 rounded-pill transition-all ${tab === 'all' ? 'fw-bold text-white shadow-sm' : 'text-muted fw-semibold'}`}
+          className={`px-4 py-2 rounded-pill transition-all ${tab === 'all' ? 'fw-bold text-white shadow-sm' : 'text-muted fw-semibold'}`}
           style={{
             fontSize: '14px',
             backgroundColor: tab === 'all' ? '#1B2978' : 'transparent',
@@ -174,7 +82,7 @@ export default function NotificationsList({ userId }: { userId: string }) {
         </button>
         <button
           type="button"
-          className={`btn px-4 py-2 rounded-pill transition-all ${tab === 'unread' ? 'fw-bold text-white shadow-sm' : 'text-muted fw-semibold'}`}
+          className={`px-4 py-2 rounded-pill transition-all ${tab === 'unread' ? 'fw-bold text-white shadow-sm' : 'text-muted fw-semibold'}`}
           style={{
             fontSize: '14px',
             backgroundColor: tab === 'unread' ? '#1B2978' : 'transparent',
@@ -299,7 +207,7 @@ export default function NotificationsList({ userId }: { userId: string }) {
                   </div>
                   <small className="text-muted text-nowrap d-flex align-items-center" style={{ fontSize: '13px' }}>
                     <i className="bi bi-clock me-1.5" />
-                    {timeAgo(n.created_at)}
+                    {exactTime(n.created_at)} · {timeAgo(n.created_at)}
                   </small>
                 </div>
 
@@ -313,6 +221,9 @@ export default function NotificationsList({ userId }: { userId: string }) {
                 >
                   {n.body}
                 </p>
+                <div className="text-muted mb-2" style={{ fontSize: '12.5px' }}>
+                  {n.seen_at ? `Seen ${exactTime(n.seen_at)}` : 'Not seen yet'} · {n.read_at ? `Read ${exactTime(n.read_at)}` : 'Not read yet'}
+                </div>
 
                 <div className="d-flex align-items-center gap-3">
                   {n.link && (
@@ -330,7 +241,7 @@ export default function NotificationsList({ userId }: { userId: string }) {
                         if (isUnread) markRead(n.id);
                       }}
                     >
-                      <span>Open Page</span>
+                      <span>{n.type === 'feedback_request' ? 'Write a review' : 'Open Page'}</span>
                       <i className="bi bi-arrow-right" />
                     </Link>
                   )}

@@ -328,7 +328,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
             if (error) {
                 alert('Failed to delete document: ' + error);
             } else {
-                window.location.reload();
+                router.refresh();
             }
         }
     };
@@ -552,7 +552,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                         <i className="bi bi-file-earmark-zip"></i>
                         <span>Export Reports</span>
                     </button>
-                    <a href="/patient/records/access-log" className="btn btn-sm btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-1.5">
+                    <a href="/patient/access-log" className="btn btn-sm btn-outline-secondary px-3 py-2 d-inline-flex align-items-center gap-1.5">
                         <i className="bi bi-shield-check"></i>
                         <span>Access Log</span>
                     </a>
@@ -1021,7 +1021,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                 defaultPatientId={uploadDefaultPatientId} 
                 defaultVisitId={uploadDefaultVisitId} 
                 uploaderRole="patient" 
-                onSuccess={() => window.location.reload()} 
+                onSuccess={() => router.refresh()} 
             />
         </div>
     );

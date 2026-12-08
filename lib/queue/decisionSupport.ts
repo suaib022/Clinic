@@ -1,20 +1,9 @@
 import 'server-only';
-import { toZonedTime } from 'date-fns-tz';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { runEngine } from './engine';
 import { toEngineInput, type RawSnapshot } from './snapshotInput';
 
 const TIMEZONE = 'Asia/Dhaka';
-
-export interface BenchmarkData {
-    speciality_name: string;
-    avg_consult_minutes: number;
-    min_consult_minutes: number;
-    max_consult_minutes: number;
-    safe_buffer_minutes: number;
-    transition_buffer_seconds: number;
-    description?: string;
-}
 
 /** Legacy response shape of /api/queue/estimate. Other patients' names are never filled in any more. */
 export interface QueueEstimate {
@@ -49,11 +38,6 @@ export interface QueueEstimate {
     urgencyLevel: 'immediate' | 'near' | 'comfortable';
     recommendationMessage: string;
     chatbotReply: string;
-}
-
-/** Returns current time as a Dhaka wall-clock Date (kept for existing callers). */
-export function getDhakaNow(): Date {
-    return toZonedTime(new Date(), TIMEZONE);
 }
 
 const time12 = (ms: number | null | undefined) =>

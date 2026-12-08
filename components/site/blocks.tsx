@@ -1,4 +1,4 @@
-import { FAQS, SERVICES, SITE, STEPS, TICKER, type Service } from '@/lib/site/content';
+import { FAQS, SERVICES, STEPS, type Service } from '@/lib/site/content';
 
 export function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -50,7 +50,7 @@ export function StepsSection({ title = 'Your visit in four clear steps', light =
   return (
     <section className={`md-sec ${light ? 'md-sec-mist' : 'md-sec-dark'}`}>
       <div className="md-wrap">
-        <SectionHead light={!light} eyebrow="How it works" title={title} text="From the first call to follow up care, you always know what happens next." />
+        <SectionHead light={!light} eyebrow="How it works" title={title} text="From booking to follow up, you always know what happens next." />
         <div className="md-steps">
           {STEPS.map((st, i) => (
             <div key={st.title} className="md-step">
@@ -65,7 +65,7 @@ export function StepsSection({ title = 'Your visit in four clear steps', light =
   );
 }
 
-export function FaqSection({ title = 'Everything you need to know', text = 'Clear answers about appointments, insurance, and what to expect on your visit.', tinted = false }: { title?: string; text?: string; tinted?: boolean }) {
+export function FaqSection({ title = 'Everything you need to know', text = 'Clear answers about appointments, payment and what to expect on your visit.', tinted = false }: { title?: string; text?: string; tinted?: boolean }) {
   return (
     <section id="faq" className={`md-sec${tinted ? ' md-sec-mist' : ''}`}>
       <div className="md-wrap md-faq">
@@ -87,7 +87,7 @@ export function FaqSection({ title = 'Everything you need to know', text = 'Clea
   );
 }
 
-export function CtaBanner({ title = 'Start your next chapter of better health.', text = 'Tell us what you need and our care team will find a time that works for you, usually within one working day.' }: { title?: string; text?: string }) {
+export function CtaBanner({ title = 'Take the next step for your health.', text = 'Pick a doctor and a time online and get your serial number straight away.' }: { title?: string; text?: string }) {
   return (
     <section className="md-cta">
       <div className="md-cta-inner">
@@ -96,19 +96,10 @@ export function CtaBanner({ title = 'Start your next chapter of better health.',
         <p>{text}</p>
         <div className="md-cta-actions">
           <a href="/appointment" className="md-btn is-light"><span>Book appointment</span><i aria-hidden="true" /></a>
-          <a href={SITE.phoneHref} className="md-btn"><span>Call {SITE.phone}</span><i aria-hidden="true" /></a>
+          <a href="/doctors" className="md-btn"><span>Find a doctor</span><i aria-hidden="true" /></a>
         </div>
       </div>
     </section>
-  );
-}
-
-export function Ticker() {
-  const items = [...TICKER, ...TICKER, ...TICKER, ...TICKER];
-  return (
-    <div className="cl-ticker" aria-hidden="true">
-      <div className="cl-ticker-track">{items.map((t, i) => <span key={i}><b>&#9733;</b>{t}</span>)}</div>
-    </div>
   );
 }
 
@@ -116,7 +107,7 @@ export function DoctorCard({ doc, sub }: { doc: any; sub?: string | null }) {
   return (
     <article className="md-doc">
       <a href={`/doctors/${doc.id}`} className="md-doc-img">
-        <img src={doc.image_url || '/assets/img/person/person-m-3.webp'} alt={doc.name} loading="lazy" />
+        <img src={doc.image_url || '/assets/img/doctors/male-1.svg'} alt={doc.name} loading="lazy" />
       </a>
       <div className="md-doc-body">
         {doc.designation && <span className="md-tag">{doc.designation}</span>}

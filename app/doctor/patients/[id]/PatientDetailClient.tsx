@@ -5,13 +5,16 @@ import { format, parseISO } from 'date-fns';
 import { createClient } from '@/lib/supabase/client';
 import UploadDocumentModal from '@/components/UploadDocumentModal';
 import Link from 'next/link';
+import PatientHistory from '@/components/records/PatientHistory';
+import type { HistoryVisit } from '@/lib/records/patientHistory';
 import HealthProfile from '@/components/records/HealthProfile';
 import type { HealthData } from '@/lib/extraction/healthData';
-
-export default function PatientDetailClient({ patient, records, myVisits, userId, health }: { patient: any, records: any[], myVisits: any[], userId: string, health: HealthData }) {
+import { useRouter } from 'next/navigation';
+export default function PatientDetailClient({ patient, records, myVisits, userId, health, active, history }: { patient: any, records: any[], myVisits: any[], userId: string, health: HealthData, active: boolean, history: HistoryVisit[] }) {
+    const router = useRouter();
     const supabase = createClient();
     const [isUploadOpen, setIsUploadOpen] = useState(false);
-    const [view, setView] = useState<'profile' | 'documents'>('profile');
+    const [view, setView] = useState<'history' | 'profile' | 'documents'>('history');
 
     // Group records by document_date
     const groupedRecords = useMemo(() => {
@@ -78,22 +81,31 @@ export default function PatientDetailClient({ patient, records, myVisits, userId
                     <p className="text-muted small mb-0 mt-1">UHID: {patient.uhid || 'N/A'} • {patient.gender}, {format(parseISO(patient.dob), 'MMM d, yyyy')}</p>
                 </div>
                 <div className="d-flex gap-2">
-                    <button className="btn btn-sm text-white" style={{ backgroundColor: '#3346B5' }} onClick={() => setIsUploadOpen(true)}>
+                    {active && <button className="btn btn-sm text-white" style={{ backgroundColor: '#3346B5' }} onClick={() => setIsUploadOpen(true)}>
                         <i className="bi bi-upload"></i> Upload Document
-                    </button>
+                    </button>}
                 </div>
             </div>
 
+            {!active ? (
+                <div className="card border-0 shadow-sm text-center py-5 px-3">
+                    <i className="bi bi-lock fs-1 text-muted" />
+                    <h5 className="mt-2">Records are locked</h5>
+                    <p className="text-muted small mb-0">You can see this patient&apos;s history and reports only while they have an active appointment with you.</p>
+                </div>
+            ) : (<>
             <div className="d-flex gap-2 mb-4">
-                {([['profile', 'bi-heart-pulse', 'Health Profile'], ['documents', 'bi-folder2-open', `Documents (${records.length})`]] as const).map(([key, icon, label]) => (
+                {([['history', 'bi-clock-history', `Visit History (${history.length})`], ['profile', 'bi-heart-pulse', 'Health Profile'], ['documents', 'bi-folder2-open', `Documents (${records.length})`]] as const).map(([key, icon, label]) => (
                     <button key={key} type="button"
-                        className={`btn btn-sm rounded-pill px-3 fw-semibold ${view === key ? 'text-white' : 'btn-outline-secondary bg-white'}`}
+                        className={`btn btn-sm rounded-pill px-3 fw-semibold ${view === key ? 'text-white' : 'btn-light border'}`}
                         style={view === key ? { backgroundColor: '#1B2978', borderColor: '#1B2978' } : undefined}
                         onClick={() => setView(key)}>
                         <i className={`bi ${icon} me-1`}></i>{label}
                     </button>
                 ))}
             </div>
+
+            {view === 'history' && <PatientHistory visits={history} records={records} onView={(r) => handleView(r.file_path)} />}
 
             {view === 'profile' && (
                 <HealthProfile data={health} onViewSource={id => { const r = records.find(x => x.id === id); if (r) handleView(r.file_path); }} />
@@ -140,6 +152,7 @@ export default function PatientDetailClient({ patient, records, myVisits, userId
                     ))}
                 </div>
             ))}
+            </>)}
 
             <UploadDocumentModal 
                 isOpen={isUploadOpen} 
@@ -148,7 +161,7 @@ export default function PatientDetailClient({ patient, records, myVisits, userId
                 visits={myVisits} 
                 defaultPatientId={patient.id} 
                 uploaderRole="doctor" 
-                onSuccess={() => window.location.reload()} 
+                onSuccess={() => router.refresh()} 
             />
         </div>
     );

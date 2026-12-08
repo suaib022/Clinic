@@ -33,12 +33,21 @@
 .md-sec-dark .md-btn { background: var(--cl-navy); }
 
 /* ---------- Hero ---------- */
-.md-hero { position: relative; min-height: 100vh; display: flex; align-items: flex-end; padding: 140px 0 72px; overflow: hidden; background: linear-gradient(120deg, #EAF2FB 0%, #F4F8FC 55%, #DCE9F6 100%); }
-.md-hero-photo { position: absolute; right: 0; bottom: 0; height: 92%; width: auto; max-width: 55%; object-fit: cover; object-position: top; -webkit-mask-image: linear-gradient(to left, #000 70%, transparent); mask-image: linear-gradient(to left, #000 70%, transparent); }
-.md-hero-grid { position: relative; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.md-hero { position: relative; min-height: calc(100vh - 16px); margin: 8px; border-radius: 20px; display: flex; align-items: flex-end; padding: 140px 0 56px; overflow: hidden; background: #1c2230; }
+.md-hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; animation: md-zoom-out 3s cubic-bezier(.16, 1, .3, 1) both; }
+.md-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,14,24,.82) 0%, rgba(10,14,24,.45) 45%, rgba(10,14,24,.05) 75%); }
+main > section.md-hero { animation: none; } /* the zoom is the entrance; no blur fade on top of it */
+/* opening effect: the photo settles back from a close-up, then the words rise in */
+.md-hero-copy > *, .md-hero-card { animation: md-rise 1.2s cubic-bezier(.16, 1, .3, 1) .3s both; }
+.md-hero-copy > p { animation-delay: .4s; }
+.md-hero-copy > .md-btn, .md-hero-card { animation-delay: .5s; }
+@keyframes md-zoom-out { from { transform: scale(1.2); } to { transform: scale(1); } }
+@keyframes md-rise { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .md-hero-photo, .md-hero-copy > *, .md-hero-card { animation: none; } }
+.md-hero-grid { position: relative; z-index: 1; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
 .md-hero-copy { max-width: 640px; }
-.md-hero h1 { font-size: clamp(48px, 5.6vw, 84px); font-weight: 400; letter-spacing: -.05em; line-height: 1; margin: 0 0 24px; color: var(--cl-ink); }
-.md-hero-copy p { font-size: 19px; line-height: 1.5; max-width: 480px; margin: 0 0 32px; color: var(--cl-ink); }
+.md-hero h1 { font-size: clamp(48px, 5.6vw, 84px); font-weight: 400; letter-spacing: -.05em; line-height: 1; margin: 20px 0 24px; color: #fff; }
+.md-hero-copy p { font-size: 19px; line-height: 1.5; max-width: 480px; margin: 0 0 32px; color: #fff; }
 .md-hero-card { width: 340px; padding: 22px; border-radius: 20px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--cl-shadow); }
 .md-hero-card-top { display: flex; justify-content: space-between; align-items: center; }
 .md-stars { color: #1872D9; letter-spacing: 2px; font-size: 15px; }
@@ -122,9 +131,10 @@
 .md-screen-foot { display: flex; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--cl-line); font-family: var(--cl-mono); font-size: 12px; text-transform: uppercase; letter-spacing: -.02em; color: var(--cl-text); }
 
 /* ---------- Doctors ---------- */
-.md-docs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.md-docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .md-docs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .md-doc { background: #fff; border-radius: 20px; padding: 8px; display: flex; flex-direction: column; }
-.md-doc-img { display: block; aspect-ratio: 4 / 4.4; border-radius: 14px; overflow: hidden; background: var(--cl-soft); }
+.md-doc-img { display: block; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--cl-soft); }
 .md-doc-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .8s var(--cl-ease); }
 .md-doc:hover .md-doc-img img { transform: scale(1.04); }
 .md-doc-body { padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -215,12 +225,11 @@
   .md-sec { padding: 72px 0; }
   .md-head, .md-numbers-grid, .md-faq, .md-scope, .md-about, .md-lead-doc { grid-template-columns: 1fr; gap: 28px; }
   .md-about figure { min-height: 320px; }
-  .md-features, .md-svc-grid, .md-docs { grid-template-columns: 1fr; }
+  .md-features, .md-svc-grid { grid-template-columns: 1fr; }
   .md-screens { grid-template-columns: 1fr; }
-  .md-hero { min-height: 0; padding: 120px 0 0; }
+  .md-hero { padding: 120px 0 24px; }
   .md-hero-grid { flex-direction: column; align-items: flex-start; }
-  .md-hero-photo { position: relative; right: auto; height: 380px; max-width: 100%; margin: 24px 0 0 auto; display: block; }
-  .md-hero-card { width: 100%; max-width: 340px; margin-bottom: 24px; }
+  .md-hero-card { width: 100%; max-width: 340px; }
   .md-strip-item { width: 280px; height: 340px; }
   .md-quote { width: 300px; }
   .md-steps { grid-template-columns: 1fr; }
@@ -229,11 +238,12 @@
 }
 @media (prefers-reduced-motion: reduce) { .md-strip-track, .md-quotes-track { animation: none; } }
 
-.md-banner .md-eyebrow, .md-svc-hero .md-eyebrow, .md-cta .md-eyebrow { background: #fff; color: var(--cl-ink); }
+.md-hero .md-eyebrow, .md-banner .md-eyebrow, .md-svc-hero .md-eyebrow, .md-cta .md-eyebrow { background: #fff; color: var(--cl-ink); }
 
 .md-svc-hero .md-wrap, .md-banner .md-wrap, .md-pagehead .md-wrap { width: 100%; }
 
 .md-tag { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
+@media (max-width: 520px) { .md-docs .md-tag { -webkit-line-clamp: 4; } } /* two narrow columns: keep the department readable */
 
 /* ---------- About ---------- */
 .md-pagehead.is-dark { background: #0B1A33; position: relative; overflow: hidden; min-height: 550px; }

@@ -1,5 +1,4 @@
 import React from 'react';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import FeedbackBoard from '@/components/feedback/FeedbackBoard';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
@@ -20,7 +19,6 @@ export default async function LabFeedbackPage({ searchParams }: { searchParams: 
 
   return (
     <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-      <DashboardSidebar role="technician" />
       <div className="flex-grow-1 p-4 p-md-5">
         <div className="container-fluid">
           <div className="mb-4 pb-3" style={{ borderBottom: `3px solid ${ACCENT}` }}>

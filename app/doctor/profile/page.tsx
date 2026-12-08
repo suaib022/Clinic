@@ -1,8 +1,8 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import ProfileForms from './ProfileForms';
+import AvatarPicker from '@/components/AvatarPicker';
 import { requireRole } from '@/lib/auth/requireRole';
 
 export default async function DoctorProfilePage() {
@@ -21,6 +21,7 @@ export default async function DoctorProfilePage() {
             id,
             full_name,
             email,
+            avatar_url,
             doctors (
                 doctor_id,
                 consultation_fee,
@@ -41,7 +42,7 @@ export default async function DoctorProfilePage() {
     
     const doctorDetails = { ...legacyDetails, ...doctorProfile };
     const fullName = user?.full_name || legacyDetails?.name || 'Doctor';
-    const avatar = legacyDetails?.image_url || doctorProfile?.avatar_url || 'https://via.placeholder.com/150';
+    const avatar = user?.avatar_url || legacyDetails?.image_url || doctorProfile?.avatar_url;
     const designation = legacyDetails?.designation || 'Doctor';
     const hospital = legacyDetails?.hospital || 'N/A';
 
@@ -49,7 +50,6 @@ export default async function DoctorProfilePage() {
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="doctor" />
                 <div className="flex-grow-1 p-4 p-md-5">
                     <div className="container-fluid max-w-1200 mx-auto">
                         <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
@@ -60,12 +60,7 @@ export default async function DoctorProfilePage() {
                             <div className="card-body p-5">
                                 <div className="row">
                                     <div className="col-md-4 text-center">
-                                        <img 
-                                            src={avatar} 
-                                            alt={fullName} 
-                                            className="rounded-circle mb-3 border" 
-                                            style={{ width: '180px', height: '180px', objectFit: 'cover', borderColor: '#3346B5 !important', borderWidth: '3px !important' }} 
-                                        />
+                                        <AvatarPicker src={avatar} name={fullName} />
                                         <h4 className="fw-bold">{fullName}</h4>
                                         <p className="text-muted mb-1">{designation}</p>
                                         <span className="badge bg-light text-dark border px-3 py-2 mt-2">
@@ -90,7 +85,7 @@ export default async function DoctorProfilePage() {
                                                 </tr>
                                                 <tr>
                                                     <th className="ps-0">Consultation Fee:</th>
-                                                    <td>{doctorProfile?.consultation_fee ? `$${doctorProfile.consultation_fee}` : 'Not set'}</td>
+                                                    <td>{doctorProfile?.consultation_fee ? `BDT ${doctorProfile.consultation_fee}` : 'Not set'}</td>
                                                 </tr>
                                             </tbody>
                                         </table>

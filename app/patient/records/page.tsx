@@ -1,7 +1,6 @@
 import React from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import DashboardSidebar from '@/components/DashboardSidebar';
 import { requireRole } from '@/lib/auth/requireRole';
 import RecordsClient from './RecordsClient';
 import { loadHealthData } from '@/lib/extraction/healthData';
@@ -31,6 +30,7 @@ export default async function PatientRecordsPage() {
             start_time,
             status,
             patient_id,
+            doctor_id,
             doctors:users!appointments_doctor_id_fkey(id, full_name)
         `)
         .in('patient_id', patientIds)
@@ -85,7 +85,6 @@ export default async function PatientRecordsPage() {
     return (
         <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
-                <DashboardSidebar role="patient" />
                 <div className="flex-grow-1 p-4 p-md-5">
                     <RecordsClient patients={safePatients} visits={visits || []} records={records || []} userId={user.id} health={health} />
                 </div>

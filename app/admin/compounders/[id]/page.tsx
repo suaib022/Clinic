@@ -35,7 +35,7 @@ export default async function AdminCompounderDetail(props: { params: Promise<{ i
             <form action={assignCompounderDoctor} className="admin-form">
               <input type="hidden" name="id" value={id} />
               <label htmlFor="doctor_id">Doctor</label>
-              <select id="doctor_id" name="doctor_id" defaultValue={comp.assigned_doctor_id ?? ''} className="admin-select w-100 mb-3">
+              <select key={comp.assigned_doctor_id ?? ''} id="doctor_id" name="doctor_id" defaultValue={comp.assigned_doctor_id ?? ''} className="admin-select w-100 mb-3">
                 <option value="">Unassigned</option>
                 {(doctors ?? []).map((d) => <option key={d.id} value={d.id}>{d.full_name}</option>)}
               </select>
