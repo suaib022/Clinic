@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { loadSlip } from '@/lib/slipData';
+import { loadReceipt, loadSlip } from '@/lib/slipData';
+import NewLoginNotice from '@/components/payment/NewLoginNotice';
 import SlipUnavailable from '@/components/slips/SlipUnavailable';
 import SlipsActionCenter from '@/components/slips/SlipsActionCenter';
 import { CheckCircle2, Calendar, Clock, User, Stethoscope, CreditCard, ArrowRight, Home } from 'lucide-react';
@@ -19,7 +20,24 @@ export default async function ConfirmationPage({
     const params = await searchParams;
     const tranId = params.tran_id;
     const data = await loadSlip(params.appointment_id, tranId);
-    if (!data) return <SlipUnavailable title="Sign in to see your booking" />;
+    if (!data) {
+        const receipt = await loadReceipt(params.appointment_id, tranId);
+        if (!receipt) return <SlipUnavailable title="Sign in to see your booking" />;
+        return (
+            <main className="container py-5 text-center" style={{ maxWidth: 560 }}>
+                <CheckCircle2 size={56} className="text-success mb-3" />
+                <h2 className="fw-bold">Payment received</h2>
+                <p className="display-5 fw-bold mb-1" style={{ color: '#1B2978' }}>#{receipt.appointment.serial_no}</p>
+                <p className="text-muted">Your queue serial number</p>
+                <p className="mb-1">{receipt.doctorName}</p>
+                <p className="mb-1">{formatDate(receipt.appointment.appointment_date)}, {formatTime(receipt.appointment.start_time)}</p>
+                <p className="mb-1">Paid: BDT {receipt.amount}</p>
+                <p className="small text-muted font-monospace">Trx: {receipt.tranId}</p>
+                <NewLoginNotice />
+                <Link href="/login" className="btn btn-primary mt-2">Sign in for your slips</Link>
+            </main>
+        );
+    }
     const { viewer, appointment, patient, doctor, specialityName, payment } = data;
     const paid = appointment.payment_status === 'paid';
     const amount = appointment.paid_amount || payment?.amount;
@@ -48,6 +66,7 @@ export default async function ConfirmationPage({
                     </div>
 
                     <div className="card-body p-4 p-md-5">
+                        <NewLoginNotice />
                         {/* Token Serial Display */}
                         <div className="bg-light p-4 rounded-3 border text-center mb-4">
                             <span className="text-muted text-uppercase fw-semibold small tracking-wide d-block mb-1">

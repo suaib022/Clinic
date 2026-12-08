@@ -38,3 +38,16 @@ export async function loadSlip(appointmentId?: string, tranId?: string) {
 
     return { viewer, back, appointment, patient, doctor, specialityName, payment };
 }
+
+/** For a payer who is not signed in: booking basics only, and only with both ids of a completed payment. */
+export async function loadReceipt(appointmentId?: string, tranId?: string) {
+    if (!appointmentId || !tranId) return null;
+    const { data: payment } = await supabaseAdmin.from('payments').select('amount')
+        .eq('tran_id', tranId).eq('appointment_id', appointmentId).eq('status', 'completed').maybeSingle();
+    if (!payment) return null;
+    const { data: appointment } = await supabaseAdmin.from('appointments')
+        .select('serial_no, appointment_date, start_time, doctor_id').eq('id', appointmentId).maybeSingle();
+    if (!appointment) return null;
+    const { data: doctor } = await supabaseAdmin.from('users').select('full_name').eq('id', appointment.doctor_id).maybeSingle();
+    return { appointment, doctorName: doctor?.full_name as string | undefined, amount: payment.amount, tranId };
+}

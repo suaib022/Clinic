@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { format, addMinutes, parse, differenceInYears, addYears, differenceInMonths, addMonths, differenceInDays, subYears, subMonths, subDays } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
+import { startPayment } from '@/lib/payment/client';
+import { NEW_LOGIN_KEY } from '@/components/payment/NewLoginNotice';
 export default function AppointmentClient({ userPatients, isDashboard }: { userPatients?: any[], isDashboard?: boolean }) {
   const [specialities, setSpecialities] = useState<any[]>([]);
   const [doctors, setDoctors] = useState<any[]>([]);
@@ -44,6 +46,18 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
   const [paymentMethod, setPaymentMethod] = useState<'online' | 'counter'>('online');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentRedirecting, setPaymentRedirecting] = useState(false);
+
+  // Coming back from the gateway with the Back button restores this page mid-redirect.
+  useEffect(() => {
+      const onShow = (e: PageTransitionEvent) => {
+          if (!e.persisted) return;
+          setPaymentRedirecting(false);
+          setIsSubmitting(false);
+          setSuccessData((d: any) => { if (d) setShowSuccessModal(true); return d; });
+      };
+      window.addEventListener('pageshow', onShow);
+      return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
   const handleDobChange = (e: any) => {
       const dobStr = e.target.value;
@@ -147,26 +161,20 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
               return;
           }
 
-          // If online payment selected, initiate SSLCommerz payment immediately
-          if (paymentMethod === 'online' && patientType !== 'NEW' && data.appointment?.id) {
+          // New or returning patient, online payment goes straight to the gateway.
+          if (paymentMethod === 'online' && data.appointment?.id) {
+              setSuccessData(data);
               setPaymentRedirecting(true);
-              const payRes = await fetch('/api/payment/initiate', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ appointment_id: data.appointment.id })
-              });
-              const payData = await payRes.json();
-              if (payRes.ok && payData.gatewayUrl) {
-                  window.location.href = payData.gatewayUrl;
-                  return;
-              } else {
-                  setError(payData.error || 'Appointment reserved, but failed to connect to payment portal.');
-                  setSuccessData(data);
+              if (data.uhid) sessionStorage.setItem(NEW_LOGIN_KEY, JSON.stringify({ uhid: data.uhid, pin: data.pin }));
+              else sessionStorage.removeItem(NEW_LOGIN_KEY);
+              const message = await startPayment(data.appointment.id);
+              if (message) {
+                  setError(`Appointment reserved, but payment did not start: ${message}`);
                   setShowSuccessModal(true);
                   setPaymentRedirecting(false);
                   setIsSubmitting(false);
-                  return;
               }
+              return;
           }
 
           setSuccessData(data);
@@ -609,22 +617,15 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                                   )}
 
                                   <div className="d-flex justify-content-center gap-2 mt-3">
-                                      {successData?.appointment?.id && (
+                                      {paymentMethod === 'online' && successData?.appointment?.id && (
                                           <button
                                               className="btn btn-outline-success rounded-0 px-3"
                                               onClick={async () => {
                                                   setPaymentRedirecting(true);
-                                                  const payRes = await fetch('/api/payment/initiate', {
-                                                      method: 'POST',
-                                                      headers: { 'Content-Type': 'application/json' },
-                                                      body: JSON.stringify({ appointment_id: successData.appointment.id })
-                                                  });
-                                                  const payData = await payRes.json();
-                                                  if (payData.gatewayUrl) {
-                                                      window.location.href = payData.gatewayUrl;
-                                                  } else {
+                                                  const message = await startPayment(successData.appointment.id);
+                                                  if (message) {
                                                       setPaymentRedirecting(false);
-                                                      alert(payData.error || 'Failed to initiate payment');
+                                                      alert(message);
                                                   }
                                               }}
                                           >

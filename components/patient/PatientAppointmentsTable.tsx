@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import { format, parse } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
+import { startPayment } from '@/lib/payment/client';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { getStatusLabel, getStatusBadgeColor } from '@/lib/appointmentStatus';
@@ -296,25 +297,19 @@ export default function PatientAppointmentsTable({
     };
 
     const handlePayOnline = async (appointmentId: string) => {
-        try {
-            setPayingApptId(appointmentId);
-            const res = await fetch('/api/payment/initiate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ appointment_id: appointmentId })
-            });
-            const data = await res.json();
-            if (res.ok && data.gatewayUrl) {
-                window.location.href = data.gatewayUrl;
-            } else {
-                setPayingApptId(null);
-                alert(data.error || 'Failed to initiate payment gateway');
-            }
-        } catch (err: any) {
+        setPayingApptId(appointmentId);
+        const message = await startPayment(appointmentId);
+        if (message) {
             setPayingApptId(null);
-            alert(err?.message || 'Error connecting to payment gateway');
+            alert(message);
         }
     };
+
+    useEffect(() => {
+        const onShow = (e: PageTransitionEvent) => { if (e.persisted) setPayingApptId(null); };
+        window.addEventListener('pageshow', onShow);
+        return () => window.removeEventListener('pageshow', onShow);
+    }, []);
 
     const tomorrowStr = React.useMemo(
         () => format(new Date(toZonedTime(new Date(), 'Asia/Dhaka').getTime() + 86_400_000), 'yyyy-MM-dd'),

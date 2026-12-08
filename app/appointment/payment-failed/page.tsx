@@ -1,6 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { AlertCircle, RefreshCw, Calendar, ArrowLeft } from 'lucide-react';
+import NewLoginNotice from '@/components/payment/NewLoginNotice';
+import RetryPaymentButton from '@/components/payment/RetryPaymentButton';
 
 export const metadata = {
     title: 'Payment Incomplete | Clinic',
@@ -10,11 +12,12 @@ export const metadata = {
 export default async function PaymentFailedPage({
     searchParams
 }: {
-    searchParams: Promise<{ appointment_id?: string; tran_id?: string; error?: string }>;
+    searchParams: Promise<{ appointment_id?: string; tran_id?: string; error?: string; verify?: string }>;
 }) {
     const params = await searchParams;
     const appointmentId = params.appointment_id;
     const tranId = params.tran_id;
+    const unconfirmed = params.verify === '1';
     const errorMsg = params.error || 'The payment process was not completed.';
 
     return (
@@ -32,13 +35,15 @@ export default async function PaymentFailedPage({
                     </div>
 
                     <div className="card-body p-4 p-md-5">
+                        <NewLoginNotice />
                         <div className="alert alert-warning text-start rounded-3 mb-4 small">
                             <p className="fw-semibold mb-1">
                                 <i className="bi bi-info-circle me-1"></i>What happens to my appointment?
                             </p>
                             <p className="mb-0 text-secondary">
-                                If you booked an appointment, your time slot may still be temporarily reserved as <strong>Unpaid</strong>. 
-                                You can retry payment online now, pay later from your patient dashboard, or settle the fee at the clinic counter.
+                                {unconfirmed
+                                    ? 'If money was taken from your account, do not pay again. Check My Appointments in a few minutes, or show the reference below at the clinic counter.'
+                                    : 'Your appointment is still booked as Unpaid. You can try the payment again, or pay at the clinic counter.'}
                             </p>
                             {tranId && (
                                 <p className="mb-0 mt-2 font-monospace text-muted small">
@@ -47,15 +52,16 @@ export default async function PaymentFailedPage({
                             )}
                         </div>
 
-                        <div className="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                            {appointmentId ? (
+                        <div className="d-flex flex-column flex-sm-row flex-wrap justify-content-center gap-2">
+                            {appointmentId && !unconfirmed && <RetryPaymentButton appointmentId={appointmentId} />}
+                            {appointmentId || unconfirmed ? (
                                 <Link
                                     href={`/patient/appointments`}
                                     className="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 px-4 py-2"
                                     style={{ backgroundColor: '#1B2978', borderColor: '#1B2978' }}
                                 >
                                     <RefreshCw size={16} />
-                                    <span>View & Pay in Appointments</span>
+                                    <span>My Appointments</span>
                                 </Link>
                             ) : (
                                 <Link

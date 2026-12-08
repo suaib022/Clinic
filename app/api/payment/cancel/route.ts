@@ -1,58 +1,17 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { handlePaymentCancel } from '@/lib/payment/sslcommerz';
-
-async function parsePayload(req: NextRequest): Promise<Record<string, any>> {
-    const contentType = req.headers.get('content-type') || '';
-    if (contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data')) {
-        const formData = await req.formData();
-        const obj: Record<string, any> = {};
-        formData.forEach((val, key) => {
-            obj[key] = typeof val === 'string' ? val : val.name;
-        });
-        return obj;
-    } else if (contentType.includes('application/json')) {
-        return await req.json();
-    } else {
-        const obj: Record<string, any> = {};
-        req.nextUrl.searchParams.forEach((val, key) => {
-            obj[key] = val;
-        });
-        return obj;
-    }
-}
+import { parsePayload, toPage } from '@/lib/payment/http';
 
 export async function POST(req: NextRequest) {
     try {
-        const payload = await parsePayload(req);
-        console.info('[SSLCommerz Cancel] Payment cancelled for tran_id:', payload.tran_id);
-
-        const result = await handlePaymentCancel(payload);
-
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || `${req.nextUrl.protocol}//${req.nextUrl.host}`;
-        const redirectUrl = new URL('/appointment/payment-failed', appUrl);
-        if (result.appointmentId) {
-            redirectUrl.searchParams.set('appointment_id', result.appointmentId);
-        }
-        if (result.tran_id) {
-            redirectUrl.searchParams.set('tran_id', result.tran_id);
-        }
-        redirectUrl.searchParams.set('error', 'Payment was cancelled');
-
-        return NextResponse.redirect(redirectUrl.toString(), 303);
-    } catch (err: any) {
-        console.error('[SSLCommerz Cancel] Exception:', err);
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || `${req.nextUrl.protocol}//${req.nextUrl.host}`;
-        const redirectUrl = new URL('/appointment/payment-failed', appUrl);
-        redirectUrl.searchParams.set('error', 'Payment was cancelled');
-        return NextResponse.redirect(redirectUrl.toString(), 303);
+        const result = await handlePaymentCancel(await parsePayload(req));
+        return toPage(req, '/appointment/payment-failed', { appointment_id: result.appointmentId, tran_id: result.tran_id, error: result.error });
+    } catch (err) {
+        console.error('[SSLCommerz cancel]', err);
+        return toPage(req, '/appointment/payment-failed', { error: 'The payment was not completed.' });
     }
 }
 
 export async function GET(req: NextRequest) {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || `${req.nextUrl.protocol}//${req.nextUrl.host}`;
-    const redirectUrl = new URL('/appointment/payment-failed', appUrl);
-    req.nextUrl.searchParams.forEach((val, key) => {
-        redirectUrl.searchParams.set(key, val);
-    });
-    return NextResponse.redirect(redirectUrl.toString(), 303);
+    return toPage(req, '/appointment/payment-failed', Object.fromEntries(req.nextUrl.searchParams));
 }

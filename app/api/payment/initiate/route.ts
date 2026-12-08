@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { initiatePayment } from '@/lib/payment/sslcommerz';
+import { requestOrigin } from '@/lib/payment/http';
 
 export async function POST(req: NextRequest) {
     try {
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
         // Fetch appointment details
         const { data: appt, error: apptError } = await supabaseAdmin
             .from('appointments')
-            .select('id, doctor_id, patient_id, appointment_date, start_time, serial_no, payment_status, paid_amount')
+            .select('id, doctor_id, patient_id, appointment_date, start_time, serial_no, payment_status, paid_amount, status')
             .eq('id', appointment_id)
             .single();
 
@@ -31,6 +32,13 @@ export async function POST(req: NextRequest) {
         if (appt.payment_status === 'paid') {
             return NextResponse.json(
                 { success: false, error: 'This appointment has already been paid for' },
+                { status: 400 }
+            );
+        }
+
+        if (appt.payment_status === 'refunded' || appt.status === 'cancelled' || appt.status === 'no_show') {
+            return NextResponse.json(
+                { success: false, error: 'This appointment can no longer be paid for' },
                 { status: 400 }
             );
         }
@@ -59,6 +67,7 @@ export async function POST(req: NextRequest) {
         const amount = Number(doctorFeeRecord?.consultation_fee || 1200);
 
         const result = await initiatePayment({
+            baseUrl: requestOrigin(req),
             appointmentId: appt.id,
             patientId: appt.patient_id,
             doctorId: appt.doctor_id,
