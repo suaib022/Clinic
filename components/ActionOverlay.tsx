@@ -53,7 +53,7 @@ export default function ActionOverlay() {
 
     window.fetch = async (input, init) => {
       const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
-      if (Date.now() > until || init?.keepalive || headers.has('next-router-prefetch')) return original(input, init);
+      if (Date.now() > until || init?.keepalive || headers.has('next-router-prefetch') || headers.has('x-no-loading')) return original(input, init);
       pending++;
       clearTimeout(hide);
       lock(true);

@@ -1,4 +1,5 @@
 'use client';
+import PatientEmail from '@/components/PatientEmail';
 import React, { useState, useTransition, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { StatusBadge, VisitSourceBadge, PriorityFlag } from '@/components/appointments/StatusBadge';
@@ -420,6 +421,7 @@ export default function BookingsClient({
                                     <span>{a.patient.mobile}</span>
                                 </a>
                             )}
+                            <PatientEmail uhid={a.patient?.uhid} className="px-2 py-1 rounded-pill border bg-white text-primary fw-semibold small shadow-xs" />
                             <VisitSourceBadge source={a.visit_source} />
                             <PriorityFlag isPriority={a.is_priority} reason={a.priority_reason} />
                             <StatusBadge status={a.status} />

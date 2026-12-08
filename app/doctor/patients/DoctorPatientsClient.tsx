@@ -1,5 +1,6 @@
 'use client';
 
+import PatientEmail from '@/components/PatientEmail';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
@@ -49,7 +50,7 @@ export default function DoctorPatientsClient({ initialPatients, initialQuery, cu
                                     <tr key={p.patient_id}>
                                         <td className="fw-medium">{p.full_name}</td>
                                         <td>{p.uhid || '-'}</td>
-                                        <td>{p.mobile_no}</td>
+                                        <td>{p.mobile_no}<PatientEmail uhid={p.uhid} className="d-block small" /></td>
                                         <td>{p.total_visits}</td>
                                         <td>{p.last_visit_date ? format(parseISO(p.last_visit_date), 'MMM d, yyyy') : '-'}</td>
                                         <td>{p.next_appointment_date ? format(parseISO(p.next_appointment_date), 'MMM d, yyyy') : '-'}</td>

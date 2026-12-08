@@ -1,4 +1,5 @@
 'use client';
+import PatientEmail from '@/components/PatientEmail';
 import { useMemo, useState } from 'react';
 import type { StaffSnapshot } from '@/lib/queue/server';
 import type { QueueAppointment, Suggestion, PatientEstimate } from '@/lib/queue/engine';
@@ -220,6 +221,7 @@ export function WaitingList({ snap, busy, onRow, onSelectAppt, onSendToLab, read
                     {a.patientUhid} · Booked {fmtTime(a.bookedAt)}
                     {waiting && e?.expectedStartAt != null && <> · Expected {fmtTime(e.expectedStartAt)}</>}
                     {a.status === 'checked_in' && a.checkedInAt != null && <> · Arrived {fmtTime(a.checkedInAt)}</>}
+                    <PatientEmail uhid={a.patientUhid} className="d-block" />
                   </div>
                 </div>
                 <div className="d-flex align-items-center gap-2">{stageBadge(e, a)}</div>

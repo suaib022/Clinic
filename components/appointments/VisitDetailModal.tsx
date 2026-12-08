@@ -1,5 +1,6 @@
 'use client';
 
+import PatientEmail from '@/components/PatientEmail';
 import React, { useEffect, useState } from 'react';
 import { StatusBadge, VisitSourceBadge, PriorityFlag } from './StatusBadge';
 import {
@@ -270,6 +271,7 @@ export default function VisitDetailModal({ appt, onClose, doctorName, speciality
                           </a>
                         </>
                       )}
+                      <PatientEmail uhid={uhid} className="text-primary fw-semibold" />
                     </div>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import PatientEmail from '@/components/PatientEmail';
 import React, { useState, useMemo } from 'react';
 import { formatTime, formatTimeOnly } from '@/lib/format';
 
@@ -360,6 +361,7 @@ export default function DoctorTodayAppointmentsClient({
                                                         <span className="badge bg-light text-secondary border me-1">{p?.uhid || 'UHID'}</span>
                                                         {p?.gender && <span className="me-2">{p.gender}</span>}
                                                         {p?.mobile && <span className="text-secondary"><Phone size={11} className="inline me-0.5" />{p.mobile}</span>}
+                                                        <PatientEmail uhid={p?.uhid} className="d-block text-secondary" />
                                                     </div>
                                                 </td>
 
@@ -486,6 +488,10 @@ export default function DoctorTodayAppointmentsClient({
                                                 <div>
                                                     <span className="text-muted">Mobile: </span>
                                                     <span className="text-dark">{detailModalAppt.patient?.mobile || 'N/A'}</span>
+                                                </div>
+                                                <div>
+                                                    <span className="text-muted">Email: </span>
+                                                    <PatientEmail uhid={detailModalAppt.patient?.uhid} fallback="N/A" />
                                                 </div>
                                                 <div>
                                                     <span className="text-muted">Gender: </span>

@@ -1,5 +1,6 @@
 'use client';
 
+import PatientEmail from '@/components/PatientEmail';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -415,6 +416,7 @@ export default function ChamberClient({
                                             <span>
                                                 <i className="bi bi-telephone me-1" /> {patient.mobile_no || '—'}
                                             </span>
+                                            <PatientEmail uhid={patient.uhid} />
                                             <span>•</span>
                                             <span>
                                                 <i className="bi bi-geo-alt me-1" /> {patient.address || ''} {patient.city || ''}
@@ -1209,7 +1211,7 @@ export default function ChamberClient({
                                                 </tr>
                                                 <tr>
                                                     <td className="fw-semibold text-muted">Email Address</td>
-                                                    <td>{patient.email || '—'}</td>
+                                                    <td><PatientEmail uhid={patient.uhid} fallback="—" /></td>
                                                 </tr>
                                                 <tr>
                                                     <td className="fw-semibold text-muted">Residential Address</td>
@@ -1271,9 +1273,7 @@ export default function ChamberClient({
                                         </li>
                                         <li className="d-flex justify-content-between">
                                             <span className="text-muted">Email:</span>
-                                            <span className="text-truncate" style={{ maxWidth: 170 }}>
-                                                {patient.email || '—'}
-                                            </span>
+                                            <span className="text-truncate" style={{ maxWidth: 170 }}><PatientEmail uhid={patient.uhid} fallback="—" /></span>
                                         </li>
                                         <li className="d-flex justify-content-between">
                                             <span className="text-muted">Guardian:</span>
