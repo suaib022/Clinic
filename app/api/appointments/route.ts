@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { createPatientAccount } from "@/lib/agent/register";
+import { notifyAppointment } from "@/lib/mail/notify";
 import { addMinutes, parse, format } from "date-fns";
 import { toZonedTime } from 'date-fns-tz';
 import { generateSlots } from "@/lib/slots";
@@ -27,44 +29,25 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: badDob }, { status: 400 });
       }
 
-      generatedUhid = `UHID${Math.floor(10000000 + Math.random() * 90000000)}`;
-      generatedPin = Math.floor(100000 + Math.random() * 900000).toString();
-      
-      const email = patientData.email || `${generatedUhid.toLowerCase()}@patients.clinic.local`;
-
-      const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
-          email: email,
-          password: generatedPin,
-          email_confirm: true,
-          user_metadata: { full_name: patientData.full_name }
-      });
-
-      if (authError || !authUser.user) {
-          return NextResponse.json({ error: authError?.message || 'Error creating user' }, { status: 500 });
-      }
-
-      const { data: newPatient, error: patientError } = await supabaseAdmin.from('patients').insert({
-          auth_user_id: authUser.user.id,
-          uhid: generatedUhid,
+      const created = await createPatientAccount({
           title: patientData.title,
           full_name: patientData.full_name,
           father_name: patientData.father_name,
           gender: patientData.gender,
           dob: patientData.dob,
           mobile_no: patientData.mobile_no,
-          email: email,
+          email: patientData.email,
           address: patientData.address,
           country: patientData.country,
           state: patientData.state,
           city: patientData.city
-      }).select().single();
-      
-      if (patientError) {
-          await supabaseAdmin.auth.admin.deleteUser(authUser.user.id);
-          return NextResponse.json({ error: patientError.message }, { status: 500 });
+      });
+      if ('error' in created) {
+          return NextResponse.json({ error: created.error }, { status: 500 });
       }
-      
-      finalPatientId = newPatient.id;
+      generatedUhid = created.uhid;
+      generatedPin = created.pin;
+      finalPatientId = created.patientId;
   }
   
   // Rate limiting for appointments based on patient_id
@@ -120,6 +103,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
   }
   
+  const apptId = (data as any)?.id;
+  if (apptId) after(() => notifyAppointment(generatedPin ? 'welcome' : 'booked', apptId, { pin: generatedPin ?? undefined }));
+
   return NextResponse.json({ 
       success: true, 
       appointment: data,

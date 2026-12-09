@@ -2,6 +2,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { notifyAppointment } from '@/lib/mail/notify';
 import { requireRole } from '@/lib/auth/requireRole';
 import { adminNextStatuses, statusRpc, rpcProblem } from '@/lib/appointmentStatus';
 import { todayDhaka } from '@/lib/format';
@@ -25,6 +27,7 @@ export async function updateAppointmentStatus(formData: FormData) {
             ? await supabase.rpc(call.fn, call.args)
             : await supabase.from('appointments').update({ status }).eq('id', id));
         if (problem) console.error('Update appointment status error:', problem);
+        else if (status === 'cancelled') after(() => notifyAppointment('cancelled', id));
     }
     revalidatePath('/admin/appointments');
     revalidatePath('/patient/records');

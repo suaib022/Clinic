@@ -1,6 +1,8 @@
 // Admin booking and rescheduling. Reuses the same availability rules (generateSlots) and the same
 // create_appointment database function as the patient booking API, so business rules stay in one place.
+import { after } from 'next/server';
 import { addMinutes, format, parse } from 'date-fns';
+import { notifyAppointment } from '@/lib/mail/notify';
 import { toZonedTime } from 'date-fns-tz';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -11,7 +13,7 @@ export const UUID = /^[0-9a-f-]{36}$/i;
 export const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const TIME = /^\d{2}:\d{2}(:\d{2})?$/;
 
-export type BookingResult = { ok: true; reference: string } | { ok: false; error: string };
+export type BookingResult = { ok: true; reference: string; appointmentId?: string } | { ok: false; error: string };
 
 const todayDhaka = () => format(toZonedTime(new Date(), 'Asia/Dhaka'), 'yyyy-MM-dd');
 
@@ -24,7 +26,7 @@ export function validateRequest(input: { patientId?: string; doctorId: string; d
   return null;
 }
 
-async function bookSlot(patientId: string, doctorId: string, date: string, startTimeRaw: string, exemptAppointmentId?: string): Promise<BookingResult> {
+export async function bookSlot(patientId: string, doctorId: string, date: string, startTimeRaw: string, exemptAppointmentId?: string): Promise<BookingResult> {
   const startTime = startTimeRaw.length === 5 ? `${startTimeRaw}:00` : startTimeRaw;
 
   // Daily limit per patient (ignores the appointment being moved, which is cancelled first).
@@ -56,13 +58,15 @@ async function bookSlot(patientId: string, doctorId: string, date: string, start
     return { ok: false, error: 'Could not save the appointment' };
   }
   const reference = (data as any)?.reference ?? (data as any)?.appointment_id ?? (data as any)?.id ?? 'saved';
-  return { ok: true, reference: String(reference) };
+  return { ok: true, reference: String(reference), appointmentId: (data as any)?.id };
 }
 
 export async function adminBook(input: { patientId: string; doctorId: string; date: string; startTime: string }): Promise<BookingResult> {
   const bad = validateRequest(input);
   if (bad) return { ok: false, error: bad };
-  return bookSlot(input.patientId, input.doctorId, input.date, input.startTime);
+  const r = await bookSlot(input.patientId, input.doctorId, input.date, input.startTime);
+  if (r.ok && r.appointmentId) { const id = r.appointmentId; after(() => notifyAppointment('booked', id)); }
+  return r;
 }
 
 export async function adminReschedule(input: { appointmentId: string; doctorId: string; date: string; startTime: string }): Promise<BookingResult> {
@@ -93,8 +97,12 @@ export async function adminReschedule(input: { appointmentId: string; doctorId: 
   if (cancelErr) return { ok: false, error: `Could not move the appointment: ${cancelErr.message}` };
 
   // 2) book the new slot.
+  const oldWhen = `${old.appointment_date} ${String(old.start_time).slice(0, 5)}`;
   const booked = await bookSlot(old.patient_id, input.doctorId, input.date, input.startTime, input.appointmentId);
-  if (booked.ok) return booked;
+  if (booked.ok) {
+    if (booked.appointmentId) { const id = booked.appointmentId; after(() => notifyAppointment('rescheduled', id, { oldWhen })); }
+    return booked;
+  }
 
   // 3) restore the original booking so nothing is lost.
   const restore = await supabaseAdmin.rpc('create_appointment', {
