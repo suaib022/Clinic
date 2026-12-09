@@ -48,6 +48,8 @@ interface StagedFile {
 }
 
 const AGENT_ID = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID || 'agent_0801m3m5germeb8s6vcsfs3evnfg';
+// Matches the agent's first message in ElevenLabs.
+const AGENT_GREETING = /^hello, thank you for calling the clinic/i;
 
 /**
  * Exact SVG Mascot from adaaapt.com
@@ -196,7 +198,6 @@ export default function HealthcareChatWidget() {
     }, [addSystemMessage]);
 
     // Initialize or Start ElevenLabs WebRTC session
-    const lastAgentTextRef = useRef({ text: '', at: 0 });
     const startSession = async (voiceMode = true) => {
         setErrorMsg(null);
         setConnectionStatus('connecting');
@@ -238,12 +239,26 @@ export default function HealthcareChatWidget() {
                     }
                 },
                 onMessage: (message: any) => {
+                    if (message.source === 'user' || message.role === 'user') {
+                        // Typed messages are already added in handleSendMessage; only spoken ones arrive here as new text.
+                        const spoken = (message.message || message.text || '').trim();
+                        if (!spoken) return;
+                        setMessages(prev => {
+                            const last = [...prev].reverse().find(m => m.sender === 'user');
+                            if (last && last.text.trim() === spoken && Date.now() - Number(last.id.split('_').pop()) < 5000) return prev;
+                            return [...prev, {
+                                id: `msg_user_${Date.now()}`,
+                                sender: 'user',
+                                text: spoken,
+                                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            }];
+                        });
+                        return;
+                    }
                     if (message.source === 'ai' || message.role === 'assistant') {
                         const text = message.message || message.text || '';
-                        // The agent greets via both its first message and the workflow Welcome node; show it once.
-                        const dup = lastAgentTextRef.current.text === text && Date.now() - lastAgentTextRef.current.at < 4000;
-                        lastAgentTextRef.current = { text, at: Date.now() };
-                        if (text.trim() && !dup) {
+                        // The panel already opens with a welcome, so the agent's spoken greeting is not repeated as text.
+                        if (text.trim() && !AGENT_GREETING.test(text.trim())) {
                             handleAgentMessage(text);
                         }
                     }
