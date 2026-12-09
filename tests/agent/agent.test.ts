@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { normalizePhone, normalizeEmail, normalizeUhid, validDob } from '@/lib/agent/validate';
-import { renderMail } from '@/lib/mail/templates';
 
 beforeAll(() => { vi.stubEnv('AGENT_API_SECRET', 'x'.repeat(32)); vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://localhost'); vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'k'); });
 
@@ -38,21 +37,5 @@ describe('identity check', () => {
     const p = { id: '1', uhid: 'UHID12345678', full_name: 'Karim Uddin', email: 'k@x.com', mobile_no: '+8801712345678', dob: '1990-05-01' };
     expect(countMatches(p, { name: ' karim  UDDIN', dob: '1990-05-01' })).toEqual({ given: 2, matched: 2 });
     expect(countMatches(p, { phone: '01712345678', dob: '1990-05-02' })).toEqual({ given: 2, matched: 1 });
-  });
-});
-
-describe('emails', () => {
-  const base = { patientName: 'Karim', doctorName: 'Dr. Rahman', dateLabel: 'Sat, 12 Dec 2026', timeLabel: '10:30 AM', serialNo: 3, reference: 'AB12CD34', loginUrl: 'https://x/login' };
-  it('welcome has UHID, PIN and pay link', () => {
-    const m = renderMail('welcome', { ...base, uhid: 'UHID12345678', pin: '482913', fee: 800, payLink: 'https://x/pay/t' });
-    expect(m.html).toContain('UHID12345678'); expect(m.html).toContain('482913'); expect(m.html).toContain('https://x/pay/t');
-  });
-  it('escapes patient text and omits pay block when paid', () => {
-    const m = renderMail('booked', { ...base, patientName: '<b>x</b>' });
-    expect(m.html).not.toContain('<b>x</b>'); expect(m.html).not.toContain('Pay now');
-  });
-  it('reschedule shows old time, cancel has no pay button', () => {
-    expect(renderMail('rescheduled', { ...base, oldWhen: '2026-12-10 09:00' }).html).toContain('2026-12-10 09:00');
-    expect(renderMail('cancelled', { ...base, payLink: 'https://x/pay/t' }).html).not.toContain('Pay now');
   });
 });

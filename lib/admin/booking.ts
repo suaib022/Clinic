@@ -1,8 +1,6 @@
 // Admin booking and rescheduling. Reuses the same availability rules (generateSlots) and the same
 // create_appointment database function as the patient booking API, so business rules stay in one place.
-import { after } from 'next/server';
 import { addMinutes, format, parse } from 'date-fns';
-import { notifyAppointment } from '@/lib/mail/notify';
 import { toZonedTime } from 'date-fns-tz';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -65,7 +63,6 @@ export async function adminBook(input: { patientId: string; doctorId: string; da
   const bad = validateRequest(input);
   if (bad) return { ok: false, error: bad };
   const r = await bookSlot(input.patientId, input.doctorId, input.date, input.startTime);
-  if (r.ok && r.appointmentId) { const id = r.appointmentId; after(() => notifyAppointment('booked', id)); }
   return r;
 }
 
@@ -97,12 +94,8 @@ export async function adminReschedule(input: { appointmentId: string; doctorId: 
   if (cancelErr) return { ok: false, error: `Could not move the appointment: ${cancelErr.message}` };
 
   // 2) book the new slot.
-  const oldWhen = `${old.appointment_date} ${String(old.start_time).slice(0, 5)}`;
   const booked = await bookSlot(old.patient_id, input.doctorId, input.date, input.startTime, input.appointmentId);
-  if (booked.ok) {
-    if (booked.appointmentId) { const id = booked.appointmentId; after(() => notifyAppointment('rescheduled', id, { oldWhen })); }
-    return booked;
-  }
+  if (booked.ok) return booked;
 
   // 3) restore the original booking so nothing is lost.
   const restore = await supabaseAdmin.rpc('create_appointment', {

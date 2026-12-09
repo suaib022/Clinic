@@ -1,11 +1,11 @@
-// Creates a login account (random 6-digit PIN as the password) and the patient profile. Used by the website booking API and Aura.
+// Creates a login account (default password 123456 for everyone) and the patient profile. Used by the website booking API and Aura.
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 export type NewPatient = { full_name: string; mobile_no: string; email?: string | null; dob?: string; gender?: string } & Record<string, unknown>;
 
 export async function createPatientAccount(p: NewPatient): Promise<{ error: string } | { patientId: string; uhid: string; pin: string; email: string }> {
   const uhid = `UHID${Math.floor(10000000 + Math.random() * 90000000)}`;
-  const pin = Math.floor(100000 + Math.random() * 900000).toString();
+  const pin = '123456';
   const email = p.email || `${uhid.toLowerCase()}@patients.clinic.local`;
 
   const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({

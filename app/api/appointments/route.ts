@@ -1,8 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { NextResponse, after } from "next/server";
+import { NextResponse } from "next/server";
 import { createPatientAccount } from "@/lib/agent/register";
-import { notifyAppointment } from "@/lib/mail/notify";
 import { addMinutes, parse, format } from "date-fns";
 import { toZonedTime } from 'date-fns-tz';
 import { generateSlots } from "@/lib/slots";
@@ -103,8 +102,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 });
   }
   
-  const apptId = (data as any)?.id;
-  if (apptId) after(() => notifyAppointment(generatedPin ? 'welcome' : 'booked', apptId, { pin: generatedPin ?? undefined }));
 
   return NextResponse.json({ 
       success: true, 

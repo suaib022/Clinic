@@ -3,7 +3,6 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { generateSlots } from '@/lib/slots';
 import { bookSlot, validateRequest } from '@/lib/admin/booking';
-import { notifyAppointment, notifyWelcomeOnly } from '@/lib/mail/notify';
 import { todayDhaka } from '@/lib/format';
 import { readToken, signToken } from './auth';
 import { createPatientAccount } from './register';
@@ -113,10 +112,8 @@ export async function book(b: In): Promise<Out> {
 
   const r = await bookSlot(patientId, b.doctor_id, b.date, time);
   if (!r.ok || !r.appointmentId) {
-    if (pin) await notifyWelcomeOnly(patientId, pin); // the account exists, so the patient still gets the login details
     return fail(r.ok ? 'Could not save the appointment.' : r.error, { reason: 'booking_failed', registered: !!pin, uhid });
   }
-  const mailed = await notifyAppointment(pin ? 'welcome' : 'booked', r.appointmentId, { pin });
   const [{ data: a }, { data: d }] = await Promise.all([
     supabaseAdmin.from('appointments').select('serial_no, payment_status').eq('id', r.appointmentId).single(),
     supabaseAdmin.from('doctors').select('consultation_fee').eq('id', b.doctor_id).single(),
@@ -124,7 +121,7 @@ export async function book(b: In): Promise<Out> {
   return {
     ok: true, appointment_id: r.appointmentId, ref: r.appointmentId.slice(0, 8).toUpperCase(), serial_no: a?.serial_no,
     date: b.date, time: time.slice(0, 5), fee: d?.consultation_fee, uhid, email,
-    email_sent: mailed, payment_link_emailed: mailed && a?.payment_status !== 'paid', new_patient: !!pin,
+    new_patient: !!pin, login_password: pin ? '123456' : undefined,
   };
 }
 
@@ -140,8 +137,7 @@ export async function cancel(b: In): Promise<Out> {
   const { data, error } = await supabaseAdmin.rpc('agent_cancel_appointment', { p_appointment_id: b.appointment_id, p_patient_id: pid, p_reason: 'Cancelled by patient via Aura' });
   if (error) return fail('Could not cancel right now.');
   if (!data?.ok) return fail(CANCEL_MSG[data?.reason] ?? 'Could not cancel.', { reason: data?.reason });
-  const mailed = await notifyAppointment('cancelled', b.appointment_id);
-  return { ok: true, cancelled: true, ref: String(b.appointment_id).slice(0, 8).toUpperCase(), email_sent: mailed };
+  return { ok: true, cancelled: true, ref: String(b.appointment_id).slice(0, 8).toUpperCase() };
 }
 
 export async function reschedule(b: In): Promise<Out> {
@@ -179,6 +175,5 @@ export async function reschedule(b: In): Promise<Out> {
     await supabaseAdmin.from('appointments').update({ payment_status: 'paid', paid_amount: old.paid_amount, payment_id: old.payment_id }).eq('id', newId);
     await supabaseAdmin.from('payments').update({ appointment_id: newId }).eq('appointment_id', old.id);
   }
-  const mailed = await notifyAppointment('rescheduled', newId, { oldWhen: `${old.appointment_date} ${String(old.start_time).slice(0, 5)}` });
-  return { ok: true, appointment_id: newId, ref: newId.slice(0, 8).toUpperCase(), serial_no: slot.serial_no, date: b.date, time: time.slice(0, 5), email_sent: mailed, already_paid: old.payment_status === 'paid' };
+  return { ok: true, appointment_id: newId, ref: newId.slice(0, 8).toUpperCase(), serial_no: slot.serial_no, date: b.date, time: time.slice(0, 5), already_paid: old.payment_status === 'paid' };
 }
