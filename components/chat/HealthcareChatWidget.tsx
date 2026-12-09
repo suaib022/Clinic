@@ -115,7 +115,8 @@ export default function HealthcareChatWidget() {
     const conversationRef = useRef<any>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const autoSettleTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const sessionSeq = useRef(0); // callbacks of a replaced session must not touch the new one
+    const voiceActive = isConnected && mode === 'voice';
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -167,38 +168,15 @@ export default function HealthcareChatWidget() {
                 timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             }
         ]);
-
-        const lower = agentText.toLowerCase();
-        const hasReference = /reference\s*(?:number\s*)?(?:is\s*)?#?([a-f0-9]{8}|[A-Za-z0-9_-]{6,})/i.test(lower);
-        const isSettlementConfirmation =
-            hasReference &&
-            (lower.includes('appointment') ||
-                lower.includes('booked') ||
-                lower.includes('scheduled') ||
-                lower.includes('triage') ||
-                lower.includes('refill') ||
-                lower.includes('ticket'));
-
-        if (isSettlementConfirmation) {
-            console.log('[Aura Widget] Detected confirmation reference. Queuing auto-settlement in 6s...');
-            if (autoSettleTimerRef.current) clearTimeout(autoSettleTimerRef.current);
-            autoSettleTimerRef.current = setTimeout(async () => {
-                console.log('[Aura Widget] Executing auto-settle session end...');
-                if (conversationRef.current) {
-                    try {
-                        await conversationRef.current.endSession();
-                    } catch (e) {}
-                }
-                setIsConnected(false);
-                setConnectionStatus('disconnected');
-                setAgentSpeaking(false);
-                addSystemMessage('Consultation finalized. Transcript synchronized to your chart.');
-            }, 6000);
-        }
-    }, [addSystemMessage]);
+    }, []);
 
     // Initialize or Start ElevenLabs WebRTC session
     const startSession = async (voiceMode = true) => {
+        // A text chat may already be open; end it quietly so the voice call really starts.
+        const prev = conversationRef.current;
+        conversationRef.current = null;
+        const mySeq = ++sessionSeq.current;
+        if (prev) { try { await prev.endSession(); } catch (e) {} }
         setErrorMsg(null);
         setConnectionStatus('connecting');
         setMode(voiceMode ? 'voice' : 'text');
@@ -212,12 +190,15 @@ export default function HealthcareChatWidget() {
                 agentId: AGENT_ID,
                 textOnly: !voiceMode,
                 onConnect: ({ conversationId: id }) => {
+                    if (mySeq !== sessionSeq.current) return;
                     console.log('[ElevenLabs] Connected with session id:', id);
                     setConversationId(id);
                     setIsConnected(true);
                     setConnectionStatus('connected');
                 },
                 onDisconnect: () => {
+                    if (mySeq !== sessionSeq.current) return;
+                    conversationRef.current = null;
                     console.log('[ElevenLabs] Disconnected');
                     setIsConnected(false);
                     setConnectionStatus('disconnected');
@@ -228,6 +209,7 @@ export default function HealthcareChatWidget() {
                     }
                 },
                 onError: (err: any) => {
+                    if (mySeq !== sessionSeq.current) return;
                     console.error('[ElevenLabs Error]:', err);
                     setErrorMsg('Voice connection issue. Switched to secure text mode.');
                     setIsConnected(false);
@@ -279,9 +261,12 @@ export default function HealthcareChatWidget() {
     };
 
     const endSession = async () => {
-        if (conversationRef.current) {
+        sessionSeq.current++;
+        const c = conversationRef.current;
+        conversationRef.current = null;
+        if (c) {
             try {
-                await conversationRef.current.endSession();
+                await c.endSession();
             } catch (e) {}
         }
         setIsConnected(false);
@@ -395,7 +380,6 @@ export default function HealthcareChatWidget() {
     // End the session only on a real unmount. Depending on conversationId here would
     // close the session the moment it connects and sets the id.
     useEffect(() => () => {
-        if (autoSettleTimerRef.current) clearTimeout(autoSettleTimerRef.current);
         if (conversationRef.current) conversationRef.current.endSession().catch(() => {});
     }, []);
 
@@ -845,7 +829,7 @@ export default function HealthcareChatWidget() {
                             onClick={() => {
                                 setIsOpen(true);
                                 setIsMinimized(false);
-                                if (!isConnected) startSession(true); // Start voice session
+                                if (!voiceActive) startSession(true); // Start voice session
                             }}
                             className="adaapt-call-pill"
                             aria-label="Call Aura AI Healthcare Assistant"
@@ -1218,7 +1202,7 @@ export default function HealthcareChatWidget() {
                                                 <button
                                                     type="button"
                                                     onClick={() => {
-                                                        if (isConnected) {
+                                                        if (voiceActive) {
                                                             endSession();
                                                         } else {
                                                             startSession(true);
@@ -1226,12 +1210,12 @@ export default function HealthcareChatWidget() {
                                                     }}
                                                     className="adaapt-tool-btn"
                                                     style={{
-                                                        backgroundColor: isConnected ? '#fee2e2' : '#ffffff',
-                                                        borderColor: isConnected ? '#ef4444' : '#0E1954'
+                                                        backgroundColor: voiceActive ? '#fee2e2' : '#ffffff',
+                                                        borderColor: voiceActive ? '#ef4444' : '#0E1954'
                                                     }}
-                                                    title={isConnected ? 'End voice call' : 'Start voice call with Aura'}
+                                                    title={voiceActive ? 'End voice call' : 'Start voice call with Aura'}
                                                 >
-                                                    {isConnected ? <PhoneOff size={16} color="#ef4444" strokeWidth={2.2} /> : <Phone size={16} strokeWidth={2.2} />}
+                                                    {voiceActive ? <PhoneOff size={16} color="#ef4444" strokeWidth={2.2} /> : <Phone size={16} strokeWidth={2.2} />}
                                                 </button>
 
                                                 {/* Send Button (Warm Peach Background) */}
