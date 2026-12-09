@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
-import { createPatientAccount } from "@/lib/agent/register";
+import { createPatientAccount } from "@/lib/patients/register";
 import { addMinutes, parse, format } from "date-fns";
 import { toZonedTime } from 'date-fns-tz';
 import { generateSlots } from "@/lib/slots";
