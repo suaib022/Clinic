@@ -63,6 +63,7 @@ const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
             { href: '/admin/appointments', label: 'All Appointments', icon: 'bi-calendar-check' },
             { href: '/admin/patients', label: 'Patients', icon: 'bi-person-badge' },
             { href: '/admin/billing', label: 'Billing & Payments', icon: 'bi-receipt' },
+            { href: '/admin/transactions', label: 'Transactions', icon: 'bi-credit-card-2-front' },
         ] },
         { title: 'Clinic', links: [
             { href: '/admin/doctors', label: 'Doctors', icon: 'bi-people' },

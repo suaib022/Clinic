@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import HealthcareChatWidget from '@/components/chat/HealthcareChatWidget';
+import RefreshButton from '@/components/RefreshButton';
 import DashboardSidebar, { type Role } from '@/components/DashboardSidebar';
 import { useAuth } from '@/components/AuthProvider';
 import { createClient } from '@/lib/supabase/client';
@@ -63,6 +64,7 @@ export default function DashboardFrame({ children }: { children: React.ReactNode
         <div className="d-flex align-items-stretch">
             {role && <DashboardSidebar role={role} />}
             <div className="flex-grow-1" style={{ minWidth: 0 }}>{children}</div>
+            <RefreshButton />
         </div>
     );
 }
