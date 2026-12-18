@@ -1,4 +1,21 @@
-# 🏥 Clinic Management & Intelligent Healthcare System
+# 🏥 Oushodh Clinic: hospital management system for Bangladesh
+
+<img src="branding/icon-256.png" width="96" align="right" alt="">
+
+**Oushodh Clinic** (ঔষধ ক্লিনিক) is the hospital system of the [Oushodh](https://oushodh-bd.vercel.app) platform. Hospitals download the Windows app
+([download page](https://oushodh-bd.vercel.app/#/clinic)) or use any browser. It covers booking, live queue, doctor's chamber, laboratory,
+**inpatient wards and beds**, **emergency triage**, billing, reports and audit, in the Oushodh brand (teal and coral, Bangla and English).
+
+| Folder | What it is |
+|---|---|
+| `app/`, `components/`, `lib/` | The Next.js server app (all roles) |
+| `supabase/migrations/` | Database schema, security rules and functions (including inpatient billing and pharmacy) |
+| `desktop/` | Windows desktop app (Electron) and installer build |
+| `docs/HOSPITAL-SETUP.md` | How a hospital goes live: Oushodh Cloud or on-premise |
+
+---
+
+## 🏥 Clinic Management & Intelligent Healthcare System
 
 An enterprise-grade clinic operating system and healthcare platform engineered with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase (PostgreSQL & Storage)**. The system provides real-time queue intelligence, dual-mode clinical triage, paperless medical records, and role-tailored workflows for patients, doctors, compounders, and clinic administrators.
 

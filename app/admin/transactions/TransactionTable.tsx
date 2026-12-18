@@ -12,7 +12,7 @@ export type Txn = {
   gateway: [string, string][];
 };
 
-const NAVY = '#0E1954', CYAN = '#24BCE7';
+const NAVY = '#0B3F39', CYAN = '#24BCE7';
 const money = (n: number, c = 'BDT') => `${c === 'BDT' ? '৳' : c} ${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 const when = (iso?: string | null) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric' });
@@ -68,7 +68,7 @@ export default function TransactionTable({ txns, dateHead, amountHead }: { txns:
 
       {t && (
         <div role="dialog" aria-modal="true" aria-label="Transaction details" style={{ position: 'fixed', inset: 0, zIndex: 1055 }}>
-          <div onClick={close} style={{ position: 'absolute', inset: 0, background: 'rgba(14,25,84,.45)' }} />
+          <div onClick={close} style={{ position: 'absolute', inset: 0, background: 'rgba(11,63,57,.45)' }} />
           <aside style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: 'min(480px,100%)', background: '#fff', boxShadow: '-12px 0 40px rgba(0,0,0,.2)', overflowY: 'auto' }}>
             <div style={{ background: NAVY, color: '#fff', padding: '22px 24px', position: 'relative' }}>
               <button onClick={close} aria-label="Close" style={{ position: 'absolute', top: 14, right: 16, background: 'none', border: 0, color: '#fff', fontSize: 22, cursor: 'pointer' }}>×</button>

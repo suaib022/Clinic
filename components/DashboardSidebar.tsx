@@ -1,5 +1,6 @@
 'use client';
 
+import { ClinicLanguage, useBangla, navBangla } from './ClinicLanguage';
 import Link from 'next/link';
 import { PanelLeft } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -13,6 +14,11 @@ export type Role = 'patient' | 'doctor' | 'admin' | 'compounder' | 'technician';
 
 type NavLink = { href: string; label: string; icon: string };
 
+const inpatient = { title: 'Inpatient & Emergency', links: [
+            { href: '/admin/wards', label: 'Wards & Beds', icon: 'bi-hospital' },
+            { href: '/admin/emergency', label: 'Emergency', icon: 'bi-heart-pulse' },
+        ] };
+
 const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
     patient: [
         { title: '', links: [
@@ -24,6 +30,7 @@ const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
         ] },
         { title: 'Health', links: [
             { href: '/patient/records', label: 'Medical Records', icon: 'bi-file-medical' },
+            { href: '/patient/prescriptions', label: 'Prescriptions', icon: 'bi-capsule' },
             { href: '/patient/members', label: 'My Family / Patients', icon: 'bi-people' },
             { href: '/patient/access-log', label: 'Access Log', icon: 'bi-shield-lock' },
         ] },
@@ -38,6 +45,7 @@ const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
         ] },
         { title: 'Today', links: [
             { href: '/doctor/chamber', label: 'Chamber Desk', icon: 'bi-door-open-fill' },
+            { href: '/doctor/prescriptions', label: 'Prescriptions', icon: 'bi-capsule' },
             { href: '/doctor/queue', label: 'Live Queue', icon: 'bi-broadcast' },
             { href: '/doctor/appointments', label: 'Today\'s Appointments', icon: 'bi-calendar-check' },
         ] },
@@ -46,6 +54,7 @@ const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
             { href: '/doctor/patients', label: 'Patient Records', icon: 'bi-file-medical' },
             { href: '/doctor/feedback', label: 'Patient Feedback', icon: 'bi-chat-square-text' },
         ] },
+        inpatient,
         { title: 'Availability', links: [
             { href: '/doctor/schedule', label: 'My Schedule', icon: 'bi-clock' },
             { href: '/doctor/leave', label: 'Leave Requests', icon: 'bi-calendar-x' },
@@ -63,6 +72,7 @@ const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
             { href: '/admin/appointments', label: 'All Appointments', icon: 'bi-calendar-check' },
             { href: '/admin/patients', label: 'Patients', icon: 'bi-person-badge' },
             { href: '/admin/billing', label: 'Billing & Payments', icon: 'bi-receipt' },
+            { href: '/admin/pharmacy', label: 'Pharmacy', icon: 'bi-capsule' },
             { href: '/admin/transactions', label: 'Transactions', icon: 'bi-credit-card-2-front' },
         ] },
         { title: 'Clinic', links: [
@@ -70,6 +80,7 @@ const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
             { href: '/admin/compounders', label: 'Compounders', icon: 'bi-person-badge-fill' },
             { href: '/admin/specialities', label: 'Departments', icon: 'bi-diagram-3' },
         ] },
+        inpatient,
         { title: 'Queue', links: [
             { href: '/admin/queue-board', label: 'Live Clinic Board', icon: 'bi-broadcast' },
             { href: '/admin/queue-reports', label: 'Queue Reports', icon: 'bi-graph-up' },
@@ -103,6 +114,7 @@ const SECTIONS: Record<Role, Array<{ title: string; links: NavLink[] }>> = {
             { href: '/compounder/bookings', label: 'Appointments', icon: 'bi-calendar-check' },
             { href: '/compounder/walk-in', label: 'Add Walk-in', icon: 'bi-person-plus' },
         ] },
+        inpatient,
         { title: 'Account', links: [
             { href: '/notifications', label: 'Notifications', icon: 'bi-bell' },
             { href: '/account', label: 'Profile', icon: 'bi-person' },
@@ -131,11 +143,15 @@ const ROLE_TITLES: Record<Role, string> = {
 };
 
 export default function DashboardSidebar({ role }: { role: Role }) {
+    const bn = useBangla();
+    const t = (v:string) => bn ? navBangla[v] || v : v;
     const pathname = usePathname();
     const { user } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
     const { unread } = useNotifications(user?.id ?? null, 1);
-    const sections = SECTIONS[role];
+    const sections = process.env.NEXT_PUBLIC_DEMO_MODE === '1'
+        ? SECTIONS[role].filter(section => section.title !== 'Access')
+        : SECTIONS[role];
     const [collapsed, setCollapsed] = useState(false);
     // Read after mount: the server render cannot know the saved choice.
     useEffect(() => setCollapsed(localStorage.getItem('sidebar-collapsed') === '1'), []);
@@ -166,8 +182,8 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                     <i className={`bi ${menuOpen ? 'bi-x-lg' : 'bi-list'}`} aria-hidden="true" />
                 </button>
                 <div className="d-flex align-items-center gap-2">
-                    <i className="bi bi-shield-check" style={{ color: '#1B2978', fontSize: '18px' }} />
-                    <strong style={{ color: '#1B2978', fontSize: '15px' }}>{ROLE_TITLES[role]}</strong>
+                    <img src="/assets/img/oushodh-icon.png" alt="" width={24} height={24} style={{ borderRadius: 6 }} />
+                    <strong style={{ color: '#08826F', fontSize: '15px' }}>{t(ROLE_TITLES[role])}</strong>
                 </div>
                 {user ? <NotificationBell userId={user.id} /> : <span style={{ width: 46 }} />}
                 {menuOpen && (
@@ -178,7 +194,7 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                         <ul className="nav flex-column p-2 m-0" style={{ fontSize: 14 }}>
                             {sections.map((section) => (
                             <React.Fragment key={section.title}>
-                            {section.title && <li className="sidebar-section">{section.title}</li>}
+                            {section.title && <li className="sidebar-section">{t(section.title)}</li>}
                             {section.links.map((link) => {
                                 const isNotifications = link.href === '/notifications';
                                 return (
@@ -190,7 +206,7 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                                         >
                                             <div className="d-flex align-items-center gap-3">
                                                 <i className={`bi ${link.icon}`} />
-                                                <span>{link.label}</span>
+                                                <span>{t(link.label)}</span>
                                             </div>
                                             {isNotifications && unread > 0 && (
                                                 <span
@@ -207,7 +223,7 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                             </React.Fragment>
                             ))}
                             <li className="nav-item px-2 pt-2">
-                                <SidebarLogoutButton />
+                                <ClinicLanguage /><SidebarLogoutButton />
                             </li>
                         </ul>
                     </nav>
@@ -229,9 +245,9 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                 className={`dashboard-sidebar bg-white shadow-sm d-none d-md-flex flex-column flex-shrink-0${collapsed ? ' is-collapsed' : ''}${animate ? ' is-animated' : ''}`}
             >
                 <div className="d-flex align-items-center mb-2">
-                    <h6 className="sidebar-title sidebar-fade m-0 fw-bold" style={{ color: '#1B2978' }}>
-                        <i className="bi bi-shield-check me-2" />
-                        {ROLE_TITLES[role]}
+                    <h6 className="sidebar-title sidebar-fade m-0 fw-bold oc-side-brand" style={{ color: '#08826F' }}>
+                        <img src="/assets/img/oushodh-icon.png" alt="" width={30} height={30} />
+                        <span><b>{t(ROLE_TITLES[role])}</b><small>Oushodh Clinic</small></span>
                     </h6>
                     <button type="button" className="sidebar-toggle" onClick={toggleCollapsed} aria-expanded={!collapsed}
                         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
@@ -241,7 +257,7 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                 <ul className="sidebar-list nav nav-pills flex-column flex-nowrap flex-grow-1">
                     {sections.map((section) => (
                         <React.Fragment key={section.title}>
-                            {section.title && <li className="sidebar-section"><span className="sidebar-fade">{section.title}</span></li>}
+                            {section.title && <li className="sidebar-section"><span className="sidebar-fade">{t(section.title)}</span></li>}
                             {section.links.map((link) => {
                                 const hasUnread = link.href === '/notifications' && unread > 0;
                                 return (
@@ -249,11 +265,11 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                                         <Link
                                             href={link.href}
                                             className={`nav-link d-flex align-items-center position-relative rounded-3 ${isActive(link.href) ? 'active-nav-link' : 'text-dark hover-bg-light'}`}
-                                            title={collapsed ? link.label : undefined}
-                                            aria-label={link.label}
+                                            title={collapsed ? t(link.label) : undefined}
+                                            aria-label={t(link.label)}
                                         >
                                             <i className={`bi ${link.icon}`} aria-hidden="true" />
-                                            <span className="sidebar-label sidebar-fade">{link.label}</span>
+                                            <span className="sidebar-label sidebar-fade">{t(link.label)}</span>
                                             {hasUnread && <span className="sidebar-fade badge rounded-pill bg-danger ms-auto" style={{ fontSize: 11 }}>{unread > 99 ? '99+' : unread}</span>}
                                             {hasUnread && collapsed && <span className="position-absolute rounded-circle bg-danger" style={{ top: 4, right: 6, width: 8, height: 8 }} />}
                                         </Link>
@@ -264,7 +280,7 @@ export default function DashboardSidebar({ role }: { role: Role }) {
                     ))}
                 </ul>
                 <div className="pt-2 mt-2 border-top">
-                    <SidebarLogoutButton />
+                    {!collapsed && <ClinicLanguage />}<SidebarLogoutButton />
                 </div>
             </div>
         </>

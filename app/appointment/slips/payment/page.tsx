@@ -7,7 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import PrintButton from '@/components/PrintButton';
 
 export const metadata = {
-    title: 'SSLCommerz Payment Receipt | Clinic',
+    title: 'SSLCommerz Payment Receipt | Oushodh Clinic',
     description: 'Official SSLCommerz Payment Advice & Transaction Slip'
 };
 

@@ -7,6 +7,7 @@ import { BarChart, ProgressBar } from '@/components/admin/charts';
 import { todayDhaka } from '@/lib/format';
 import { RANGES, resolveRange, dhakaDayStart, dhakaDayEnd } from '@/lib/admin/dateRange';
 import AutoFilterForm from '@/components/AutoFilterForm';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 export default async function AdminDashboard(props: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { role } = await requireRole(['admin', 'doctor', 'compounder']);
   if (role !== 'admin') redirect('/login');
@@ -22,6 +23,18 @@ export default async function AdminDashboard(props: { searchParams: Promise<Reco
     supabase.from('doctor_leave_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('patients').select('id, full_name, uhid, created_at').order('created_at', { ascending: false }).limit(5),
   ]);
+  const [bedRows, admittedCount, erRows] = await Promise.all([
+    supabaseAdmin.from('beds').select('status').limit(20000),
+    supabaseAdmin.from('admissions').select('*', { count: 'exact', head: true }).eq('status', 'admitted'),
+    supabaseAdmin.from('emergency_cases').select('triage').in('status', ['waiting', 'in_treatment', 'observation']).limit(5000),
+  ]);
+  const bedList = bedRows.data ?? [];
+  const bedCount = (st: string) => bedList.filter((b) => b.status === st).length;
+  const ipd = {
+    total: bedList.length, available: bedCount('available'), occupied: bedCount('occupied'), cleaning: bedCount('cleaning'),
+    admitted: admittedCount.count ?? 0, er: erRows.data?.length ?? 0, erRed: (erRows.data ?? []).filter((e) => e.triage === 'red').length,
+    occupancy: bedList.length ? Math.round((bedCount('occupied') / bedList.length) * 100) : 0,
+  };
   const pendingAmount = (pendingPay.data ?? []).reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
   const [doctors, patients, compounders, todayAppts, patientRows, apptRows] = await Promise.all([
@@ -81,23 +94,12 @@ export default async function AdminDashboard(props: { searchParams: Promise<Reco
         <StatCard label="Today's appointments" value={todayAppts.count ?? 0} icon="bi-calendar-check" tone="amber" hint={today} />
       </div>
 
-      {/* Not yet tracked by the database */}
-      <div className="admin-notice-row">
-        {[
-          { label: 'Currently admitted', icon: 'bi-hospital', note: 'No admissions table yet' },
-          { label: 'Available beds', icon: 'bi-door-open', note: 'No beds or rooms table yet' },
-          { label: 'Occupied beds', icon: 'bi-door-closed', note: 'No beds or rooms table yet' },
-          { label: 'Active emergencies', icon: 'bi-exclamation-octagon', note: 'No emergency records table yet' },
-        ].map((c) => (
-          <div key={c.label} className="admin-stat admin-stat-muted">
-            <div className="admin-stat-head">
-              <span className="admin-stat-label">{c.label}</span>
-              <span className="admin-stat-icon tone-gray"><i className={`bi ${c.icon}`} /></span>
-            </div>
-            <div className="admin-stat-value text-muted">—</div>
-            <div className="admin-stat-hint">{c.note}</div>
-          </div>
-        ))}
+      {/* Inpatient and emergency (live) */}
+      <div className="admin-stat-grid">
+        <a href="/admin/wards" className="admin-stat-link"><StatCard label="Currently admitted" value={ipd.admitted} icon="bi-hospital" tone="violet" hint={`${ipd.occupancy}% bed occupancy`} /></a>
+        <a href="/admin/wards" className="admin-stat-link"><StatCard label="Available beds" value={ipd.available} icon="bi-door-open" tone="green" hint={`of ${ipd.total} beds`} /></a>
+        <a href="/admin/wards" className="admin-stat-link"><StatCard label="Occupied beds" value={ipd.occupied} icon="bi-door-closed" tone="blue" hint={`${ipd.cleaning} being cleaned`} /></a>
+        <a href="/admin/emergency" className="admin-stat-link"><StatCard label="Active emergencies" value={ipd.er} icon="bi-heart-pulse" tone="red" hint={ipd.erRed ? `${ipd.erRed} red triage` : 'No red triage'} /></a>
       </div>
 
       {/* Date range */}
@@ -153,7 +155,7 @@ export default async function AdminDashboard(props: { searchParams: Promise<Reco
               <h2>Patient registrations</h2>
               <span className="admin-muted">{range.start} → {range.end}</span>
             </div>
-            <BarChart data={toSeries(regByDay)} color="#3346B5" emptyText="No registrations in this period" />
+            <BarChart data={toSeries(regByDay)} color="#0B9F8A" emptyText="No registrations in this period" />
           </section>
         </div>
         <div className="col-lg-6">
@@ -162,7 +164,7 @@ export default async function AdminDashboard(props: { searchParams: Promise<Reco
               <h2>Appointment trend</h2>
               <span className="admin-muted">{range.start} → {range.end}</span>
             </div>
-            <BarChart data={toSeries(apptByDay)} color="#E46BC9" emptyText="No appointments in this period" />
+            <BarChart data={toSeries(apptByDay)} color="#F2735B" emptyText="No appointments in this period" />
           </section>
         </div>
       </div>

@@ -46,8 +46,8 @@ export function getNotificationMeta(type: string): NotificationMeta {
     case 'checked_in':
       return {
         icon: 'bi-check-circle-fill',
-        color: '#1B2978',
-        bg: '#DDE6F7',
+        color: '#08826F',
+        bg: '#D3F3EA',
         badgeText: 'Checked In',
       };
     case 'doctor_cancellation':
@@ -75,8 +75,8 @@ export function getNotificationMeta(type: string): NotificationMeta {
     case 'session_started':
       return {
         icon: 'bi-door-open-fill',
-        color: '#1B2978',
-        bg: '#DDE6F7',
+        color: '#08826F',
+        bg: '#D3F3EA',
         badgeText: 'Session Started',
       };
     case 'eta_changed':
@@ -89,7 +89,7 @@ export function getNotificationMeta(type: string): NotificationMeta {
     case 'patient_waiting':
       return { icon: 'bi-person-fill-exclamation', color: '#b45309', bg: '#fef3c7', badgeText: 'Patient Waiting' };
     case 'session_ended':
-      return { icon: 'bi-door-closed-fill', color: '#1B2978', bg: '#DDE6F7', badgeText: 'Session Ended' };
+      return { icon: 'bi-door-closed-fill', color: '#08826F', bg: '#D3F3EA', badgeText: 'Session Ended' };
     case 'rebooked':
       return { icon: 'bi-calendar-check-fill', color: '#059669', bg: '#d1fae5', badgeText: 'Rebooked' };
     case 'refund_processed':
@@ -99,7 +99,7 @@ export function getNotificationMeta(type: string): NotificationMeta {
     case 'booking_confirmed':
       return { icon: 'bi-calendar-check-fill', color: '#059669', bg: '#d1fae5', badgeText: 'Booked' };
     case 'new_booking':
-      return { icon: 'bi-calendar-plus-fill', color: '#1B2978', bg: '#DDE6F7', badgeText: 'New Booking' };
+      return { icon: 'bi-calendar-plus-fill', color: '#08826F', bg: '#D3F3EA', badgeText: 'New Booking' };
     case 'appointment_cancelled':
       return { icon: 'bi-calendar-x-fill', color: '#dc2626', bg: '#fee2e2', badgeText: 'Cancelled' };
     case 'appointment_rescheduled':
@@ -107,7 +107,7 @@ export function getNotificationMeta(type: string): NotificationMeta {
     case 'appointment_hold':
       return { icon: 'bi-pause-circle-fill', color: '#b45309', bg: '#fef3c7', badgeText: 'On Hold' };
     case 'appointment_reopened':
-      return { icon: 'bi-arrow-repeat', color: '#1B2978', bg: '#DDE6F7', badgeText: 'Reopened' };
+      return { icon: 'bi-arrow-repeat', color: '#08826F', bg: '#D3F3EA', badgeText: 'Reopened' };
     case 'consultation_done':
       return { icon: 'bi-clipboard2-check-fill', color: '#2563eb', bg: '#dbeafe', badgeText: 'Consultation' };
     case 'visit_completed':
@@ -131,8 +131,8 @@ export function getNotificationMeta(type: string): NotificationMeta {
     default:
       return {
         icon: 'bi-bell-fill',
-        color: '#1B2978',
-        bg: '#EDF4FA',
+        color: '#08826F',
+        bg: '#ECFAF6',
         badgeText: 'Update',
       };
   }

@@ -18,11 +18,11 @@ export default async function DoctorQueuePage() {
     initial = null;
   }
   return (
-    <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+    <main className="main pt-5" style={{ backgroundColor: '#F6FAF9' }}>
       <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
         <div className="flex-grow-1 p-2 p-sm-3 p-md-4" style={{ minWidth: 0 }}>
           <div className="container-fluid px-1 px-sm-2" style={{ maxWidth: 1100 }}>
-            <h2 className="mb-3 pb-2" style={{ color: '#1B2978', borderBottom: '1px solid #E3EAF3' }}>
+            <h2 className="mb-3 pb-2" style={{ color: '#08826F', borderBottom: '1px solid #E2EBE8' }}>
               <i className="bi bi-broadcast me-2" aria-hidden="true"></i>My Live Queue
             </h2>
             <QueueConsole mode="doctor" doctors={[{ id: user.id, full_name: me?.full_name ?? null }]} doctorId={user.id} initial={initial} />

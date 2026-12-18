@@ -1,3 +1,4 @@
+import { doctorNameWithTitle } from '@/lib/site/doctorName';
 import React from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
@@ -57,15 +58,15 @@ export default async function PatientDashboard() {
     }
 
     return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+        <main className="main pt-5" style={{ backgroundColor: '#F6FAF9' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
                 <div className="flex-grow-1 p-4 p-md-5">
                     <div className="container-fluid max-w-1200 mx-auto">
                         
-                        <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
-                            <h2 className="m-0" style={{ color: '#1B2978' }}>Account Overview</h2>
+                        <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
+                            <h2 className="m-0" style={{ color: '#08826F' }}>Account Overview</h2>
                             <div>
-                                <a href="/patient/book" className="btn btn-sm text-white" style={{ backgroundColor: '#3346B5' }}>Book New Appointment</a>
+                                <a href="/patient/book" className="btn btn-sm text-white" style={{ backgroundColor: '#0B9F8A' }}>Book New Appointment</a>
                             </div>
                         </div>
 
@@ -77,7 +78,7 @@ export default async function PatientDashboard() {
                                     <div>
                                         <h6 className="fw-bold mb-1 text-danger">Appointment Cancelled by Doctor</h6>
                                         <div className="small text-dark">
-                                            Your appointment on <strong>{recentDoctorCancellation.appointment_date}</strong> (Serial #{recentDoctorCancellation.serial_no}) with <strong>Dr. {(recentDoctorCancellation.doctors as any)?.full_name || 'your doctor'}</strong> was cancelled ({recentDoctorCancellation.cancel_reason || 'Doctor unavailable'}).
+                                            Your appointment on <strong>{recentDoctorCancellation.appointment_date}</strong> (Serial #{recentDoctorCancellation.serial_no}) with <strong>{doctorNameWithTitle((recentDoctorCancellation.doctors as any)?.full_name, 'your doctor')}</strong> was cancelled ({recentDoctorCancellation.cancel_reason || 'Doctor unavailable'}).
                                             {recentDoctorCancellation.payment_status === 'paid' ? ' You are eligible for a full refund or can rebook another day with fee transferred.' : ' You can easily rebook for an upcoming day.'}
                                         </div>
                                     </div>
@@ -98,7 +99,7 @@ export default async function PatientDashboard() {
                                     <div>
                                         <h6 className="fw-bold mb-1 text-dark">Share your visit experience</h6>
                                         <div className="small text-muted">
-                                            How was your consultation with <strong>Dr. {(unreviewedVisit.doctors as any)?.full_name || 'your doctor'}</strong> on {unreviewedVisit.appointment_date}? Your feedback helps improve clinic services!
+                                            How was your consultation with <strong>{doctorNameWithTitle((unreviewedVisit.doctors as any)?.full_name, 'your doctor')}</strong> on {unreviewedVisit.appointment_date}? Your feedback helps improve clinic services!
                                         </div>
                                     </div>
                                 </div>
@@ -122,21 +123,21 @@ export default async function PatientDashboard() {
                         
                         <div className="row g-4 mb-4">
                             <div className="col-md-6 col-lg-4">
-                                <div className="card border-0 shadow-sm rounded-0 h-100" style={{ borderLeft: '4px solid #3346B5 !important' }}>
+                                <div className="card border-0 shadow-sm rounded-0 h-100" style={{ borderLeft: '4px solid #0B9F8A !important' }}>
                                     <div className="card-body">
                                         <h6 className="text-muted text-uppercase fw-bold mb-2">Registered Patients</h6>
                                         <h2 className="display-5 fw-bold mb-0 text-dark">{patients?.length || 0}</h2>
-                                        <a href="/patient/members" className="text-decoration-none mt-3 d-inline-block" style={{ color: '#1B2978' }}>View Family Members &rarr;</a>
+                                        <a href="/patient/members" className="text-decoration-none mt-3 d-inline-block" style={{ color: '#08826F' }}>View Family Members &rarr;</a>
                                     </div>
                                 </div>
                             </div>
                             
                             <div className="col-md-6 col-lg-4">
-                                <div className="card border-0 shadow-sm rounded-0 h-100" style={{ borderLeft: '4px solid #1B2978 !important' }}>
+                                <div className="card border-0 shadow-sm rounded-0 h-100" style={{ borderLeft: '4px solid #08826F !important' }}>
                                     <div className="card-body">
                                         <h6 className="text-muted text-uppercase fw-bold mb-2">Total Appointments</h6>
                                         <h2 className="display-5 fw-bold mb-0 text-dark">{appointmentCount || 0}</h2>
-                                        <a href="/patient/appointments" className="text-decoration-none mt-3 d-inline-block" style={{ color: '#1B2978' }}>View Appointments &rarr;</a>
+                                        <a href="/patient/appointments" className="text-decoration-none mt-3 d-inline-block" style={{ color: '#08826F' }}>View Appointments &rarr;</a>
                                     </div>
                                 </div>
                             </div>

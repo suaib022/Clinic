@@ -83,7 +83,7 @@ export default async function PatientRecordsPage() {
     const health = await loadHealthData(supabase, patientIds);
 
     return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+        <main className="main pt-5" style={{ backgroundColor: '#F6FAF9' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
                 <div className="flex-grow-1 p-4 p-md-5">
                     <RecordsClient patients={safePatients} visits={visits || []} records={records || []} userId={user.id} health={health} />

@@ -77,7 +77,7 @@ export default function LeaveForm() {
                <label className="form-label">Reason</label>
                <textarea name="reason" className="form-control" rows={3}></textarea>
             </div>
-            <button type="submit" disabled={pending || !!invalid} className="btn btn-primary text-white" style={{ backgroundColor: '#3346B5', border: 'none' }}>{pending ? 'Submitting…' : 'Submit Request'}</button>
+            <button type="submit" disabled={pending || !!invalid} className="btn btn-primary text-white" style={{ backgroundColor: '#0B9F8A', border: 'none' }}>{pending ? 'Submitting…' : 'Submit Request'}</button>
          </form>
     );
 }

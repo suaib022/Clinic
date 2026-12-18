@@ -6,7 +6,7 @@ import { checkRateLimit, logAttempt, clearAttempts } from '@/lib/auth/rateLimit'
 export async function POST(request: Request) {
     const { identifier, pin } = await request.json();
 
-    if (!identifier || !pin) {
+    if (typeof identifier !== 'string' || typeof pin !== 'string' || !identifier.trim() || !pin || identifier.length > 254 || pin.length > 256) {
         return NextResponse.json({ error: 'Missing credentials' }, { status: 400 });
     }
 
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
 
     // Attempt Supabase Auth login with candidate emails
     const supabase = await createClient();
-    let authenticatedUser: any = null;
+    let authenticatedUser: import('@supabase/supabase-js').User | null = null;
 
     for (const email of candidateEmails) {
         const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     // Verify role is patient or create missing user record
     const { data: userRecord } = await supabaseAdmin
         .from('users')
-        .select('role')
+        .select('role, is_active')
         .eq('id', authenticatedUser.id)
         .single();
 
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
             email: authenticatedUser.email,
             role: 'patient'
         });
-    } else if (userRecord.role !== 'patient') {
+    } else if (!userRecord.is_active || userRecord.role !== 'patient') {
         await supabase.auth.signOut();
         return NextResponse.json({ error: 'Access denied' }, { status: 403 });
     }
@@ -121,6 +121,6 @@ export async function POST(request: Request) {
     await clearAttempts(identifier, ip);
     return NextResponse.json({
         success: true,
-        user: { ...authenticatedUser, role: 'patient' }
+        user: { id: authenticatedUser.id, role: 'patient' }
     });
 }

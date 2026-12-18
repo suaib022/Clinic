@@ -11,7 +11,7 @@ const DAYS = 12, SEED = 3;
 const sc = SCENARIOS.find((s) => s.id === 'hospitalopd')!;
 const bench = (engineDoctor: object) => {
   const out = mkdtempSync(path.join(tmpdir(), 'flowlab-parity-'));
-  execFileSync('npx', ['tsx', 'packages/flowq/cli/bench.ts', '--scenario', 'packages/flowq/scenarios/hospitalopd.json', '--days', String(DAYS),
+  execFileSync(process.execPath, [path.join('node_modules', 'tsx', 'dist', 'cli.mjs'), 'packages/flowq/cli/bench.ts', '--scenario', 'packages/flowq/scenarios/hospitalopd.json', '--days', String(DAYS),
     '--seed', String(SEED), '--out', out, '--engine-doctor', JSON.stringify(engineDoctor)], { cwd: process.cwd(), stdio: 'pipe' });
   const rows = readFileSync(path.join(out, 'metrics.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','));
   const v = (route: string, policy: string, stage: string, metric: string) =>

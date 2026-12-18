@@ -1,5 +1,6 @@
 'use client';
 
+import { doctorNameWithTitle } from '@/lib/site/doctorName';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
@@ -230,7 +231,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
             return (
                 <span className="badge bg-primary-subtle text-primary border border-primary-subtle d-inline-flex align-items-center gap-1 px-2.5 py-1">
                     <i className="bi bi-heart-pulse-fill"></i>
-                    <span>Uploaded by: <strong>Dr. {uploaderName || 'Consulting Doctor'}</strong></span>
+                    <span>Uploaded by: <strong>{doctorNameWithTitle(uploaderName, 'Consulting Doctor')}</strong></span>
                 </span>
             );
         }
@@ -426,7 +427,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                     <span className="badge bg-light text-dark border d-inline-flex align-items-center gap-1" style={{ fontSize: '11px' }}>
                                         <i className="bi bi-calendar-check text-primary"></i>
                                         <span>
-                                            Visit: <strong>{r.appointment.appointment_date}</strong> · Dr. {r.appointment.doctors?.full_name || 'Specialist'} (#{r.appointment.serial_no || '-'})
+                                            Visit: <strong>{r.appointment.appointment_date}</strong> · {doctorNameWithTitle(r.appointment.doctors?.full_name, 'Specialist')} (#{r.appointment.serial_no || '-'})
                                         </span>
                                     </span>
                                 ) : (
@@ -465,7 +466,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                 {r.doctor?.full_name && (
                                     <span>
                                         <i className="bi bi-heart-pulse me-1 text-secondary"></i>
-                                        Doctor: <strong>Dr. {r.doctor.full_name}</strong>
+                                        Doctor: <strong>{doctorNameWithTitle(r.doctor.full_name)}</strong>
                                     </span>
                                 )}
 
@@ -528,9 +529,9 @@ export default function RecordsClient({ patients, visits, records, userId, healt
     return (
         <div className="container-fluid max-w-1200 mx-auto">
             {/* Header */}
-            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
                 <div>
-                    <h2 className="m-0 fw-bold" style={{ color: '#1B2978' }}>Medical Records Vault</h2>
+                    <h2 className="m-0 fw-bold" style={{ color: '#08826F' }}>Medical Records Vault</h2>
                     <p className="text-muted small m-0 mt-1">
                         Central repository for all family members' prescriptions, lab test reports, and clinical documents.
                     </p>
@@ -538,7 +539,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                 <div className="d-flex gap-2">
                     <button 
                         className="btn btn-sm text-white px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-sm" 
-                        style={{ backgroundColor: '#1B2978' }} 
+                        style={{ backgroundColor: '#08826F' }}
                         onClick={() => handleOpenUploadForPatient(selectedPatientId !== 'ALL' ? selectedPatientId : undefined, undefined)}
                     >
                         <i className="bi bi-upload"></i>
@@ -563,7 +564,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
             <div className="mb-4">
                 <div className="d-flex justify-content-between align-items-center mb-2">
                     <h6 className="fw-bold text-uppercase small text-muted m-0">
-                        <i className="bi bi-people-fill me-1.5" style={{ color: '#1B2978' }}></i>
+                        <i className="bi bi-people-fill me-1.5" style={{ color: '#08826F' }}></i>
                         Family Members & Patient Profiles ({patients.length})
                     </h6>
                     <span className="small text-muted">Click any profile to view all documents</span>
@@ -576,9 +577,9 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                             className={`card h-100 border transition-all ${selectedPatientId === 'ALL' ? 'shadow-sm' : ''}`}
                             style={{ 
                                 cursor: 'pointer',
-                                borderColor: selectedPatientId === 'ALL' ? '#1B2978' : '#dee2e6',
+                                borderColor: selectedPatientId === 'ALL' ? '#08826F' : '#dee2e6',
                                 borderWidth: selectedPatientId === 'ALL' ? '2px' : '1px',
-                                backgroundColor: selectedPatientId === 'ALL' ? '#EDF4FA' : '#ffffff'
+                                backgroundColor: selectedPatientId === 'ALL' ? '#ECFAF6' : '#ffffff'
                             }}
                             onClick={() => handlePatientCardClick('ALL')}
                         >
@@ -586,7 +587,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                 <div className="d-flex align-items-center gap-2.5 mb-2">
                                     <div 
                                         className="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-                                        style={{ width: '42px', height: '42px', backgroundColor: '#1B2978', fontSize: '15px' }}
+                                        style={{ width: '42px', height: '42px', backgroundColor: '#08826F', fontSize: '15px' }}
                                     >
                                         <i className="bi bi-collection-fill"></i>
                                     </div>
@@ -625,9 +626,9 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                     className={`card h-100 border transition-all ${isSelected ? 'shadow-sm' : ''}`}
                                     style={{ 
                                         cursor: 'pointer',
-                                        borderColor: isSelected ? '#1B2978' : '#dee2e6',
+                                        borderColor: isSelected ? '#08826F' : '#dee2e6',
                                         borderWidth: isSelected ? '2px' : '1px',
-                                        backgroundColor: isSelected ? '#EDF4FA' : '#ffffff'
+                                        backgroundColor: isSelected ? '#ECFAF6' : '#ffffff'
                                     }}
                                     onClick={() => handlePatientCardClick(p.id)}
                                 >
@@ -640,7 +641,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                                         style={{ 
                                                             width: '42px', 
                                                             height: '42px', 
-                                                            backgroundColor: isSelected ? '#1B2978' : '#3346B5',
+                                                            backgroundColor: isSelected ? '#08826F' : '#0B9F8A',
                                                             fontSize: '14px' 
                                                         }}
                                                     >
@@ -656,7 +657,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                                     </div>
                                                 </div>
                                                 {isSelected && (
-                                                    <i className="bi bi-check-circle-fill fs-5" style={{ color: '#1B2978' }}></i>
+                                                    <i className="bi bi-check-circle-fill fs-5" style={{ color: '#08826F' }}></i>
                                                 )}
                                             </div>
 
@@ -737,7 +738,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                 <option value="NONE">Standalone / Direct Profile (No Visit)</option>
                                 {availableVisits.map(v => (
                                     <option key={v.id} value={v.id}>
-                                        {v.appointment_date} · Dr. {v.doctors?.full_name || 'Specialist'} (#{v.serial_no || '-'})
+                                        {v.appointment_date} · {doctorNameWithTitle(v.doctors?.full_name, 'Specialist')} (#{v.serial_no || '-'})
                                     </option>
                                 ))}
                             </select>
@@ -753,7 +754,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                             >
                                 <option value="ALL">All Doctors</option>
                                 {uniqueDoctors.map(d => (
-                                    <option key={d.id} value={d.id}>Dr. {d.name}</option>
+                                    <option key={d.id} value={d.id}>{doctorNameWithTitle(d.name)}</option>
                                 ))}
                             </select>
                         </div>
@@ -812,7 +813,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                 ? 'text-white shadow-sm'
                                 : 'btn-outline-secondary bg-white text-secondary'
                         }`}
-                        style={{ backgroundColor: activeTab === 'all' ? '#1B2978' : undefined, borderColor: activeTab === 'all' ? '#1B2978' : undefined }}
+                        style={{ backgroundColor: activeTab === 'all' ? '#08826F' : undefined, borderColor: activeTab === 'all' ? '#08826F' : undefined }}
                         onClick={() => setActiveTab('all')}
                     >
                         <i className="bi bi-file-earmark-text"></i>
@@ -829,7 +830,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                 ? 'text-white shadow-sm'
                                 : 'btn-outline-secondary bg-white text-secondary'
                         }`}
-                        style={{ backgroundColor: activeTab === 'timeline' ? '#3346B5' : undefined, borderColor: activeTab === 'timeline' ? '#3346B5' : undefined }}
+                        style={{ backgroundColor: activeTab === 'timeline' ? '#0B9F8A' : undefined, borderColor: activeTab === 'timeline' ? '#0B9F8A' : undefined }}
                         onClick={() => setActiveTab('timeline')}
                     >
                         <i className="bi bi-calendar-event"></i>
@@ -863,7 +864,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                 ? 'text-white shadow-sm'
                                 : 'btn-outline-secondary bg-white text-secondary'
                         }`}
-                        style={{ backgroundColor: activeTab === 'profile' ? '#1B2978' : undefined, borderColor: activeTab === 'profile' ? '#1B2978' : undefined }}
+                        style={{ backgroundColor: activeTab === 'profile' ? '#08826F' : undefined, borderColor: activeTab === 'profile' ? '#08826F' : undefined }}
                         onClick={() => setActiveTab('profile')}
                     >
                         <i className="bi bi-heart-pulse"></i>
@@ -881,7 +882,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                 <div>
                     {filteredRecords.length === 0 ? (
                         <div className="text-center py-5 bg-white rounded shadow-sm border p-4">
-                            <i className="bi bi-folder-x display-4 text-muted mb-3" style={{ color: '#1B2978' }}></i>
+                            <i className="bi bi-folder-x display-4 text-muted mb-3" style={{ color: '#08826F' }}></i>
                             <h5 className="text-dark fw-bold">No medical records found</h5>
                             <p className="text-muted small mb-3">
                                 {selectedPatientId !== 'ALL' || selectedCategory !== 'ALL' || selectedDoctorId !== 'ALL' || searchTerm
@@ -890,7 +891,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                             </p>
                             <button 
                                 className="btn btn-sm text-white px-3" 
-                                style={{ backgroundColor: '#1B2978' }}
+                                style={{ backgroundColor: '#08826F' }}
                                 onClick={() => handleOpenUploadForPatient(selectedPatientId !== 'ALL' ? selectedPatientId : undefined, undefined)}
                             >
                                 <i className="bi bi-upload me-1"></i> Upload First Document
@@ -934,7 +935,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                                     )}
                                                 </div>
                                                 <small className="text-muted mt-1 d-block">
-                                                    <i className="bi bi-heart-pulse me-1"></i>Dr. {v.doctors?.full_name || 'Consulting Specialist'} · Slot: {v.start_time}
+                                                    <i className="bi bi-heart-pulse me-1"></i>{doctorNameWithTitle(v.doctors?.full_name, 'Consulting Specialist')} · Slot: {v.start_time}
                                                 </small>
                                             </div>
 
@@ -971,14 +972,14 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                 <div>
                     {standaloneRecords.length === 0 ? (
                         <div className="text-center py-5 bg-white rounded shadow-sm border p-4">
-                            <i className="bi bi-folder-check display-4 text-muted mb-3" style={{ color: '#1B2978' }}></i>
+                            <i className="bi bi-folder-check display-4 text-muted mb-3" style={{ color: '#08826F' }}></i>
                             <h5 className="text-dark fw-bold">No standalone documents found</h5>
                             <p className="text-muted small mb-3">
                                 Documents uploaded directly to patient profiles without being tied to any specific clinic visit will appear here.
                             </p>
                             <button 
                                 className="btn btn-sm text-white px-3" 
-                                style={{ backgroundColor: '#1B2978' }}
+                                style={{ backgroundColor: '#08826F' }}
                                 onClick={() => handleOpenUploadForPatient(selectedPatientId !== 'ALL' ? selectedPatientId : undefined, undefined)}
                             >
                                 <i className="bi bi-upload me-1"></i> Upload Standalone Document

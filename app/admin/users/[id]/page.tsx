@@ -24,6 +24,7 @@ export default async function AdminUserDetail(props: { params: Promise<{ id: str
     doctor: 'Doctor dashboard, own appointments, own schedule and leave, patient records they treat',
     compounder: 'Compounder dashboard and queue for their assigned doctor',
     technician: 'Lab dashboard and lab queue',
+    lab_staff: 'Lab dashboard and lab queue',
     patient: 'Own appointments, records, payments and notifications',
   };
 

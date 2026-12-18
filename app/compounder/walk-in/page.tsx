@@ -17,7 +17,7 @@ export default async function WalkInPage() {
 
     if (!doctorId) {
         return (
-            <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+            <main className="main pt-5" style={{ backgroundColor: '#F6FAF9' }}>
                 <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
                     <div className="flex-grow-1 p-4 p-md-5">
                         <div className="text-center py-5">
@@ -39,7 +39,7 @@ export default async function WalkInPage() {
     });
 
     return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+        <main className="main pt-5" style={{ backgroundColor: '#F6FAF9' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
                 <div className="flex-grow-1 p-4 p-md-5">
                     <WalkInClient doctorOnBreak={breakData === true} />

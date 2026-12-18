@@ -144,21 +144,23 @@ export async function login(formData: FormData) {
   if (role === 'admin') redirect('/admin/dashboard');
   if (role === 'doctor') redirect('/doctor/dashboard');
   if (role === 'compounder') redirect('/compounder/dashboard');
-  if (role === 'technician') redirect(homeFor(role));
+  if (role === 'technician' || role === 'lab_staff') redirect(homeFor(role));
   redirect('/patient/dashboard');
 }
 
 export async function signup(formData: FormData) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') redirect('/login')
   const supabase = await createClient()
 
   const email = formData.get('email') as string
   const password = formData.get('password') as string
   const fullName = formData.get('name') as string
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
+      emailRedirectTo: new URL('/auth/confirm', process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').href,
       data: {
         full_name: fullName,
       },
@@ -170,12 +172,13 @@ export async function signup(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
-  redirect('/login?message=Account created successfully. You can now log in.')
+  if (data.session) redirect('/patient/dashboard')
+  redirect('/login?message=Check+your+email+to+confirm+your+account.')
 }
 
 export async function logout() {
   const supabase = await createClient()
-  await supabase.auth.signOut()
+  await supabase.auth.signOut({scope:'local'})
   
   // Clear custom role sessions
   const cookieStore = await cookies()

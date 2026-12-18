@@ -1,3 +1,4 @@
+import BrandMark from '@/components/BrandMark';
 const TICKER = ['24/7 Emergency Care', 'Online Appointments', 'Specialist Doctors', 'Reports In Your Account', 'Live Queue'];
 
 export default function Footer() {
@@ -14,7 +15,7 @@ export default function Footer() {
 
       <div className="cl-ftr-wrap">
         <div className="cl-ftr-top">
-          <a href="/" className="logo cl-ftr-logo"><span className="sitename">Clinic</span></a>
+          <a href="/" className="logo cl-ftr-logo"><BrandMark light size={40} /></a>
           <div className="cl-ftr-contact">
             <a href="tel:999">Emergency: 999</a>
           </div>

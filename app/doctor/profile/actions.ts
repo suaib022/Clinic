@@ -1,6 +1,5 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { requireRole } from '@/lib/auth/requireRole';
@@ -8,7 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient as createAnonClient } from '@supabase/supabase-js';
 
 export async function updateProfile(formData: FormData) {
-    const cookieStore = await cookies();
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') return {error:'Profile changes are disabled in the public demo.'};
     const { user: { id: staffSession } } = await requireRole(['admin', 'doctor', 'compounder']);
     
     if (!staffSession) {
@@ -39,7 +38,7 @@ export async function updateProfile(formData: FormData) {
 }
 
 export async function changePin(formData: FormData) {
-    const cookieStore = await cookies();
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') return {error:'Profile changes are disabled in the public demo.'};
     const { user: { id: staffSession } } = await requireRole(['admin', 'doctor', 'compounder']);
     
     if (!staffSession) {
@@ -61,7 +60,7 @@ export async function changePin(formData: FormData) {
     // The PIN is the Supabase Auth password. Check the current one with a separate client so this session is untouched.
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    const check = createAnonClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+    const check = createAnonClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)!, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error: verifyError } = await check.auth.signInWithPassword({ email: user!.email!, password: currentPin });
     if (verifyError) {
         return { error: 'Current PIN is incorrect' };

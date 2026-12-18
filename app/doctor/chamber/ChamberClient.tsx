@@ -14,8 +14,8 @@ import { labAction, type TestType } from '@/lib/lab/actions';
 import type { StaffSnapshot } from '@/lib/queue/server';
 import type { HealthData } from '@/lib/extraction/healthData';
 
-const PRIMARY_COLOR = '#1B2978';
-const ACCENT_COLOR = '#3346B5';
+const PRIMARY_COLOR = '#08826F';
+const ACCENT_COLOR = '#0B9F8A';
 
 const newKey = () => (globalThis.crypto?.randomUUID?.() ?? `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -308,11 +308,11 @@ export default function ChamberClient({
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
                 <div>
                     <div className="d-flex align-items-center gap-2">
-                        <span className="badge rounded-pill px-3 py-1" style={{ backgroundColor: '#1B2978', color: '#fff' }}>
+                        <span className="badge rounded-pill px-3 py-1" style={{ backgroundColor: '#08826F', color: '#fff' }}>
                             <i className="bi bi-door-open-fill me-1" /> Chamber Desk
                         </span>
                         <h3 className="m-0 fw-bold" style={{ color: PRIMARY_COLOR }}>
-                            Dr. {doctorName}
+                            Dr. {doctorName.replace(/^Dr\.?\s+/i,'')}
                         </h3>
                     </div>
                     <p className="text-muted small m-0 mt-1">
@@ -358,7 +358,7 @@ export default function ChamberClient({
                                             width: 64,
                                             height: 64,
                                             fontSize: 22,
-                                            background: 'linear-gradient(135deg, #1B2978 0%, #3346B5 100%)',
+                                            background: 'linear-gradient(135deg, #08826F 0%, #0B9F8A 100%)',
                                         }}
                                     >
                                         {patient.full_name
@@ -452,6 +452,7 @@ export default function ChamberClient({
                                         )}
                                     </div>
 
+                                    <Link href="/doctor/prescriptions" className="btn btn-sm btn-outline-success rounded-pill">Prescribe</Link>
                                     {/* Action Buttons */}
                                     <div className="d-flex flex-column gap-2 flex-grow-1" style={{ minWidth: 160 }}>
                                         <button
@@ -1128,7 +1129,7 @@ export default function ChamberClient({
                                                                 </span>
                                                                 <span className="me-3">
                                                                     <i className="bi bi-person me-1" />
-                                                                    {r.uploader?.role === 'technician' ? 'Lab Staff' : r.uploader?.full_name || 'Staff'}
+                                                                    {(r.uploader?.role === 'technician' || r.uploader?.role === 'lab_staff') ? 'Lab Staff' : r.uploader?.full_name || 'Staff'}
                                                                 </span>
                                                                 <span>
                                                                     <i className="bi bi-hdd me-1" />

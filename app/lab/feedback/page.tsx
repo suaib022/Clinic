@@ -6,7 +6,7 @@ import { loadLabFeedback, summaryOf } from '@/lib/feedback/query';
 
 export const dynamic = 'force-dynamic';
 
-const ACCENT = '#1B2978';
+const ACCENT = '#08826F';
 
 export default async function LabFeedbackPage({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
   await requireRole(['technician']);

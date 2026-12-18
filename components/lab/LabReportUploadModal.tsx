@@ -154,7 +154,7 @@ export default function LabReportUploadModal({ report, onClose, onSuccess, onDir
     <div
       className="modal fade show d-block"
       tabIndex={-1}
-      style={{ backgroundColor: 'rgba(14, 25, 84, 0.65)', backdropFilter: 'blur(4px)', zIndex: 1055 }}
+      style={{ backgroundColor: 'rgba(11,63,57, 0.65)', backdropFilter: 'blur(4px)', zIndex: 1055 }}
       role="dialog"
       aria-modal="true"
     >
@@ -164,7 +164,7 @@ export default function LabReportUploadModal({ report, onClose, onSuccess, onDir
           {/* Header */}
           <div
             className="modal-header border-0 text-white px-4 py-3"
-            style={{ backgroundColor: '#1B2978', borderBottom: '2px solid rgba(255,255,255,0.1)' }}
+            style={{ backgroundColor: '#08826F', borderBottom: '2px solid rgba(255,255,255,0.1)' }}
           >
             <div className="d-flex align-items-center gap-3">
               <div
@@ -190,7 +190,7 @@ export default function LabReportUploadModal({ report, onClose, onSuccess, onDir
           </div>
 
           {/* Body */}
-          <div className="modal-body p-4" style={{ backgroundColor: '#F5F9FC' }}>
+          <div className="modal-body p-4" style={{ backgroundColor: '#F6FAF9' }}>
             {error && (
               <div className="alert alert-danger d-flex align-items-center gap-2 mb-4 py-2" role="alert">
                 <i className="bi bi-exclamation-triangle-fill" />
@@ -308,7 +308,7 @@ export default function LabReportUploadModal({ report, onClose, onSuccess, onDir
                         onClick={runVisionAnalysis}
                         disabled={analyzing}
                         className="btn btn-primary px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
-                        style={{ backgroundColor: '#1B2978', borderColor: '#1B2978', borderRadius: '10px' }}
+                        style={{ backgroundColor: '#08826F', borderColor: '#08826F', borderRadius: '10px' }}
                       >
                         {analyzing ? (
                           <>
@@ -336,7 +336,7 @@ export default function LabReportUploadModal({ report, onClose, onSuccess, onDir
                   className="card border-0 shadow-sm text-white p-4"
                   style={{
                     borderRadius: '16px',
-                    background: 'linear-gradient(135deg, #1B2978 0%, #0E1954 100%)',
+                    background: 'linear-gradient(135deg, #08826F 0%, #0B3F39 100%)',
                   }}
                 >
                   <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">

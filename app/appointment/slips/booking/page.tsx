@@ -7,7 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import PrintButton from '@/components/PrintButton';
 
 export const metadata = {
-    title: 'Appointment Booking Slip | Clinic',
+    title: 'Appointment Booking Slip | Oushodh Clinic',
     description: 'Official Hospital Queue Serial Token and Booking Pass'
 };
 

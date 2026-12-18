@@ -7,7 +7,7 @@ import PrintButton from '@/components/admin/PrintButton';
 import { requireRole } from '@/lib/auth/requireRole';
 import { createClient } from '@/lib/supabase/server';
 import AutoFilterForm from '@/components/AutoFilterForm';
-const ACCENT = '#1B2978';
+const ACCENT = '#08826F';
 // k-anonymity: groups with fewer patients than this are hidden so no individual can be singled out.
 const MIN_PATIENTS = Math.max(1, Number(process.env.ANALYTICS_MIN_PATIENTS) || 3);
 const TOP = 15;
@@ -125,13 +125,13 @@ export default async function AdminReportsPage(props: { searchParams: Promise<Re
                 <div className="col-lg-6">
                     <section className="admin-card admin-card-pad h-100">
                         <div className="admin-card-head"><h2>Appointments</h2><span className="admin-muted">{GRAINS.find((g) => g.value === grain)?.label}</span></div>
-                        <BarChart data={apptSeries} color="#3346B5" emptyText="No appointments in this range" />
+                        <BarChart data={apptSeries} color="#0B9F8A" emptyText="No appointments in this range" />
                     </section>
                 </div>
                 <div className="col-lg-6">
                     <section className="admin-card admin-card-pad h-100">
                         <div className="admin-card-head"><h2>Patient registrations</h2><span className="admin-muted">{GRAINS.find((g) => g.value === grain)?.label}</span></div>
-                        <BarChart data={regSeries} color="#E46BC9" emptyText="No registrations in this range" />
+                        <BarChart data={regSeries} color="#F2735B" emptyText="No registrations in this range" />
                     </section>
                 </div>
             </div>

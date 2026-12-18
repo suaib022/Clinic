@@ -37,7 +37,7 @@ export default function SlipsActionCenter({
         printWindow.document.write(`
             <html>
                 <head>
-                    <title>Print Document | Clinic</title>
+                    <title>Print Document | Oushodh Clinic</title>
                     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
                     <style>
                         body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #fff; }
@@ -69,7 +69,7 @@ export default function SlipsActionCenter({
                     type="button"
                     onClick={() => setActiveModal('booking')}
                     className="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold"
-                    style={{ backgroundColor: '#1B2978', borderColor: '#1B2978' }}
+                    style={{ backgroundColor: '#08826F', borderColor: '#08826F' }}
                 >
                     <Printer size={16} />
                     <span>Print Booking Slip</span>
@@ -109,7 +109,7 @@ export default function SlipsActionCenter({
                     >
                         <div className="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
                             {/* Modal Header */}
-                            <div className="modal-header text-white d-flex align-items-center justify-content-between px-4 py-3" style={{ backgroundColor: '#1B2978' }}>
+                            <div className="modal-header text-white d-flex align-items-center justify-content-between px-4 py-3" style={{ backgroundColor: '#08826F' }}>
                                 <div className="d-flex align-items-center gap-2">
                                     {activeModal === 'payment' && <CreditCard size={18} />}
                                     {activeModal === 'booking' && <Printer size={18} />}

@@ -1,0 +1,13 @@
+Oushodh Clinic - End User Licence (summary)
+
+Copyright (c) 2026 Oushodh. All rights reserved.
+
+1. This software is licensed, not sold, to the installing hospital, clinic or organisation.
+2. You may install it on any number of computers inside your organisation.
+3. Patient data stays on the hospital's own server or the Oushodh Clinic cloud the hospital subscribes to.
+   Oushodh does not sell patient data.
+4. The software supports clinical work; it does not replace the judgement of a registered doctor.
+5. The software is provided "as is" during the pilot period. Support and service levels are set in the
+   hospital's subscription agreement.
+
+ঔষধ ক্লিনিক সফটওয়্যারটি হাসপাতালের নিজের কম্পিউটারে ব্যবহারের জন্য লাইসেন্সকৃত। রোগীর তথ্য হাসপাতালের নিজস্ব সার্ভারে থাকে।

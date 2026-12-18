@@ -119,9 +119,9 @@ export default function DoctorsClient({
                         cursor: "pointer", 
                         transition: "all 0.2s ease",
                         backgroundColor: isActive ? "#f8f9fa" : "#fff",
-                        color: isActive ? "#1977cc" : "#333",
+                        color: isActive ? "#0b9f8a" : "#333",
                         fontWeight: isActive ? "600" : "500",
-                        borderLeft: isActive ? "4px solid #1977cc" : "4px solid transparent"
+                        borderLeft: isActive ? "4px solid #0b9f8a" : "4px solid transparent"
                       }}
                       onClick={() => {
                         setActiveDepartment(dept.name);
@@ -130,7 +130,7 @@ export default function DoctorsClient({
                       onMouseEnter={(e) => {
                         if (!isActive) {
                           e.currentTarget.style.backgroundColor = '#f8f9fa';
-                          e.currentTarget.style.color = '#1977cc';
+                          e.currentTarget.style.color = '#0b9f8a';
                         }
                       }}
                       onMouseLeave={(e) => {
@@ -180,7 +180,7 @@ export default function DoctorsClient({
                 <>
                   <div className="card border-0 shadow-sm rounded-0 mb-4 bg-white" data-aos="fade-up">
                     <div className="card-body p-4">
-                      <h3 className="fw-bold" style={{ color: '#1B2978' }}>{activeDepartment} Department</h3>
+                      <h3 className="fw-bold" style={{ color: '#08826F' }}>{activeDepartment} Department</h3>
                       {hasOverview && (
                         <p className="text-muted mb-0 mt-3" style={{ lineHeight: '1.8', whiteSpace: 'pre-wrap' }}>
                           {activeDepartmentConfig.overview}

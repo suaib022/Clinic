@@ -201,7 +201,7 @@ export default function LabConsole({ lines, lineId, initial }: { lines: LabLine[
             <div className="card border-0 shadow-sm p-3 mt-3">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <h6 className="text-muted text-uppercase small mb-0">Collected today ({done.length})</h6>
-                <a href="/lab/reports" className="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill small" style={{ fontSize: '0.75rem', borderColor: '#1B2978', color: '#1B2978' }}>
+                <a href="/lab/reports" className="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill small" style={{ fontSize: '0.75rem', borderColor: '#08826F', color: '#08826F' }}>
                   <i className="bi bi-file-earmark-arrow-up me-1" />
                   Reports desk
                 </a>

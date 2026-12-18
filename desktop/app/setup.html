@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Oushodh Clinic: connect</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'">
+<link rel="stylesheet" href="shared.css"></head><body>
+<main class="card">
+  <div class="brand"><img src="icon.png" alt=""><div><b>Oushodh Clinic</b><small>ঔষধ ক্লিনিক · Hospital Management</small></div></div>
+  <h1>Connect to your hospital</h1>
+  <p>Enter the address of your hospital's Oushodh Clinic server. Your IT team or Oushodh support gives you this address once.<br>
+  <span class="bn">আপনার হাসপাতালের সার্ভারের ঠিকানা লিখুন। একবার সেট করলেই হবে।</span></p>
+  <label for="url">Server address</label>
+  <input id="url" placeholder="e.g. clinic.myhospital.com.bd or 192.168.0.10:3000" autofocus>
+  <div class="row"><button class="ghost" id="test">Test connection</button><button class="primary" id="go">Connect and open</button></div>
+  <div class="msg" id="msg"></div>
+  <div class="or">or</div>
+  <button class="ghost" id="demo" style="width:100%">Try the live demo hospital (no setup) · ডেমো দেখুন</button>
+  <div class="foot"><span id="ver"></span><button class="link" id="site">Help and pricing · oushodh</button></div>
+</main>
+<script>
+const $=(id)=>document.getElementById(id), msg=(t,c)=>{$('msg').className='msg '+(c||'');$('msg').innerHTML=t};
+let demo='';
+window.oc.get().then((c)=>{demo=c.demo;$('ver').textContent='Version '+c.version;const q=new URLSearchParams(location.search).get('current');$('url').value=q||c.serverUrl||''});
+$('test').onclick=async()=>{msg('<span class="spin"></span>Checking…');const r=await window.oc.test($('url').value);
+  msg(r.ok?'Connected. This server is reachable ('+r.origin+').':'Could not reach this server ('+(r.reason||('status '+r.status))+'). Check the address and the network.',r.ok?'ok':'err')};
+$('go').onclick=async()=>{msg('<span class="spin"></span>Connecting…');const r=await window.oc.test($('url').value);
+  if(!r.ok){msg('Could not reach this server ('+(r.reason||('status '+r.status))+').','err');return}window.oc.connect(r.origin)};
+$('url').addEventListener('keydown',(e)=>{if(e.key==='Enter')$('go').click()});
+$('demo').onclick=()=>{msg('<span class="spin"></span>Opening the demo hospital…');window.oc.connect(demo)};
+$('site').onclick=()=>window.oc.website();
+</script></body></html>

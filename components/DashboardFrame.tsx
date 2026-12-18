@@ -57,6 +57,7 @@ export default function DashboardFrame({ children }: { children: React.ReactNode
         };
     }, [pathname, router]);
 
+    if (pathname === '/login' || pathname === '/signup') return <>{children}</>;
     // The Aura chat/call widget is for public pages only.
     if (!isDashboardPath(pathname)) return <>{children}<HealthcareChatWidget /></>;
 

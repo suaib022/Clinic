@@ -131,7 +131,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
             <div className="d-flex align-items-center gap-2.5">
               <div
                 className="rounded-circle d-flex align-items-center justify-content-center"
-                style={{ width: 38, height: 38, backgroundColor: '#EDF4FA', color: '#1B2978' }}
+                style={{ width: 38, height: 38, backgroundColor: '#ECFAF6', color: '#08826F' }}
               >
                 <i className="bi bi-bell-fill fs-5" />
               </div>
@@ -149,7 +149,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
               <button
                 type="button"
                 className="btn btn-sm btn-link text-decoration-none fw-semibold p-1"
-                style={{ color: '#1B2978', fontSize: '13px' }}
+                style={{ color: '#08826F', fontSize: '13px' }}
                 onClick={markAllRead}
               >
                 <i className="bi bi-check2-all me-1 fs-6" />
@@ -168,7 +168,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
               className={`px-3.5 py-1.5 rounded-pill transition-all ${tab === 'all' ? 'fw-bold text-white shadow-xs' : 'text-muted fw-semibold'}`}
               style={{
                 fontSize: '13px',
-                backgroundColor: tab === 'all' ? '#1B2978' : 'transparent',
+                backgroundColor: tab === 'all' ? '#08826F' : 'transparent',
                 border: 'none',
               }}
               onClick={() => setTab('all')}
@@ -180,7 +180,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
               className={`px-3.5 py-1.5 rounded-pill transition-all ${tab === 'unread' ? 'fw-bold text-white shadow-xs' : 'text-muted fw-semibold'}`}
               style={{
                 fontSize: '13px',
-                backgroundColor: tab === 'unread' ? '#1B2978' : 'transparent',
+                backgroundColor: tab === 'unread' ? '#08826F' : 'transparent',
                 border: 'none',
               }}
               onClick={() => setTab('unread')}
@@ -208,7 +208,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
                 <div
                   className="spinner-border spinner-border-sm mb-2"
                   role="status"
-                  style={{ color: '#1B2978', width: 24, height: 24 }}
+                  style={{ color: '#08826F', width: 24, height: 24 }}
                 />
                 <div style={{ fontSize: '14px' }}>Loading updates…</div>
               </div>
@@ -263,7 +263,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
                         bottom: 0,
                         left: 0,
                         width: '5px',
-                        backgroundColor: '#1B2978',
+                        backgroundColor: '#08826F',
                       }}
                     />
                   )}
@@ -369,7 +369,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
               style={{
                 backgroundColor: '#ffffff',
                 border: '1.5px solid #cbd5e1',
-                color: '#1B2978',
+                color: '#08826F',
                 borderRadius: '10px',
                 fontSize: '14px',
                 padding: '9px 16px',
@@ -389,27 +389,27 @@ export default function NotificationBell({ userId }: { userId: string }) {
         .dss-bell-btn {
           background-color: #ffffff !important;
           border: 1.5px solid #cbd5e1 !important;
-          color: #1B2978 !important;
+          color: #08826F !important;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         }
         .dss-bell-btn i {
-          color: #1B2978 !important;
+          color: #08826F !important;
         }
         .dss-bell-btn:hover {
-          background-color: #1B2978 !important;
-          border-color: #1B2978 !important;
+          background-color: #08826F !important;
+          border-color: #08826F !important;
           color: #ffffff !important;
-          box-shadow: 0 6px 18px rgba(27, 41, 120, 0.35) !important;
+          box-shadow: 0 6px 18px rgba(8,130,111, 0.35) !important;
           transform: translateY(-2px) scale(1.04) !important;
         }
         .dss-bell-btn:hover i {
           color: #ffffff !important;
         }
         .dss-bell-btn.is-open {
-          background-color: #1B2978 !important;
-          border-color: #1B2978 !important;
+          background-color: #08826F !important;
+          border-color: #08826F !important;
           color: #ffffff !important;
-          box-shadow: 0 4px 14px rgba(27, 41, 120, 0.3) !important;
+          box-shadow: 0 4px 14px rgba(8,130,111, 0.3) !important;
         }
         .dss-bell-btn.is-open i {
           color: #ffffff !important;
@@ -421,7 +421,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
           background-color: #eef7f6 !important;
         }
         .dss-mark-read-btn:hover {
-          color: #1B2978 !important;
+          color: #08826F !important;
           font-weight: 600;
         }
         @keyframes dssDropdownFade {

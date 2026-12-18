@@ -44,14 +44,14 @@ export default async function AdminBilling(props: { searchParams: Promise<Record
   const patientIds = [...new Set((rows ?? []).map((r) => r.patient_id).filter(Boolean))] as string[];
   const doctorIds = [...new Set((rows ?? []).map((r) => r.doctor_id).filter(Boolean))] as string[];
   const [{ data: pats }, { data: docs }] = await Promise.all([
-    patientIds.length ? supabaseAdmin.from('patients').select('id, full_name, uhid').in('id', patientIds) : Promise.resolve({ data: [] as any[] }),
-    doctorIds.length ? supabaseAdmin.from('users').select('id, full_name').in('id', doctorIds) : Promise.resolve({ data: [] as any[] }),
+    patientIds.length ? supabaseAdmin.from('patients').select('id, full_name, uhid').in('id', patientIds) : Promise.resolve({ data: [] }),
+    doctorIds.length ? supabaseAdmin.from('users').select('id, full_name').in('id', doctorIds) : Promise.resolve({ data: [] }),
   ]);
   const patName = new Map((pats ?? []).map((p) => [p.id, p]));
   const docName = new Map((docs ?? []).map((d) => [d.id, d.full_name]));
 
   return (
-    <AdminPage title="Billing & payments" subtitle="Every payment recorded through the booking flow.">
+    <AdminPage title="Billing & payments" subtitle="Booking payments. Inpatient bed charges appear under Discharges & bills." actions={<a className="btn admin-btn-ghost" href="/admin/wards/discharges">Discharges & bills</a>}>
       <div className="admin-stat-grid">
         <StatCard label="Collected" value={money(paid)} icon="bi-cash-stack" tone="green" hint="Completed payments in range" />
         <StatCard label="Pending" value={money(pending)} icon="bi-hourglass-split" tone="amber" hint="Not yet confirmed" />

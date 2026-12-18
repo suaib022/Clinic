@@ -1,0 +1,13 @@
+.ipd-summary { padding:clamp(16px,4vw,44px); overflow-wrap:anywhere; color:#153d38 }
+.ipd-summary header { display:flex; flex-wrap:wrap; justify-content:space-between; border-bottom:2px solid #08826f; color:#086858; padding-bottom:12px; margin-bottom:20px }
+.ipd-summary dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr)); gap:14px; margin:24px 0 }
+.ipd-summary dd { white-space:pre-wrap }
+.ipd-summary h3 { font-size:1.18rem }
+.ipd-summary tr > :last-child { text-align:right; white-space:nowrap }
+.ipd-summary footer { border-top:1px solid; margin-top:4rem; padding-top:8px; width:16rem; max-width:100% }
+@media print {
+ body:has(.ipd-summary) *:not(:has(.ipd-summary),.ipd-summary,.ipd-summary *) { display:none!important }
+ body:has(.ipd-summary) :has(.ipd-summary) { display:block!important; width:100%!important; max-width:none!important; margin:0!important; padding:0!important; min-height:0!important; overflow:visible!important }
+ .ipd-summary { border:0!important; box-shadow:none!important; padding:0!important; font-size:11pt }
+ .ipd-summary tr,.ipd-summary dl>div,.ipd-summary footer { break-inside:avoid }
+}

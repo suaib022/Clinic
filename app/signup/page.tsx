@@ -1,3 +1,4 @@
+import BrandMark from '@/components/BrandMark';
 import Link from "next/link";
 
 import { signup } from "../auth/actions";
@@ -8,7 +9,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   const message = resolvedSearchParams?.message as string;
 
   return (
-    <div className="signup-page d-flex align-items-center justify-content-center" style={{ minHeight: "100vh", backgroundColor: "#F5F9FC" }}>
+    <div className="signup-page d-flex align-items-center justify-content-center" style={{ minHeight: "100vh", backgroundColor: "#F6FAF9" }}>
       <main className="main w-100">
         <section id="signup" className="section py-5">
           <div className="container" data-aos="fade-up" data-aos-delay="100">
@@ -16,10 +17,10 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
               <div className="col-lg-5 col-md-8 mx-auto">
                 
                 <div className="text-center mb-4">
-                  <h1 className="sitename" style={{ fontSize: "32px", fontWeight: "700", color: "var(--heading-color)" }}>Clinic</h1>
+                  <BrandMark as="h1" size={48} />
                 </div>
 
-                <div className="booking-wrapper" style={{ padding: "40px", backgroundColor: "#fff", borderRadius: "10px", boxShadow: "0px 0px 20px rgba(1, 41, 112, 0.1)" }}>
+                <div className="booking-wrapper" style={{ padding: "40px", backgroundColor: "#fff", borderRadius: "10px", boxShadow: "0px 0px 20px rgba(11,63,57, 0.1)" }}>
                   <div className="booking-header text-center mb-4">
                     <h2 style={{ fontSize: "24px", fontWeight: "600" }}>Create an Account</h2>
                     <p className="text-muted small">Enter your details to create your account</p>

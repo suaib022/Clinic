@@ -1,0 +1,46 @@
+{
+  "name": "oushodh-clinic",
+  "productName": "Oushodh Clinic",
+  "version": "1.0.0",
+  "description": "Oushodh Clinic: hospital and clinic management system for Bangladesh (desktop app).",
+  "author": "Oushodh",
+  "homepage": "https://oushodh-bd.vercel.app/#/clinic",
+  "main": "app/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "bd.oushodh.clinic",
+    "productName": "Oushodh Clinic",
+    "copyright": "Copyright © 2026 Oushodh",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["app/**/*", "package.json"],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "Oushodh-Clinic-Setup-${version}.${ext}",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Oushodh Clinic",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "uninstallDisplayName": "Oushodh Clinic",
+      "license": "build/license.txt",
+      "runAfterFinish": true
+    }
+  }
+}

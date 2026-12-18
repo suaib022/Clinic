@@ -73,7 +73,7 @@ export interface LabVisionAnalysisResult {
 export async function getLabOrderFullContext(orderId: string): Promise<LabOrderContext | null> {
   // Exported from a 'use server' file, so anyone can call it: check who is asking.
   const viewer = await getApiUser();
-  if (!viewer || !['technician', 'admin'].includes(viewer.role)) return null;
+  if (!viewer || !['technician', 'lab_staff', 'admin'].includes(viewer.role)) return null;
   const db = supabaseAdmin;
 
   const { data: order, error } = await db
@@ -326,7 +326,7 @@ export async function publishLabReport(
 ): Promise<{ ok: boolean; message: string; recordId?: string }> {
   try {
     const user = await getApiUser();
-    if (!user || !['technician', 'admin'].includes(user.role)) {
+    if (!user || !['technician', 'lab_staff', 'admin'].includes(user.role)) {
       return { ok: false, message: 'Only lab staff or administrators can publish lab reports.' };
     }
 

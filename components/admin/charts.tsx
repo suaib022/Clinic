@@ -1,7 +1,7 @@
 import React from 'react';
 
 // Dependency-free bar chart: server-rendered, no client JS.
-export function BarChart({ data, height = 200, color = '#3346B5', emptyText = 'No data in this period' }: {
+export function BarChart({ data, height = 200, color = '#0B9F8A', emptyText = 'No data in this period' }: {
   data: { label: string; value: number }[]; height?: number; color?: string; emptyText?: string;
 }) {
   const max = Math.max(1, ...data.map((d) => d.value));
@@ -21,7 +21,7 @@ export function BarChart({ data, height = 200, color = '#3346B5', emptyText = 'N
   );
 }
 
-export function ProgressBar({ value, max, color = '#3346B5' }: { value: number; max: number; color?: string }) {
+export function ProgressBar({ value, max, color = '#0B9F8A' }: { value: number; max: number; color?: string }) {
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
     <div className="admin-progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>

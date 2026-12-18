@@ -6,7 +6,7 @@ import { loadAppointmentFeedback, summaryOf } from '@/lib/feedback/query';
 
 export const dynamic = 'force-dynamic';
 
-const ACCENT = '#1B2978';
+const ACCENT = '#08826F';
 
 /** Doctor sees only feedback for their own consultations (enforced by RLS in the query). */
 export default async function DoctorFeedbackPage({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {

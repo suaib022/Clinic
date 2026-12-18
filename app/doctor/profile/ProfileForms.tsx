@@ -42,7 +42,7 @@ export default function ProfileForms({ user, doctorDetails }: { user: any, docto
                 <button 
                     onClick={() => setEditModalOpen(true)} 
                     className="btn text-white me-2" 
-                    style={{ backgroundColor: '#3346B5' }}>
+                    style={{ backgroundColor: '#0B9F8A' }}>
                     Edit Profile
                 </button>
                 <button 
@@ -78,7 +78,7 @@ export default function ProfileForms({ user, doctorDetails }: { user: any, docto
                                 </div>
                                 <div className="modal-footer">
                                     <button type="button" className="btn btn-secondary" onClick={() => setEditModalOpen(false)}>Cancel</button>
-                                    <button type="submit" className="btn text-white" style={{ backgroundColor: '#3346B5' }}>Save Changes</button>
+                                    <button type="submit" className="btn text-white" style={{ backgroundColor: '#0B9F8A' }}>Save Changes</button>
                                 </div>
                             </form>
                         </div>
@@ -112,7 +112,7 @@ export default function ProfileForms({ user, doctorDetails }: { user: any, docto
                                 </div>
                                 <div className="modal-footer">
                                     <button type="button" className="btn btn-secondary" onClick={() => setPinModalOpen(false)}>Cancel</button>
-                                    <button type="submit" className="btn text-white" style={{ backgroundColor: '#3346B5' }}>Update PIN</button>
+                                    <button type="submit" className="btn text-white" style={{ backgroundColor: '#0B9F8A' }}>Update PIN</button>
                                 </div>
                             </form>
                         </div>

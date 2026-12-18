@@ -1,4 +1,5 @@
 'use server';
+import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/requireRole';
@@ -6,6 +7,7 @@ import { fail } from '@/lib/admin/fail';
 import { ROLES } from '@/lib/admin/roles';
 
 export async function changeUserRole(formData: FormData) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') redirect('/admin/dashboard');
   const { user } = await requireRole(['admin']);
   const id = String(formData.get('id') ?? '');
   const role = String(formData.get('role') ?? '');

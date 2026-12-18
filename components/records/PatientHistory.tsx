@@ -41,7 +41,7 @@ export default function PatientHistory({ visits, records, onView }: { visits: Hi
         <div className="card border-0 shadow-sm rounded-4" key={key}>
             <div className="card-body">
                 <div className="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
-                    <h6 className="fw-bold m-0" style={{ color: '#1B2978' }}>{title}</h6>
+                    <h6 className="fw-bold m-0" style={{ color: '#08826F' }}>{title}</h6>
                     <span className="small text-muted">{subtitle}</span>
                 </div>
                 {list.length ? files(list) : <p className="small text-muted m-0">No reports uploaded for this visit.</p>}

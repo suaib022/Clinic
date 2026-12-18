@@ -1,3 +1,4 @@
+import BrandMark from '@/components/BrandMark';
 import HeaderAuthLinks from '@/components/HeaderAuthLinks'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
@@ -43,7 +44,7 @@ export default async function Header() {
             word-wrap: break-word;
         }
         .department-link:hover {
-            color: #1B2978 !important;
+            color: #08826F !important;
         }
     `}} />
 
@@ -80,7 +81,7 @@ export default async function Header() {
           </nav>
 
           <a href="/" className="logo cl-hdr-logo d-flex align-items-center">
-            <h1 className="sitename">Clinic</h1>
+            <BrandMark as="h1" light />
           </a>
 
           <div className="cl-hdr-right d-none d-xl-flex">

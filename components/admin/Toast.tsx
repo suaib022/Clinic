@@ -16,7 +16,11 @@ export default function Toast() {
     let found: { text: string; tone: 'ok' | 'error' } | null = null;
     const err = url.searchParams.get('error');
     if (err) found = { text: err, tone: 'error' };
-    else for (const k of Object.keys(MESSAGES)) if (url.searchParams.has(k)) { found = { text: MESSAGES[k], tone: 'ok' }; break; }
+    else for (const k of Object.keys(MESSAGES)) if (url.searchParams.has(k)) {
+      // ?ok=<message> carries its own text; the other keys use the fixed messages.
+      const v = url.searchParams.get(k);
+      found = { text: k === 'ok' && v && v !== '1' ? v : MESSAGES[k], tone: 'ok' }; break;
+    }
     if (!found) return;
     ['error', ...Object.keys(MESSAGES)].forEach((k) => url.searchParams.delete(k));
     window.history.replaceState(null, '', url.pathname + (url.search ? url.search : ''));

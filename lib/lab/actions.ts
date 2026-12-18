@@ -74,7 +74,7 @@ export async function findLabPatient(query: string): Promise<{ ok: boolean; mess
   const q = z.string().trim().min(4).max(40).safeParse(query);
   if (!q.success) return { ok: false, message: 'Enter a UHID or mobile number.', patients: [] };
   const u = await getApiUser();
-  if (!u || !['technician', 'admin'].includes(u.role)) return { ok: false, message: 'Not allowed.', patients: [] };
+  if (!u || !['technician', 'lab_staff', 'admin'].includes(u.role)) return { ok: false, message: 'Not allowed.', patients: [] };
   const { data, error } = await u.supabase.rpc('lab_find_patient', { p_query: q.data });
   if (error) return { ok: false, message: friendly(error.message), patients: [] };
   return { ok: true, patients: (data ?? []) as FoundPatient[] };
@@ -85,7 +85,7 @@ export interface OpenOrder { order_id: string; test: string; line_id: string; st
 export async function labPatientOrders(patientId: string): Promise<{ ok: boolean; orders: OpenOrder[] }> {
   if (!z.string().uuid().safeParse(patientId).success) return { ok: false, orders: [] };
   const u = await getApiUser();
-  if (!u || !['technician', 'admin'].includes(u.role)) return { ok: false, orders: [] };
+  if (!u || !['technician', 'lab_staff', 'admin'].includes(u.role)) return { ok: false, orders: [] };
   const { data, error } = await u.supabase.rpc('lab_patient_orders', { p_patient_id: patientId });
   return { ok: !error, orders: (data ?? []) as OpenOrder[] };
 }
@@ -94,7 +94,7 @@ export interface PendingReport { order_id: string; test: string; line_id: string
 
 export async function labPendingReports(): Promise<{ ok: boolean; reports: PendingReport[] }> {
   const u = await getApiUser();
-  if (!u || !['technician', 'admin'].includes(u.role)) return { ok: false, reports: [] };
+  if (!u || !['technician', 'lab_staff', 'admin'].includes(u.role)) return { ok: false, reports: [] };
   const { data, error } = await u.supabase.rpc('lab_pending_reports');
   return { ok: !error, reports: (data ?? []) as PendingReport[] };
 }

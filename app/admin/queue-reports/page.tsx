@@ -39,7 +39,7 @@ export default async function QueueReportsPage({ searchParams }: { searchParams:
   return (
     <AdminFrame>
           <div className="container-fluid" style={{ maxWidth: 1300 }}>
-            <h2 className="mb-4 pb-3" style={{ color: '#1B2978', borderBottom: '1px solid #E3EAF3' }}><i className="bi bi-graph-up me-2" aria-hidden="true"></i>Queue Reports</h2>
+            <h2 className="mb-4 pb-3" style={{ color: '#08826F', borderBottom: '1px solid #E2EBE8' }}><i className="bi bi-graph-up me-2" aria-hidden="true"></i>Queue Reports</h2>
             <AutoFilterForm className="filter-bar filter-plain row g-2 align-items-end mb-4" active={!!(q.success && (q.data.from || q.data.to || doctor || speciality))}>
               <div className="col-6 col-md-2"><label className="form-label small" htmlFor="from">From</label><input id="from" name="from" type="date" className="form-control" defaultValue={from} /></div>
               <div className="col-6 col-md-2"><label className="form-label small" htmlFor="to">To</label><input id="to" name="to" type="date" className="form-control" defaultValue={to} /></div>

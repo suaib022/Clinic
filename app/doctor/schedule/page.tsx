@@ -23,13 +23,13 @@ export default async function DoctorSchedulePage() {
         .single();
 
     return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+        <main className="main pt-5" style={{ backgroundColor: '#F6FAF9' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
                 <div className="flex-grow-1 p-4 p-md-5">
                     <div className="container-fluid max-w-1200 mx-auto">
-                        <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
+                        <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
                             <div>
-                                <h2 className="m-0" style={{ color: '#1B2978' }}>
+                                <h2 className="m-0" style={{ color: '#08826F' }}>
                                     <i className="bi bi-calendar3 me-2"></i>Schedule & Availability Management
                                 </h2>
                                 <small className="text-muted">Manage chamber schedule, cancel daily bookings, and review leave records</small>

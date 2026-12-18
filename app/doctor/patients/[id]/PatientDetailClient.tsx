@@ -74,14 +74,14 @@ export default function PatientDetailClient({ patient, records, myVisits, userId
 
     return (
         <div className="container-fluid max-w-1200 mx-auto">
-            <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
+            <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
                 <div>
                     <Link href="/doctor/patients" className="btn btn-sm btn-link text-muted px-0 text-decoration-none mb-1"><i className="bi bi-arrow-left"></i> Back to Patients</Link>
-                    <h2 className="m-0" style={{ color: '#1B2978' }}>{patient.full_name}</h2>
+                    <h2 className="m-0" style={{ color: '#08826F' }}>{patient.full_name}</h2>
                     <p className="text-muted small mb-0 mt-1">UHID: {patient.uhid || 'N/A'} • {patient.gender}, {format(parseISO(patient.dob), 'MMM d, yyyy')}</p>
                 </div>
                 <div className="d-flex gap-2">
-                    {active && <button className="btn btn-sm text-white" style={{ backgroundColor: '#3346B5' }} onClick={() => setIsUploadOpen(true)}>
+                    {active && <button className="btn btn-sm text-white" style={{ backgroundColor: '#0B9F8A' }} onClick={() => setIsUploadOpen(true)}>
                         <i className="bi bi-upload"></i> Upload Document
                     </button>}
                 </div>
@@ -98,7 +98,7 @@ export default function PatientDetailClient({ patient, records, myVisits, userId
                 {([['history', 'bi-clock-history', `Visit History (${history.length})`], ['profile', 'bi-heart-pulse', 'Health Profile'], ['documents', 'bi-folder2-open', `Documents (${records.length})`]] as const).map(([key, icon, label]) => (
                     <button key={key} type="button"
                         className={`btn btn-sm rounded-pill px-3 fw-semibold ${view === key ? 'text-white' : 'btn-light border'}`}
-                        style={view === key ? { backgroundColor: '#1B2978', borderColor: '#1B2978' } : undefined}
+                        style={view === key ? { backgroundColor: '#08826F', borderColor: '#08826F' } : undefined}
                         onClick={() => setView(key)}>
                         <i className={`bi ${icon} me-1`}></i>{label}
                     </button>

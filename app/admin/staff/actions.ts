@@ -14,6 +14,7 @@ async function showOnce(uid: string, label: string, password: string) {
 }
 
 export async function createStaff(formData: FormData) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') redirect('/admin/dashboard');
   await requireRole(['admin']);
   const name = String(formData.get('full_name') ?? '').trim().replace(/\s+/g, ' ');
   const role = String(formData.get('role') ?? '');
@@ -52,6 +53,7 @@ export async function createStaff(formData: FormData) {
 }
 
 export async function resetStaffPassword(formData: FormData) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') redirect('/admin/dashboard');
   await requireRole(['admin']);
   const id = String(formData.get('id') ?? '');
   if (!UUID.test(id)) throw new Error('Invalid account');
@@ -66,6 +68,7 @@ export async function resetStaffPassword(formData: FormData) {
 
 // Removal only when nothing depends on the account. Otherwise the admin must keep the record.
 export async function removeStaff(formData: FormData) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') redirect('/admin/dashboard');
   await requireRole(['admin']);
   const id = String(formData.get('id') ?? '');
   if (!UUID.test(id)) throw new Error('Invalid account');

@@ -85,7 +85,7 @@ export default function LabReports({ initial, lines }: { initial: PendingReport[
                         <button
                           type="button"
                           className="btn btn-sm text-white fw-semibold d-inline-flex align-items-center gap-1 shadow-sm"
-                          style={{ backgroundColor: '#1B2978', borderColor: '#1B2978', borderRadius: 8 }}
+                          style={{ backgroundColor: '#08826F', borderColor: '#08826F', borderRadius: 8 }}
                           disabled={busy !== null}
                           onClick={() => setActiveReport(r)}
                         >

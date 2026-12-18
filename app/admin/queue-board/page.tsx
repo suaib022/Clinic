@@ -25,7 +25,7 @@ export default async function QueueBoardPage() {
     <AdminFrame>
       <AutoRefresh seconds={30} />
           <div className="container-fluid" style={{ maxWidth: 1200 }}>
-            <h2 className="mb-4 pb-3" style={{ color: '#1B2978', borderBottom: '1px solid #E3EAF3' }}><i className="bi bi-broadcast me-2" aria-hidden="true"></i>Live Clinic Board · {today}</h2>
+            <h2 className="mb-4 pb-3" style={{ color: '#08826F', borderBottom: '1px solid #E2EBE8' }}><i className="bi bi-broadcast me-2" aria-hidden="true"></i>Live Clinic Board · {today}</h2>
             <div className="table-responsive card border-0 shadow-sm">
               <table className="table align-middle mb-0">
                 <thead><tr><th>Doctor</th><th>Session</th><th>Now serving</th><th className="text-end">Delay</th><th className="text-end">Waiting</th><th className="text-end">Not arrived</th><th className="text-end">Seen</th><th className="text-end">No-shows</th></tr></thead>

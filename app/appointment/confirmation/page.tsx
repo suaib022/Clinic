@@ -8,7 +8,7 @@ import { CheckCircle2, Calendar, Clock, User, Stethoscope, CreditCard, ArrowRigh
 import { formatDate, formatTime } from '@/lib/format';
 
 export const metadata = {
-    title: 'Appointment Confirmation | Clinic',
+    title: 'Appointment Confirmation | Oushodh Clinic',
     description: 'Appointment booking confirmation and payment receipt'
 };
 
@@ -27,7 +27,7 @@ export default async function ConfirmationPage({
             <main className="container py-5 text-center" style={{ maxWidth: 560 }}>
                 <CheckCircle2 size={56} className="text-success mb-3" />
                 <h2 className="fw-bold">Payment received</h2>
-                <p className="display-5 fw-bold mb-1" style={{ color: '#1B2978' }}>#{receipt.appointment.serial_no}</p>
+                <p className="display-5 fw-bold mb-1" style={{ color: '#08826F' }}>#{receipt.appointment.serial_no}</p>
                 <p className="text-muted">Your queue serial number</p>
                 <p className="mb-1">{receipt.doctorName}</p>
                 <p className="mb-1">{formatDate(receipt.appointment.appointment_date)}, {formatTime(receipt.appointment.start_time)}</p>
@@ -55,9 +55,9 @@ export default async function ConfirmationPage({
             <div className="container" style={{ maxWidth: '820px' }}>
                 {/* Status Hero Card */}
                 <div className="card border-0 shadow-sm rounded-3 overflow-hidden print-card mb-4">
-                    <div className="p-4 p-md-5 text-center text-white" style={{ backgroundColor: '#1B2978' }}>
+                    <div className="p-4 p-md-5 text-center text-white" style={{ backgroundColor: '#08826F' }}>
                         <div className="d-inline-flex p-3 rounded-circle bg-white text-success mb-3 shadow-sm">
-                            <CheckCircle2 size={48} color="#1B2978" />
+                            <CheckCircle2 size={48} color="#08826F" />
                         </div>
                         <h2 className="fw-bold mb-2">{paid ? 'Appointment Confirmed & Paid' : 'Appointment Booked'}</h2>
                         <p className="lead mb-0 text-white-50 fs-6">
@@ -72,7 +72,7 @@ export default async function ConfirmationPage({
                             <span className="text-muted text-uppercase fw-semibold small tracking-wide d-block mb-1">
                                 Your Queue Serial Number
                             </span>
-                            <span className="display-4 fw-bold" style={{ color: '#1B2978' }}>
+                            <span className="display-4 fw-bold" style={{ color: '#08826F' }}>
                                 #{appointment?.serial_no || '-'}
                             </span>
                             <p className="text-muted small mt-2 mb-0">
@@ -86,7 +86,7 @@ export default async function ConfirmationPage({
                             <div className="col-md-6">
                                 <div className="border p-3 rounded-3 h-100 bg-white">
                                     <div className="d-flex align-items-center gap-2 mb-2 text-muted small fw-semibold">
-                                        <Stethoscope size={16} color="#1B2978" />
+                                        <Stethoscope size={16} color="#08826F" />
                                         <span>DOCTOR & SPECIALITY</span>
                                     </div>
                                     <h5 className="fw-bold text-dark mb-1">{doctor?.full_name || 'Consulting Doctor'}</h5>
@@ -98,7 +98,7 @@ export default async function ConfirmationPage({
                             <div className="col-md-6">
                                 <div className="border p-3 rounded-3 h-100 bg-white">
                                     <div className="d-flex align-items-center gap-2 mb-2 text-muted small fw-semibold">
-                                        <Calendar size={16} color="#1B2978" />
+                                        <Calendar size={16} color="#08826F" />
                                         <span>DATE & TIME</span>
                                     </div>
                                     <h5 className="fw-bold text-dark mb-1">
@@ -115,7 +115,7 @@ export default async function ConfirmationPage({
                             <div className="col-md-6">
                                 <div className="border p-3 rounded-3 h-100 bg-white">
                                     <div className="d-flex align-items-center gap-2 mb-2 text-muted small fw-semibold">
-                                        <User size={16} color="#1B2978" />
+                                        <User size={16} color="#08826F" />
                                         <span>PATIENT INFORMATION</span>
                                     </div>
                                     <h6 className="fw-bold text-dark mb-1">{patient?.full_name || 'Patient'}</h6>
@@ -130,7 +130,7 @@ export default async function ConfirmationPage({
                             <div className="col-md-6">
                                 <div className="border p-3 rounded-3 h-100 bg-white">
                                     <div className="d-flex align-items-center gap-2 mb-2 text-muted small fw-semibold">
-                                        <CreditCard size={16} color="#1B2978" />
+                                        <CreditCard size={16} color="#08826F" />
                                         <span>PAYMENT RECEIPT</span>
                                     </div>
                                     <div className="d-flex justify-content-between align-items-center mb-1">
@@ -174,7 +174,7 @@ export default async function ConfirmationPage({
                                     <ArrowRight size={16} />
                                     <span>{viewer === 'admin' ? 'Billing' : 'My Appointments'}</span>
                                 </Link>
-                                <Link href="/" className="btn btn-success d-inline-flex align-items-center gap-1 text-white" style={{ backgroundColor: '#1B2978', borderColor: '#1B2978' }}>
+                                <Link href="/" className="btn btn-success d-inline-flex align-items-center gap-1 text-white" style={{ backgroundColor: '#08826F', borderColor: '#08826F' }}>
                                     <Home size={16} />
                                     <span>Home</span>
                                 </Link>

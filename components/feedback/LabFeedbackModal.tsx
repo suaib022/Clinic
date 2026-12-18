@@ -55,7 +55,7 @@ export default function LabFeedbackModal({
       <div className="modal-dialog modal-dialog-centered my-4" onClick={(e) => e.stopPropagation()}>
         <div className="modal-content border-0 shadow-lg rounded-3">
           <form onSubmit={submit}>
-            <div className="modal-header text-white" style={{ backgroundColor: '#1B2978' }}>
+            <div className="modal-header text-white" style={{ backgroundColor: '#08826F' }}>
               <h5 className="modal-title text-white m-0">Rate your test: {testName}</h5>
               <button type="button" className="btn-close btn-close-white" disabled={busy} onClick={onClose} aria-label="Close" />
             </div>

@@ -17,7 +17,7 @@ export interface AccessEntry {
 }
 
 const TYPES: Record<string, { label: string; icon: string; color: string; bg: string }> = {
-    profile_view: { label: 'Profile visit', icon: 'bi-eye', color: '#1B2978', bg: '#DDE6F7' },
+    profile_view: { label: 'Profile visit', icon: 'bi-eye', color: '#08826F', bg: '#D3F3EA' },
     report_upload: { label: 'Report upload', icon: 'bi-file-earmark-arrow-up', color: '#047857', bg: '#d1fae5' },
     other: { label: 'Other access', icon: 'bi-shield-exclamation', color: '#b45309', bg: '#fef3c7' },
 };
@@ -58,7 +58,7 @@ export default function AccessLogClient({ patients, logs, openId }: { patients: 
 
     return (
         <div className="mx-auto" style={{ maxWidth: 960 }}>
-            <h2 className="m-0" style={{ color: '#1B2978' }}>Access Log</h2>
+            <h2 className="m-0" style={{ color: '#08826F' }}>Access Log</h2>
             <p className="text-muted small mt-1 mb-4">Every time clinic staff open your profile or add a report. Times are Dhaka time. Select an entry for full details.</p>
 
             <div className="card border-0 shadow-sm mb-4">
@@ -112,7 +112,7 @@ export default function AccessLogClient({ patients, logs, openId }: { patients: 
                     onClick={() => setOpen(null)} onKeyDown={(e) => e.key === 'Escape' && setOpen(null)}>
                     <div role="dialog" aria-modal="true" aria-label="Access details" className="card border-0 shadow-lg w-100" style={{ maxWidth: 460, background: '#fff' }} onClick={(e) => e.stopPropagation()}>
                         <div className="card-header bg-white d-flex justify-content-between align-items-center">
-                            <h5 className="m-0" style={{ color: '#1B2978' }}>Access details</h5>
+                            <h5 className="m-0" style={{ color: '#08826F' }}>Access details</h5>
                             <button type="button" className="btn-close" aria-label="Close" autoFocus onClick={() => setOpen(null)} />
                         </div>
                         <dl className="card-body row g-2 m-0">

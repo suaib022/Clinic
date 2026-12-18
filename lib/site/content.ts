@@ -3,7 +3,7 @@
 // add real ones here and to the contact page before launch.
 
 export const SITE = {
-  name: 'Clinic',
+  name: process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Oushodh Clinic',
   address: 'Dhaka, Bangladesh',
   emergency: '999',
 };

@@ -47,7 +47,7 @@ export function connectionString(): string {
 
 let pool: pg.Pool | null = null;
 export function db(): pg.Pool {
-  pool ??= new pg.Pool({ connectionString: connectionString(), ssl: { rejectUnauthorized: false }, max: 4 });
+  pool ??= new pg.Pool({ connectionString: connectionString(), ssl: /127\.0\.0\.1|localhost/.test(connectionString()) ? false : { rejectUnauthorized: false }, max: 4 });
   return pool;
 }
 export async function closeDb() {

@@ -5,7 +5,7 @@ import NewLoginNotice from '@/components/payment/NewLoginNotice';
 import RetryPaymentButton from '@/components/payment/RetryPaymentButton';
 
 export const metadata = {
-    title: 'Payment Incomplete | Clinic',
+    title: 'Payment Incomplete | Oushodh Clinic',
     description: 'Appointment payment status'
 };
 
@@ -58,7 +58,7 @@ export default async function PaymentFailedPage({
                                 <Link
                                     href={`/patient/appointments`}
                                     className="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 px-4 py-2"
-                                    style={{ backgroundColor: '#1B2978', borderColor: '#1B2978' }}
+                                    style={{ backgroundColor: '#08826F', borderColor: '#08826F' }}
                                 >
                                     <RefreshCw size={16} />
                                     <span>My Appointments</span>
@@ -67,7 +67,7 @@ export default async function PaymentFailedPage({
                                 <Link
                                     href="/appointment"
                                     className="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2 px-4 py-2"
-                                    style={{ backgroundColor: '#1B2978', borderColor: '#1B2978' }}
+                                    style={{ backgroundColor: '#08826F', borderColor: '#08826F' }}
                                 >
                                     <Calendar size={16} />
                                     <span>Book Appointment Again</span>

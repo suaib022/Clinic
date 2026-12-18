@@ -1,7 +1,8 @@
+import BrandMark from '@/components/BrandMark';
 import Link from "next/link";
 import LoginForm from "./LoginForm";
 
-import { login } from "../auth/actions";
+
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const resolvedSearchParams = await searchParams;
@@ -9,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const message = resolvedSearchParams?.message as string;
 
   return (
-    <div className="login-page d-flex align-items-center justify-content-center" style={{ minHeight: "100vh", backgroundColor: "#F5F9FC" }}>
+    <div className="login-page d-flex align-items-center justify-content-center" style={{ minHeight: "100vh", backgroundColor: "#F6FAF9" }}>
       <main className="main w-100">
         <section id="login" className="section py-5">
           <div className="container" data-aos="fade-up" data-aos-delay="100">
@@ -17,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <div className="col-lg-4 col-md-6 mx-auto">
                 
                 <div className="text-center mb-4">
-                  <h1 className="sitename" style={{ fontSize: "32px", fontWeight: "700", color: "var(--heading-color)" }}>Clinic</h1>
+                  <BrandMark as="h1" size={48} />
                 </div>
 
                 <LoginForm error={error} message={message} />

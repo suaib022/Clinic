@@ -17,7 +17,7 @@ export default async function LabQueuePage({ searchParams }: { searchParams: Pro
     try { initial = await getLabSnapshot(supabase, lineId); } catch { initial = null; }
   }
   return (
-    <main className="main pt-5" style={{ backgroundColor: '#f6f9ff' }}>
+    <main className="main pt-5" style={{ backgroundColor: '#f4fbf9' }}>
       <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
         <div className="flex-grow-1 p-2 p-sm-3 p-md-4" style={{ minWidth: 0 }}>
           <div className="container-fluid px-1 px-sm-2" style={{ maxWidth: 1100 }}>

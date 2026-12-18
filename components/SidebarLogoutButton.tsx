@@ -1,16 +1,18 @@
 'use client'
 
+import { useBangla } from './ClinicLanguage'
 import { useState } from 'react'
 
 import { createClient } from '@/lib/supabase/client'
 
 export default function SidebarLogoutButton() {
+    const bn = useBangla()
     const [isPending, setIsPending] = useState(false)
 
     const handleLogout = async () => {
         setIsPending(true)
         const supabase = createClient()
-        await supabase.auth.signOut() // clears client-side state
+        await supabase.auth.signOut({scope:'local'}) // clears client-side state
         const { logout } = await import('@/app/auth/actions')
         await logout() // clears server-side custom cookies
         
@@ -28,7 +30,7 @@ export default function SidebarLogoutButton() {
             aria-label="Logout"
         >
             <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
-            <span className="sidebar-label sidebar-fade">{isPending ? 'Logging out...' : 'Logout'}</span>
+            <span className="sidebar-label sidebar-fade">{bn ? 'লগ আউট' : isPending ? 'Logging out...' : 'Logout'}</span>
         </button>
     )
 }

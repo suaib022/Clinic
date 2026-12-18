@@ -65,13 +65,13 @@ export default async function FlowLabPage({ searchParams }: { searchParams: Prom
   const doctorName = doctors.find((d) => d.id === doctorId)?.full_name ?? null;
 
   return (
-    <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+    <main className="main pt-5" style={{ backgroundColor: '#F6FAF9' }}>
       {tab === 'live' && <AutoRefresh seconds={15} />}
       <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
         <div className="flex-grow-1 p-3 p-md-5" style={{ minWidth: 0 }}>
           <div className="container-fluid" style={{ maxWidth: 1200 }}>
-            <h2 className="mb-2" style={{ color: '#1B2978' }}><i className="bi bi-diagram-3 me-2" aria-hidden="true"></i>Flow Lab</h2>
-            <p className="text-muted mb-3 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
+            <h2 className="mb-2" style={{ color: '#08826F' }}><i className="bi bi-diagram-3 me-2" aria-hidden="true"></i>Flow Lab</h2>
+            <p className="text-muted mb-3 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
               The patient-flow engine behind the queue: compare it with the DSS rules, simulate a clinic day, and export the event log.
             </p>
             <ul className="nav nav-tabs mb-4" role="tablist">

@@ -1,9 +1,9 @@
 import { randomBytes, randomInt } from 'node:crypto';
 
-// Staff roles an admin can create. 'technician' is the database value for lab staff (label only for now).
-export const STAFF_ROLES = ['doctor', 'compounder', 'technician'] as const;
+// Staff roles an admin can create. 'lab_staff' is the database value for lab staff.
+export const STAFF_ROLES = ['doctor', 'compounder', 'lab_staff'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
-export const STAFF_LABEL: Record<StaffRole, string> = { doctor: 'Doctor', compounder: 'Compounder', technician: 'Lab staff' };
+export const STAFF_LABEL: Record<StaffRole, string> = { doctor: 'Doctor', compounder: 'Compounder', lab_staff: 'Lab staff' };
 
 // Temporary password: no ambiguous characters, always mixed case, digits and symbols.
 export function tempPassword(length = 14): string {

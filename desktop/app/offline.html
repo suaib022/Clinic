@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Oushodh Clinic: offline</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self'">
+<link rel="stylesheet" href="shared.css"></head><body>
+<main class="card" style="text-align:center">
+  <div class="brand" style="justify-content:center"><img src="icon.png" alt=""><div style="text-align:left"><b>Oushodh Clinic</b><small>ঔষধ ক্লিনিক</small></div></div>
+  <h1>Waiting for the connection</h1>
+  <p>The hospital server is not answering right now. Nothing is lost: the app reconnects by itself as soon as the network is back.<br>
+  <span class="bn">ইন্টারনেট বা সার্ভার সংযোগ নেই। সংযোগ ফিরলে নিজে থেকেই আবার খুলে যাবে।</span></p>
+  <p class="msg" id="info"></p>
+  <div class="row"><button class="primary" id="retry">Try again now</button><button class="ghost" id="change">Change server</button></div>
+  <div class="foot" style="justify-content:center"><span id="count"></span></div>
+</main>
+<script>
+const q=new URLSearchParams(location.search), $=(id)=>document.getElementById(id);
+$('info').textContent='Server: '+(q.get('server')||'not set')+(q.get('reason')?'  ·  '+q.get('reason'):'');
+let n=15;const tick=()=>{$('count').textContent='Retrying in '+n+' s';if(--n<0){window.oc.retry()}else setTimeout(tick,1000)};tick();
+window.addEventListener('online',()=>window.oc.retry());
+$('retry').onclick=()=>window.oc.retry();
+$('change').onclick=()=>location.href='setup.html?current='+encodeURIComponent(q.get('server')||'');
+</script></body></html>

@@ -70,3 +70,16 @@ out/
 # Academic project reports and generated PDFs
 /report/
 /project-report/
+
+# Oushodh Clinic desktop build and marketing outputs
+desktop/node_modules/
+desktop/dist/
+marketing/out/
+marketing/shots/
+marketing/*.png
+marketing/*.jpg
+
+/docs/HANDOFF.md
+marketing/__pycache__/
+
+/server-data/

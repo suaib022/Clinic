@@ -1,5 +1,7 @@
 'use client';
 
+import BrandMark from '@/components/BrandMark';
+import { HOSPITAL_NAME } from '@/lib/site/brand';
 import React, { useState, useEffect } from 'react';
 import { format, addMinutes, parse, differenceInYears, addYears, differenceInMonths, addMonths, differenceInDays, subYears, subMonths, subDays } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
@@ -359,18 +361,18 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
       return (
           <div className="container py-4">
               {/* Header Match (dashboard only; the public page uses the site header) */}
-              {isDashboard && (<div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
+              {isDashboard && (<div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
                  <a href="/" className="logo d-flex align-items-center text-decoration-none">
-                    <h1 className="sitename m-0" style={{ fontSize: '32px', color: '#1B2978' }}>Clinic</h1>
+                    <BrandMark as="h1" size={44} />
                  </a>
-                 <h3 className="m-0" style={{ color: '#1B2978' }}>Book an Appointment</h3>
+                 <h3 className="m-0" style={{ color: '#08826F' }}>Book an Appointment</h3>
               </div>)}
-              <div className="p-3 text-white mb-2" style={{ backgroundColor: '#3346B5', fontSize: '15px' }}>
+              <div className="p-3 text-white mb-2" style={{ backgroundColor: '#0B9F8A', fontSize: '15px' }}>
                   Appointment for Speciality: {specName} Doctor: {docName} on {dateFmt} {timeFmt} ( {dayOfWeek} )
               </div>
               
               {!isDashboard && (
-              <div className="p-3 text-white mb-4 d-flex justify-content-between align-items-center" style={{ backgroundColor: '#3346B5' }}>
+              <div className="p-3 text-white mb-4 d-flex justify-content-between align-items-center" style={{ backgroundColor: '#0B9F8A' }}>
                   <h5 className="m-0 fw-bold" style={{ fontSize: '16px' }}>Patient Details</h5>
                   <div>
                       <button className="btn rounded-0 text-white border-0 me-2 px-3 fw-bold" style={{ backgroundColor: patientType === 'OLD' ? '#5c5c5c' : '#737373', fontSize: '14px' }} onClick={() => setPatientType('OLD')}>OLD Patient</button>
@@ -395,8 +397,8 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                               </select>
                               {renderPaymentOptions()}
                               <div className="d-flex justify-content-center">
-                                  <button className="btn text-white rounded-0 px-4 me-2" style={{ backgroundColor: '#3346B5' }} onClick={() => setStep(1)} disabled={isSubmitting}>Back</button>
-                                  <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#1B2978' }} onClick={handleSubmitAppointmentNew} disabled={!selectedOldPatientId || isSubmitting}>
+                                  <button className="btn text-white rounded-0 px-4 me-2" style={{ backgroundColor: '#0B9F8A' }} onClick={() => setStep(1)} disabled={isSubmitting}>Back</button>
+                                  <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#08826F' }} onClick={handleSubmitAppointmentNew} disabled={!selectedOldPatientId || isSubmitting}>
                                       {isSubmitting ? 'Processing...' : (paymentMethod === 'online' ? 'Proceed to Payment' : 'Confirm Appointment')}
                                   </button>
                               </div>
@@ -420,7 +422,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                                       <input type="text" className="form-control rounded-0 border-secondary-subtle" placeholder={oldSearch.type === 'mobile' ? "Enter your mobile number" : "Enter your UHID"} value={oldSearch.q} onChange={(e) => setOldSearch({ ...oldSearch, q: e.target.value })} />
                                   </div>
                                   <div className="col-md-3">
-                                      <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#3346B5' }} onClick={searchOldPatient}>Go</button>
+                                      <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#0B9F8A' }} onClick={searchOldPatient}>Go</button>
                                   </div>
                               </div>
                               
@@ -464,8 +466,8 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                               
                               <div className="row">
                                   <div className="col-md-8 offset-md-4 d-flex justify-content-end">
-                                      <button className="btn text-white rounded-0 me-2 px-4" style={{ backgroundColor: '#3346B5' }} onClick={() => setStep(1)} disabled={isSubmitting}>Back</button>
-                                      <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#1B2978' }} onClick={handleSubmitAppointmentNew} disabled={isSubmitting || !selectedOldPatientId}>
+                                      <button className="btn text-white rounded-0 me-2 px-4" style={{ backgroundColor: '#0B9F8A' }} onClick={() => setStep(1)} disabled={isSubmitting}>Back</button>
+                                      <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#08826F' }} onClick={handleSubmitAppointmentNew} disabled={isSubmitting || !selectedOldPatientId}>
                                           {isSubmitting ? 'Processing...' : (paymentMethod === 'online' ? 'Proceed to Payment' : 'Confirm Appointment')}
                                       </button>
                                   </div>
@@ -575,8 +577,8 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                               </div>
                               <div className="row">
                                   <div className="col-md-9 offset-md-3 d-flex justify-content-end">
-                                      <button className="btn text-white rounded-0 me-2 px-4" style={{ backgroundColor: '#3346B5' }} onClick={() => setStep(1)} disabled={isSubmitting}>Back</button>
-                                      <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#1B2978' }} onClick={handleSubmitAppointmentNew} disabled={isSubmitting}>
+                                      <button className="btn text-white rounded-0 me-2 px-4" style={{ backgroundColor: '#0B9F8A' }} onClick={() => setStep(1)} disabled={isSubmitting}>Back</button>
+                                      <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#08826F' }} onClick={handleSubmitAppointmentNew} disabled={isSubmitting}>
                                           {isSubmitting ? 'Processing...' : (paymentMethod === 'online' ? 'Proceed to Payment' : 'Confirm Appointment')}
                                       </button>
                                   </div>
@@ -590,7 +592,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                   <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
                       <div className="modal-dialog modal-dialog-centered">
                           <div className="modal-content rounded-0 border-0">
-                              <div className="modal-header text-white" style={{ backgroundColor: '#3346B5' }}>
+                              <div className="modal-header text-white" style={{ backgroundColor: '#0B9F8A' }}>
                                   <h5 className="modal-title">Booking Successful</h5>
                                   <button type="button" className="btn-close btn-close-white" onClick={() => {
                                       setShowSuccessModal(false);
@@ -632,7 +634,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                                               Pay Online Now
                                           </button>
                                       )}
-                                      <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#1B2978' }} onClick={() => {
+                                      <button className="btn text-white rounded-0 px-4" style={{ backgroundColor: '#08826F' }} onClick={() => {
                                           setShowSuccessModal(false);
                                           window.location.href = isDashboard ? '/patient/appointments' : '/';
                                       }}>View Appointments</button>
@@ -647,10 +649,10 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                   <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1070 }}>
                       <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: '420px' }}>
                           <div className="modal-content rounded-0 border-0 p-4 text-center shadow-lg">
-                              <div className="spinner-border mx-auto mb-3" role="status" style={{ width: '3rem', height: '3rem', color: '#1B2978' }}>
+                              <div className="spinner-border mx-auto mb-3" role="status" style={{ width: '3rem', height: '3rem', color: '#08826F' }}>
                                   <span className="visually-hidden">Loading...</span>
                               </div>
-                              <h5 className="fw-bold mb-1" style={{ color: '#1B2978' }}>Redirecting to SSLCommerz</h5>
+                              <h5 className="fw-bold mb-1" style={{ color: '#08826F' }}>Redirecting to SSLCommerz</h5>
                               <p className="text-muted small mb-0">Connecting to secure payment gateway. Please wait...</p>
                           </div>
                       </div>
@@ -664,11 +666,11 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
   return (
     <div className="container py-4 cl-book">
       {/* Header Match (dashboard only; the public page uses the site header) */}
-      {isDashboard && (<div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
+      {isDashboard && (<div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
          <a href="/" className="logo d-flex align-items-center text-decoration-none">
-            <h1 className="sitename m-0" style={{ fontSize: '32px', color: '#1B2978' }}>Clinic</h1>
+            <BrandMark as="h1" size={44} />
          </a>
-         <h3 className="m-0" style={{ color: '#1B2978' }}>Book an Appointment</h3>
+         <h3 className="m-0" style={{ color: '#08826F' }}>Book an Appointment</h3>
       </div>)}
       
       <div className="row g-4">
@@ -721,7 +723,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
             <div className="row g-3 mb-4">
                <div className="col-md-6">
                   <label className="form-label small mb-1">Facility Name <span className="text-danger">*</span></label>
-                  <input type="text" className="form-control rounded-0 border-secondary-subtle" value="Clinic" readOnly />
+                  <input type="text" className="form-control rounded-0 border-secondary-subtle" value={HOSPITAL_NAME} readOnly />
                </div>
                <div className="col-md-6">
                   <label className="form-label small mb-1">Select Speciality <span className="text-danger">*</span></label>
@@ -792,8 +794,8 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
                                     slot.available ? 'bg-white' : 'bg-light text-muted text-decoration-line-through opacity-50'
                                 }`}
                                 style={{ 
-                                    ...(slot.start_time === selectedSlot ? { backgroundColor: '#1B2978', borderColor: '#1B2978' } : 
-                                        slot.available ? { borderColor: '#1B2978', color: '#1B2978' } : 
+                                    ...(slot.start_time === selectedSlot ? { backgroundColor: '#08826F', borderColor: '#08826F' } :
+                                        slot.available ? { borderColor: '#08826F', color: '#08826F' } :
                                         {})
                                 }}
                             >
@@ -811,7 +813,7 @@ export default function AppointmentClient({ userPatients, isDashboard }: { userP
             {/* Bottom Actions */}
             <div className="d-flex justify-content-end gap-2 mt-4 pt-4 cl-book-actions">
                <button className="btn dss-outline px-4" onClick={handleReset}>Reset</button>
-               <button className={`btn text-white px-4 ${(!selectedDoctorId || !selectedDate || !selectedSlot) ? 'opacity-50' : ''}`} style={{ backgroundColor: '#1B2978', borderColor: '#1B2978' }} disabled={!selectedDoctorId || !selectedDate || !selectedSlot} onClick={handleNext}>Next</button>
+               <button className={`btn text-white px-4 ${(!selectedDoctorId || !selectedDate || !selectedSlot) ? 'opacity-50' : ''}`} style={{ backgroundColor: '#08826F', borderColor: '#08826F' }} disabled={!selectedDoctorId || !selectedDate || !selectedSlot} onClick={handleNext}>Next</button>
             </div>
           </div>
          </div>

@@ -16,7 +16,7 @@ export default async function QueueSettingsPage() {
   return (
     <AdminFrame>
           <div className="container-fluid" style={{ maxWidth: 1000 }}>
-            <h2 className="mb-4 pb-3" style={{ color: '#1B2978', borderBottom: '1px solid #E3EAF3' }}><i className="bi bi-sliders me-2" aria-hidden="true"></i>Queue Settings</h2>
+            <h2 className="mb-4 pb-3" style={{ color: '#08826F', borderBottom: '1px solid #E2EBE8' }}><i className="bi bi-sliders me-2" aria-hidden="true"></i>Queue Settings</h2>
             {row ? <SettingsForm initial={values as SettingsValues} /> : <div className="alert alert-warning">Settings table not found.</div>}
             <h5 className="mt-5 mb-3">Change log</h5>
             <ul className="list-group">

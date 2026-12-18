@@ -24,7 +24,7 @@ export default async function AccessLogPage({ searchParams }: { searchParams: Pr
         : { data: [] };
 
     return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC', minHeight: 'calc(100vh - 100px)' }}>
+        <main className="main pt-5" style={{ backgroundColor: '#F6FAF9', minHeight: 'calc(100vh - 100px)' }}>
             <div className="p-4 p-md-5">
                 <AccessLogClient key={entry || 'all'} patients={patients || []} logs={(logs || []) as AccessEntry[]} openId={entry} />
             </div>

@@ -6,7 +6,7 @@ import { AdminPage, TableToolbar, Pagination, EmptyState, SortLink, PersonGrid, 
 import { parseListParams, ilikeTerm } from '@/lib/admin/listParams';
 import { ROLES } from '@/lib/admin/roles';
 
-const ROLE_TONE: Record<string, string> = { admin: 'red', doctor: 'blue', compounder: 'violet', technician: 'green', patient: 'gray' };
+const ROLE_TONE: Record<string, string> = { admin: 'red', doctor: 'blue', compounder: 'violet', technician: 'green', lab_staff: 'green', patient: 'gray' };
 
 export default async function AdminUsers(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { role } = await requireRole(['admin']);

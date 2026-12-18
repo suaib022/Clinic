@@ -19,12 +19,12 @@ export default async function PatientSettingsPage() {
         .single();
 
     return (
-        <main className="main pt-5" style={{ backgroundColor: '#F5F9FC' }}>
+        <main className="main pt-5" style={{ backgroundColor: '#F6FAF9' }}>
             <div className="d-flex align-items-stretch" style={{ minHeight: 'calc(100vh - 100px)' }}>
                 <div className="flex-grow-1 p-4 p-md-5">
                     <div className="container-fluid max-w-1200 mx-auto">
-                        <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
-                            <h2 className="m-0" style={{ color: '#1B2978' }}>Profile Settings</h2>
+                        <div className="d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
+                            <h2 className="m-0" style={{ color: '#08826F' }}>Profile Settings</h2>
                         </div>
                         
                         <div className="row">
@@ -34,7 +34,7 @@ export default async function PatientSettingsPage() {
                                         <AvatarPicker src={userRecord?.avatar_url} name={userRecord?.full_name || 'Me'} />
                                         <h4 className="fw-bold mb-1">{userRecord?.full_name || 'No Name Set'}</h4>
                                         <p className="text-muted mb-0">{userRecord?.email}</p>
-                                        <span className="badge mt-2" style={{ backgroundColor: '#3346B5' }}>Patient Account</span>
+                                        <span className="badge mt-2" style={{ backgroundColor: '#0B9F8A' }}>Patient Account</span>
                                     </div>
                                 </div>
                             </div>
@@ -42,7 +42,7 @@ export default async function PatientSettingsPage() {
                             <div className="col-md-8 mb-4">
                                 <div className="card border-0 shadow-sm rounded-0">
                                     <div className="card-header bg-white border-bottom-0 pt-4 pb-0 px-4">
-                                        <h5 className="fw-bold m-0" style={{ color: '#1B2978' }}>Account Information</h5>
+                                        <h5 className="fw-bold m-0" style={{ color: '#08826F' }}>Account Information</h5>
                                     </div>
                                     <div className="card-body p-4">
                                         <form>
@@ -70,7 +70,7 @@ export default async function PatientSettingsPage() {
                                             </div>
                                             
                                             <div className="mt-4 pt-3 border-top d-flex gap-2">
-                                                <button type="button" className="btn text-white disabled" style={{ backgroundColor: '#3346B5', opacity: 0.7 }}>
+                                                <button type="button" className="btn text-white disabled" style={{ backgroundColor: '#0B9F8A', opacity: 0.7 }}>
                                                     Save Changes
                                                 </button>
                                                 <span className="form-text mt-2 ms-2">Editing profile is currently disabled.</span>

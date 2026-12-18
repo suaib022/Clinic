@@ -15,8 +15,8 @@ export default function DoctorPatientsClient({ initialPatients, initialQuery, cu
 
     return (
         <div className="container-fluid max-w-1200 mx-auto">
-            <div className="filter-bar filter-plain d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E3EAF3' }}>
-                <h2 className="m-0" style={{ color: '#1B2978' }}>Patient Records</h2>
+            <div className="filter-bar filter-plain d-flex justify-content-between align-items-center mb-4 pb-3" style={{ borderBottom: '1px solid #E2EBE8' }}>
+                <h2 className="m-0" style={{ color: '#08826F' }}>Patient Records</h2>
                 <AutoFilterForm className="d-flex gap-2 align-items-center" role="search" active={!!initialQuery}>
                     <input name="q" type="text" className="form-control form-control-sm" placeholder="Search name, UHID, phone..."
                         aria-label="Search patients" defaultValue={initialQuery} style={{ width: '250px' }} />

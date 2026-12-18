@@ -130,14 +130,14 @@ export default function DoctorTodayAppointmentsClient({
                     border: 1px solid #cbd5e1 !important;
                 }
                 .doctor-today-pill.active-all {
-                    background-color: #1B2978 !important;
+                    background-color: #08826F !important;
                     color: #ffffff !important;
-                    border-color: #1B2978 !important;
+                    border-color: #08826F !important;
                 }
                 .doctor-today-pill.active-waiting {
-                    background-color: #3346B5 !important;
+                    background-color: #0B9F8A !important;
                     color: #ffffff !important;
-                    border-color: #3346B5 !important;
+                    border-color: #0B9F8A !important;
                 }
                 .doctor-today-pill.active-in-room {
                     background-color: #0d6efd !important;
@@ -157,7 +157,7 @@ export default function DoctorTodayAppointmentsClient({
             `}</style>
 
             {/* Chamber Status Bar */}
-            <div className="card border-0 shadow-sm rounded-0 mb-4" style={{ borderLeft: '5px solid #1B2978' }}>
+            <div className="card border-0 shadow-sm rounded-0 mb-4" style={{ borderLeft: '5px solid #08826F' }}>
                 <div className="card-body p-4">
                     <div className="row align-items-center g-3">
                         <div className="col-md-7">
@@ -313,11 +313,11 @@ export default function DoctorTodayAppointmentsClient({
                             <table className="table table-hover mb-0 align-middle">
                                 <thead className="table-light border-bottom">
                                     <tr>
-                                        <th className="px-4 py-3" style={{ color: '#1B2978' }}>Serial</th>
-                                        <th className="py-3" style={{ color: '#1B2978' }}>Patient Details</th>
-                                        <th className="py-3" style={{ color: '#1B2978' }}>Slot & Arrival</th>
-                                        <th className="py-3" style={{ color: '#1B2978' }}>Visit Type</th>
-                                        <th className="px-4 py-3 text-end" style={{ color: '#1B2978' }}>Status & Action</th>
+                                        <th className="px-4 py-3" style={{ color: '#08826F' }}>Serial</th>
+                                        <th className="py-3" style={{ color: '#08826F' }}>Patient Details</th>
+                                        <th className="py-3" style={{ color: '#08826F' }}>Slot & Arrival</th>
+                                        <th className="py-3" style={{ color: '#08826F' }}>Visit Type</th>
+                                        <th className="px-4 py-3 text-end" style={{ color: '#08826F' }}>Status & Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -441,11 +441,11 @@ export default function DoctorTodayAppointmentsClient({
                     <div className="modal-dialog modal-dialog-centered modal-lg my-4" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
                             {/* Modal Header */}
-                            <div className="modal-header text-white py-3 px-4" style={{ backgroundColor: '#1B2978' }}>
+                            <div className="modal-header text-white py-3 px-4" style={{ backgroundColor: '#08826F' }}>
                                 <div className="d-flex align-items-center gap-3">
                                     <div className="bg-white text-dark rounded px-2.5 py-1 text-center shadow-xs">
                                         <div className="small text-muted" style={{ fontSize: '9px', lineHeight: 1 }}>TOKEN</div>
-                                        <div className="fw-bold fs-6" style={{ color: '#1B2978', lineHeight: 1.2 }}>
+                                        <div className="fw-bold fs-6" style={{ color: '#08826F', lineHeight: 1.2 }}>
                                             #{detailModalAppt.serial_no || '-'}
                                         </div>
                                     </div>

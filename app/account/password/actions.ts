@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 
 // Staff with a temporary password must set their own before using the app.
 export async function setOwnPassword(formData: FormData) {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') redirect('/');
   const password = String(formData.get('password') ?? '');
   const confirm = String(formData.get('confirm') ?? '');
   if (password.length < 12) redirect('/account/password?error=' + encodeURIComponent('Use at least 12 characters'));
